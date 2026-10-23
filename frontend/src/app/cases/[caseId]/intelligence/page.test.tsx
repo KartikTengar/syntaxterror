@@ -225,7 +225,9 @@ describe("the intelligence page", () => {
     );
     expect(caseExport).toHaveAttribute("download");
 
-    const snapshotExports = await screen.findAllByRole("link", { name: "STIX" });
+    const snapshotExports = await screen.findAllByRole("link", {
+      name: "STIX",
+    });
     expect(snapshotExports.map((link) => link.getAttribute("href"))).toEqual([
       `/api/v1/intel/snapshots/${SNAPSHOT_ID}/export.stix`,
       `/api/v1/intel/snapshots/${INACTIVE_SNAPSHOT.snapshot_id}/export.stix`,
