@@ -1,0 +1,25 @@
+{
+  "apkid_version": "2.1.3",
+  "files": [
+    {
+      "filename": "/tmp/droidtrace-scratch/abc/classes.dex",
+      "matches": {
+        "compiler": [
+          "dalvik"
+        ]
+      }
+    },
+    {
+      "filename": "/tmp/droidtrace-scratch/abc/assets/x.jar",
+      "matches": {
+        "obfuscator": [
+          "proguard"
+        ],
+        "packer": [
+          "bangcle"
+        ]
+      }
+    }
+  ],
+  "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,39 @@
+{
+  "analysis": {
+    "dex": [
+      {
+        "class_count": 0,
+        "classes": [],
+        "error": "ValueError: not a DEX file",
+        "method_count": 0,
+        "name": "classes.dex",
+        "parsed": false,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size_bytes": 12,
+        "string_count": 0,
+        "urls": []
+      }
+    ],
+    "errors": [
+      "the manifest could not be parsed: ValueError"
+    ],
+    "manifest": {
+      "activities": [],
+      "activity_aliases": [],
+      "application_flags": {},
+      "error": "ValueError: the manifest is empty",
+      "package": null,
+      "parsed": false,
+      "permissions": [],
+      "providers": [],
+      "receivers": [],
+      "services": []
+    },
+    "native_libraries": []
+  },
+  "complete": false,
+  "engine": "androguard",
+  "engine_version": "3.3.5",
+  "report_format": "droidtrace.androguard.report/1.0",
+  "report_schema_version": "1.0"
+}

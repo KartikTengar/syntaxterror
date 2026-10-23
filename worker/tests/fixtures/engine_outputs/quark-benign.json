@@ -1,0 +1,4387 @@
+{
+    "md5": "4206fbebc6659579cc3602846aeb1af4",
+    "apk_filename": "benign.apk",
+    "size_bytes": 995,
+    "threat_level": "High Risk",
+    "total_score": 0,
+    "crimes": [
+        {
+            "rule": "00280.json",
+            "crime": "Execute shell command and capture error output",
+            "label": [
+                "exec",
+                "command"
+            ],
+            "score": 0.62,
+            "weight": 0.03875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00279.json",
+            "crime": "Collect device IMEI and subscriber IMSI identifiers",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": 0.8,
+            "weight": 0.05,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00278.json",
+            "crime": "Configure video source and camcorder profile for video capture recording",
+            "label": [
+                "camera",
+                "video",
+                "collection"
+            ],
+            "score": -1.19,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00277.json",
+            "crime": "Configure custom timeout for IsoDep card communication (NFC reader-mode relay preparation)",
+            "label": [
+                "nfc",
+                "relay",
+                "collection"
+            ],
+            "score": 0.9,
+            "weight": 0.05625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00276.json",
+            "crime": "Invoke method dynamically via reflection",
+            "label": [
+                "reflection"
+            ],
+            "score": 3.23,
+            "weight": 0.201875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00275.json",
+            "crime": "Hide the current app's icon",
+            "label": [
+                "persistence",
+                "evasion",
+                "icon-hide"
+            ],
+            "score": 0.85,
+            "weight": 0.053125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00274.json",
+            "crime": "Modify PopupWindow width and invoke a method via reflection",
+            "label": [
+                "reflection",
+                "control"
+            ],
+            "score": 1.31,
+            "weight": 0.081875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00273.json",
+            "crime": "Send HTTP POST request and receive response",
+            "label": [
+                "network",
+                "http",
+                "command"
+            ],
+            "score": 1.45,
+            "weight": 0.090625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00272.json",
+            "crime": "Resolve field via reflection",
+            "label": [
+                "reflection",
+                "evasion"
+            ],
+            "score": 1.83,
+            "weight": 0.114375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00271.json",
+            "crime": "Accessing sensitive data from content provider",
+            "label": [
+                "collection"
+            ],
+            "score": 0.26,
+            "weight": 0.01625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00270.json",
+            "crime": "Capture view",
+            "label": [
+                "screen"
+            ],
+            "score": -0.26,
+            "weight": -0.01625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00269.json",
+            "crime": "Compress bitmap",
+            "label": [
+                "screen"
+            ],
+            "score": -1.17,
+            "weight": -0.073125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00268.json",
+            "crime": "Allocate canvas",
+            "label": [
+                "screen"
+            ],
+            "score": -0.21,
+            "weight": -0.013125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00267.json",
+            "crime": "Dispatch gesture",
+            "label": [
+                "accessibility service",
+                "control"
+            ],
+            "score": 0.54,
+            "weight": 0.03375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00266.json",
+            "crime": "Read clipboard",
+            "label": [
+                "keylogging"
+            ],
+            "score": -1.82,
+            "weight": -0.11375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00265.json",
+            "crime": "Get application info and label",
+            "label": [
+                "applications",
+                "collection"
+            ],
+            "score": -0.89,
+            "weight": -0.055625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00264.json",
+            "crime": "Enumerate installed applications",
+            "label": [
+                "applications",
+                "collection"
+            ],
+            "score": 1.21,
+            "weight": 0.075625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00263.json",
+            "crime": "Retrieve the application context and add a view to the window manager.",
+            "label": [],
+            "score": 0.07,
+            "weight": 0.004375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00262.json",
+            "crime": "Monitor device boot completion",
+            "label": [
+                "collection"
+            ],
+            "score": 0.97,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00261.json",
+            "crime": "Dispatch gesture from a list",
+            "label": [
+                "accessibility service",
+                "control"
+            ],
+            "score": -0.27,
+            "weight": -0.016875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00260.json",
+            "crime": "Read SMS message from Intents",
+            "label": [
+                "sms",
+                "collection",
+                "calllog"
+            ],
+            "score": -0.16,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00259.json",
+            "crime": "Allow website to access internal methods",
+            "label": [
+                "connection",
+                "control"
+            ],
+            "score": -0.81,
+            "weight": -0.050625,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00258.json",
+            "crime": "Create an overlay window on top of other applications",
+            "label": [
+                "screen"
+            ],
+            "score": -0.32,
+            "weight": -0.02,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00257.json",
+            "crime": "Get the status bar height",
+            "label": [
+                "screen"
+            ],
+            "score": -0.49,
+            "weight": -0.030625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00256.json",
+            "crime": "Read SMS message from PDU",
+            "label": [
+                "sms",
+                "collection",
+                "calllog"
+            ],
+            "score": -0.1,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00255.json",
+            "crime": "Save gestures into a list",
+            "label": [
+                "accessibility service",
+                "control"
+            ],
+            "score": -0.17,
+            "weight": -0.010625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00254.json",
+            "crime": "Schedule a periodic job",
+            "label": [],
+            "score": -1.37,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00253.json",
+            "crime": "Display URL content on a WebView",
+            "label": [
+                "connection",
+                "http"
+            ],
+            "score": 0.93,
+            "weight": 0.058125,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00252.json",
+            "crime": "Get the navigation bar height",
+            "label": [
+                "screen"
+            ],
+            "score": -0.37,
+            "weight": -0.023125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00251.json",
+            "crime": "Listen for user clicks on a UI element",
+            "label": [
+                "collection"
+            ],
+            "score": -0.14,
+            "weight": -0.00875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00250.json",
+            "crime": "Create a UI layout from XML",
+            "label": [
+                "screen"
+            ],
+            "score": 0.99,
+            "weight": 0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00249.json",
+            "crime": "Read the payment data stored in an NFC card",
+            "label": [
+                "collection",
+                "nfc"
+            ],
+            "score": 0.43,
+            "weight": 0.026875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00248.json",
+            "crime": "Establish a connection to an NFC card",
+            "label": [
+                "nfc"
+            ],
+            "score": 0.51,
+            "weight": 0.031875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00247.json",
+            "crime": "Establish a connection to an IP address",
+            "label": [
+                "socket",
+                "network"
+            ],
+            "score": 1.14,
+            "weight": 0.07125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00246.json",
+            "crime": "Create an overlay window on top of other applications",
+            "label": [
+                "screen"
+            ],
+            "score": 0.74,
+            "weight": 0.04625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00245.json",
+            "crime": "Install other APKs from file",
+            "label": [
+                "reflection"
+            ],
+            "score": 1.5,
+            "weight": 0.09375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00244.json",
+            "crime": "Write data to a file",
+            "label": [
+                "file"
+            ],
+            "score": -1.09,
+            "weight": -0.068125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00243.json",
+            "crime": "Connect to a URL and read data from it",
+            "label": [
+                "command",
+                "network",
+                "file"
+            ],
+            "score": 0.62,
+            "weight": 0.03875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00242.json",
+            "crime": "Write data to a file",
+            "label": [
+                "file"
+            ],
+            "score": -0.78,
+            "weight": -0.04875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00241.json",
+            "crime": "Get the description of a UI element",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.05,
+            "weight": 0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00240.json",
+            "crime": "Simulate user gestures",
+            "label": [
+                "accessibility service",
+                "control"
+            ],
+            "score": 0.69,
+            "weight": 0.043125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00239.json",
+            "crime": "Establish a connection to an IP address",
+            "label": [
+                "socket",
+                "network"
+            ],
+            "score": 0.53,
+            "weight": 0.033125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00238.json",
+            "crime": "Extract screenshot data to bitmap format",
+            "label": [
+                "collection"
+            ],
+            "score": -0.21,
+            "weight": -0.013125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00237.json",
+            "crime": "Write file content to an output stream",
+            "label": [
+                "network",
+                "file"
+            ],
+            "score": -0.34,
+            "weight": -0.02125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00236.json",
+            "crime": "Write data to file",
+            "label": [
+                "collection",
+                "file"
+            ],
+            "score": -0.79,
+            "weight": -0.049375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00235.json",
+            "crime": "Monitor outgoing phone call",
+            "label": [
+                "collection"
+            ],
+            "score": 0.72,
+            "weight": 0.045,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00234.json",
+            "crime": "Monitor incoming SMS message",
+            "label": [
+                "collection"
+            ],
+            "score": 0.84,
+            "weight": 0.0525,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00233.json",
+            "crime": "Create an intent and check if any installed app can handle it",
+            "label": [
+                "collection",
+                "applications",
+                "control"
+            ],
+            "score": 0.29,
+            "weight": 0.018125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00232.json",
+            "crime": "Create an intent based on the info from PackageManager",
+            "label": [
+                "applications",
+                "control"
+            ],
+            "score": 2.01,
+            "weight": 0.125625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00231.json",
+            "crime": "Get the package info of a particular app",
+            "label": [
+                "collection",
+                "applications"
+            ],
+            "score": -0.17,
+            "weight": -0.010625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00230.json",
+            "crime": "Start a background service",
+            "label": [
+                "control"
+            ],
+            "score": 0.99,
+            "weight": 0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00229.json",
+            "crime": "Start an activity",
+            "label": [
+                "control"
+            ],
+            "score": -1.19,
+            "weight": -0.074375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00228.json",
+            "crime": "Access PackageManager and check for network connectivity",
+            "label": [
+                "collection",
+                "applications",
+                "network"
+            ],
+            "score": -0.92,
+            "weight": -0.0575,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00227.json",
+            "crime": "Start a background service",
+            "label": [
+                "control"
+            ],
+            "score": 0.69,
+            "weight": 0.043125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00226.json",
+            "crime": "Check for network connectivity",
+            "label": [
+                "collection",
+                "network"
+            ],
+            "score": -0.99,
+            "weight": -0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00225.json",
+            "crime": "Start a background service",
+            "label": [
+                "control"
+            ],
+            "score": 0.54,
+            "weight": 0.03375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00224.json",
+            "crime": "Check for network connectivity",
+            "label": [
+                "collection",
+                "network"
+            ],
+            "score": -0.99,
+            "weight": -0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00223.json",
+            "crime": "Access ContentResolver",
+            "label": [
+                "collection"
+            ],
+            "score": -0.56,
+            "weight": -0.035,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00222.json",
+            "crime": "Query device data with ContentResolver and a URI parsed from a string",
+            "label": [
+                "collection"
+            ],
+            "score": 0.89,
+            "weight": 0.055625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00221.json",
+            "crime": "Query device data with ContentResolver",
+            "label": [
+                "collection"
+            ],
+            "score": -1.78,
+            "weight": -0.11125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00220.json",
+            "crime": "Get the column index of device data and store a string in SharedPreferences",
+            "label": [
+                "collection"
+            ],
+            "score": 0.38,
+            "weight": 0.02375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00219.json",
+            "crime": "Query device data with ContentResolver",
+            "label": [
+                "collection"
+            ],
+            "score": 2.31,
+            "weight": 0.144375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00218.json",
+            "crime": "Query device data with ContentResolver",
+            "label": [
+                "collection"
+            ],
+            "score": 0.41,
+            "weight": 0.025625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00217.json",
+            "crime": "Get secure system settings and log warning messages",
+            "label": [
+                "collection"
+            ],
+            "score": -1.03,
+            "weight": -0.064375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00216.json",
+            "crime": "Query device data with ContentResolver and obtain the number of results",
+            "label": [
+                "collection"
+            ],
+            "score": -1.3,
+            "weight": -0.08125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00215.json",
+            "crime": "Query device data with ContentResolver and obtain the number of results",
+            "label": [
+                "collection"
+            ],
+            "score": 0.18,
+            "weight": 0.01125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00214.json",
+            "crime": "Get device time and longitude",
+            "label": [
+                "collection"
+            ],
+            "score": -0.14,
+            "weight": -0.00875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00213.json",
+            "crime": "Get device latitude and check if logging is enabled",
+            "label": [
+                "collection"
+            ],
+            "score": -0.16,
+            "weight": -0.01,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00212.json",
+            "crime": "Query device data with ContentResolver",
+            "label": [
+                "collection"
+            ],
+            "score": 0.73,
+            "weight": 0.045625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00211.json",
+            "crime": "Open an URL in Wevbiew",
+            "label": [
+                "connection",
+                "http"
+            ],
+            "score": -0.46,
+            "weight": -0.02875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00210.json",
+            "crime": "Copy pixels from the latest rendered image into a Bitmap",
+            "label": [
+                "collection"
+            ],
+            "score": -0.03,
+            "weight": -0.001875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00209.json",
+            "crime": "Get pixels from the latest rendered image",
+            "label": [
+                "collection"
+            ],
+            "score": 1.1,
+            "weight": 0.06875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00208.json",
+            "crime": "Capture the contents of the device screen",
+            "label": [
+                "collection",
+                "screen"
+            ],
+            "score": 0.15,
+            "weight": 0.009375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00207.json",
+            "crime": "Check if the resource name of the view contains the given string",
+            "label": [
+                "accessibility service"
+            ],
+            "score": -0.02,
+            "weight": -0.00125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00206.json",
+            "crime": "Check if the text of the view contains the given string",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.0,
+            "weight": 0.0,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00205.json",
+            "crime": "Simulate a touch gesture on the device screen",
+            "label": [
+                "accessibility service",
+                "control"
+            ],
+            "score": 0.68,
+            "weight": 0.0425,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00204.json",
+            "crime": "Get the default ringtone",
+            "label": [
+                "collection"
+            ],
+            "score": -0.36,
+            "weight": -0.0225,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00203.json",
+            "crime": "Put a phone number into an intent",
+            "label": [
+                "control"
+            ],
+            "score": 0.12,
+            "weight": 0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00202.json",
+            "crime": "Make a phone call",
+            "label": [
+                "control"
+            ],
+            "score": -0.49,
+            "weight": -0.030625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00201.json",
+            "crime": "Query data from the call log",
+            "label": [
+                "collection",
+                "calllog"
+            ],
+            "score": -0.29,
+            "weight": -0.018125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00200.json",
+            "crime": "Query data from the contact list",
+            "label": [
+                "collection",
+                "contact"
+            ],
+            "score": -0.2,
+            "weight": -0.0125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00199.json",
+            "crime": "Stop recording and release recording resources",
+            "label": [
+                "record"
+            ],
+            "score": -0.53,
+            "weight": -0.033125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00198.json",
+            "crime": "Initialize the recorder and start recording",
+            "label": [
+                "record"
+            ],
+            "score": -0.33,
+            "weight": -0.020625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00197.json",
+            "crime": "Set the audio encoder and initialize the recorder",
+            "label": [
+                "record"
+            ],
+            "score": -0.1,
+            "weight": -0.00625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00196.json",
+            "crime": "Set the recorded file format and output path",
+            "label": [
+                "record",
+                "file"
+            ],
+            "score": 0.02,
+            "weight": 0.00125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00195.json",
+            "crime": "Set the output path of the recorded file",
+            "label": [
+                "record",
+                "file"
+            ],
+            "score": -0.0,
+            "weight": -0.0,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00194.json",
+            "crime": "Set the audio source (MIC) and recorded file format",
+            "label": [
+                "record"
+            ],
+            "score": -0.43,
+            "weight": -0.026875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00193.json",
+            "crime": "Send a SMS message",
+            "label": [
+                "sms"
+            ],
+            "score": 0.88,
+            "weight": 0.055,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00192.json",
+            "crime": "Get messages in the SMS inbox",
+            "label": [
+                "sms"
+            ],
+            "score": 0.11,
+            "weight": 0.006875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00191.json",
+            "crime": "Get messages in the SMS inbox",
+            "label": [
+                "sms"
+            ],
+            "score": 0.44,
+            "weight": 0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00190.json",
+            "crime": "Query a URI and append the result into a string",
+            "label": [
+                "collection",
+                "sms",
+                "calllog",
+                "calendar"
+            ],
+            "score": 0.0,
+            "weight": 0.0,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00189.json",
+            "crime": "Get the content of a SMS message",
+            "label": [
+                "sms"
+            ],
+            "score": -0.24,
+            "weight": -0.015,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00188.json",
+            "crime": "Get the address of a SMS message",
+            "label": [
+                "sms"
+            ],
+            "score": -0.33,
+            "weight": -0.020625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00187.json",
+            "crime": "Query a URI and check the result",
+            "label": [
+                "collection",
+                "sms",
+                "calllog",
+                "calendar"
+            ],
+            "score": -1.46,
+            "weight": -0.09125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00186.json",
+            "crime": "Control camera to take picture",
+            "label": [
+                "camera"
+            ],
+            "score": 0.81,
+            "weight": 0.050625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00185.json",
+            "crime": "Start capturing camera preview frames to the screen",
+            "label": [
+                "camera"
+            ],
+            "score": 0.35,
+            "weight": 0.021875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00184.json",
+            "crime": "Set camera preview texture",
+            "label": [
+                "camera"
+            ],
+            "score": 0.53,
+            "weight": 0.033125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00183.json",
+            "crime": "Get current camera paremeters and change the setting.",
+            "label": [
+                "camera"
+            ],
+            "score": 0.04,
+            "weight": 0.0025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00182.json",
+            "crime": "Open camera.",
+            "label": [
+                "camera"
+            ],
+            "score": 0.17,
+            "weight": 0.010625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00181.json",
+            "crime": "Load native libraries(.so) via System.load (60% means caught)",
+            "label": [
+                "so"
+            ],
+            "score": -0.44,
+            "weight": -0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00180.json",
+            "crime": "Load native libraries(.so) via System.loadLibrary (60% means caught)",
+            "label": [
+                "so"
+            ],
+            "score": 0.13,
+            "weight": 0.008125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00179.json",
+            "crime": "Send Location via SMS",
+            "label": [
+                "location",
+                "collection"
+            ],
+            "score": -1.21,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00178.json",
+            "crime": "Execute Linux commands via ProcessBuilder",
+            "label": [
+                "command"
+            ],
+            "score": -0.12,
+            "weight": -0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00177.json",
+            "crime": "Check if permission is granted and request it",
+            "label": [
+                "permission"
+            ],
+            "score": -1.37,
+            "weight": -0.085625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00176.json",
+            "crime": "Send sms to a contact of contact list",
+            "label": [
+                "sms"
+            ],
+            "score": -0.25,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00175.json",
+            "crime": "Get notification manager and cancel notifications",
+            "label": [
+                "notification"
+            ],
+            "score": -1.54,
+            "weight": -0.09625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00174.json",
+            "crime": "Get all accounts by type and put them in a JSON object",
+            "label": [
+                "accounts",
+                "collection"
+            ],
+            "score": -0.29,
+            "weight": -0.018125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00173.json",
+            "crime": "Get bounds in screen of an AccessibilityNodeInfo and perform action",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.31,
+            "weight": 0.019375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00172.json",
+            "crime": "Check Admin permissions to (probably) get them",
+            "label": [
+                "admin"
+            ],
+            "score": -1.21,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00171.json",
+            "crime": "Compare network operator with a string",
+            "label": [
+                "network"
+            ],
+            "score": -0.18,
+            "weight": -0.01125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00170.json",
+            "crime": "Get installed applications and put the list in shared preferences",
+            "label": [
+                "applications",
+                "privacy"
+            ],
+            "score": 0.47,
+            "weight": 0.029375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00169.json",
+            "crime": "Use accessibility service to perform global action getting node info by View Id",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.82,
+            "weight": 0.05125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00168.json",
+            "crime": "Use accessibility service to perform global action getting node info by text",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.15,
+            "weight": 0.009375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00167.json",
+            "crime": "Use accessibility service to perform action getting root in active window",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 1.37,
+            "weight": 0.085625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00166.json",
+            "crime": "Get SMS message body and retrieve a string from it (possibly PIN / mTAN)",
+            "label": [
+                "sms",
+                "pin"
+            ],
+            "score": -0.3,
+            "weight": -0.01875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00165.json",
+            "crime": "Get SMS message body and send it through http",
+            "label": [
+                "sms",
+                "http"
+            ],
+            "score": -0.21,
+            "weight": -0.013125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00164.json",
+            "crime": "Get SMS address and send it through http",
+            "label": [
+                "sms",
+                "http"
+            ],
+            "score": -0.22,
+            "weight": -0.01375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00163.json",
+            "crime": "Create new Socket and connecting to it",
+            "label": [
+                "socket"
+            ],
+            "score": 0.11,
+            "weight": 0.006875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00162.json",
+            "crime": "Create InetSocketAddress object and connecting to it",
+            "label": [
+                "socket"
+            ],
+            "score": -0.84,
+            "weight": -0.0525,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00161.json",
+            "crime": "Perfom accessibility service action on accessibility node info",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 0.12,
+            "weight": 0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00160.json",
+            "crime": "Use accessibility service to perform action getting node info by View Id",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 1.15,
+            "weight": 0.071875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00159.json",
+            "crime": "Use accessibility service to perform action getting node info by text",
+            "label": [
+                "accessibility service"
+            ],
+            "score": 1.08,
+            "weight": 0.0675,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00158.json",
+            "crime": "Connect to a URL and send sensitive data got from resolver",
+            "label": [
+                "privacy",
+                "connection"
+            ],
+            "score": -0.4,
+            "weight": -0.025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00157.json",
+            "crime": "Instantiate new object using reflection, possibly used for dexClassLoader ",
+            "label": [
+                "reflection",
+                "dexClassLoader"
+            ],
+            "score": 0.41,
+            "weight": 0.025625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00156.json",
+            "crime": "Acquire lock on Power Manager",
+            "label": [
+                "lock",
+                "power manager"
+            ],
+            "score": -1.54,
+            "weight": 0,
+            "confidence": "0%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00155.json",
+            "crime": "Execute commands on shell using DataOutputStream object",
+            "label": [
+                "exec",
+                "command"
+            ],
+            "score": 0.47,
+            "weight": 0.029375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00154.json",
+            "crime": "Connect hostname to TCP or UDP socket using KryoNet",
+            "label": [
+                "socket"
+            ],
+            "score": -0.3,
+            "weight": -0.01875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00153.json",
+            "crime": "Send binary data over HTTP",
+            "label": [
+                "http"
+            ],
+            "score": 0.45,
+            "weight": 0.028125,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00152.json",
+            "crime": "Get data from HTTP and send SMS",
+            "label": [
+                "command",
+                "sms"
+            ],
+            "score": -0.07,
+            "weight": -0.004375,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00151.json",
+            "crime": "Send phone number over Internet",
+            "label": [
+                "phone",
+                "privacy"
+            ],
+            "score": -0.2,
+            "weight": -0.0125,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00150.json",
+            "crime": "Send IMSI over Internet",
+            "label": [
+                "phone"
+            ],
+            "score": 0.12,
+            "weight": 0.0075,
+            "confidence": "20%",
+            "permissions": [
+                "android.permission.INTERNET"
+            ],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00149.json",
+            "crime": "Unpack an asset, possibly decrypt it and load it as DEX",
+            "label": [
+                "packer"
+            ],
+            "score": -0.1,
+            "weight": -0.00625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00148.json",
+            "crime": "Create a socket connection to the given host address",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": 0.37,
+            "weight": 0.023125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00147.json",
+            "crime": "Get the time of current location",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": -0.34,
+            "weight": -0.02125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00146.json",
+            "crime": "Get the network operator name and IMSI",
+            "label": [
+                "telephony",
+                "collection"
+            ],
+            "score": 0.07,
+            "weight": 0.004375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00145.json",
+            "crime": "Create a socket connection to the proxy address",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": 0.26,
+            "weight": 0.01625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00144.json",
+            "crime": "Write SIM card serial number into a file",
+            "label": [
+                "collection",
+                "telephony",
+                "file",
+                "command"
+            ],
+            "score": -0.12,
+            "weight": -0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00143.json",
+            "crime": "Get external class from given path or file name",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.06,
+            "weight": -0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00142.json",
+            "crime": "Get calendar information",
+            "label": [
+                "collection",
+                "calendar"
+            ],
+            "score": 1.56,
+            "weight": 0.0975,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00141.json",
+            "crime": "Load class from given class name",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.99,
+            "weight": -0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00140.json",
+            "crime": "Write the phone number into a file",
+            "label": [
+                "collection",
+                "telephony",
+                "file",
+                "command"
+            ],
+            "score": -0.06,
+            "weight": -0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00139.json",
+            "crime": "Get the current WiFi id",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": 0.04,
+            "weight": 0.0025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00138.json",
+            "crime": "Set the audio source (MIC)",
+            "label": [
+                "record"
+            ],
+            "score": -0.05,
+            "weight": -0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00137.json",
+            "crime": "Get last known location of the device",
+            "label": [
+                "location",
+                "collection"
+            ],
+            "score": 0.06,
+            "weight": 0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00136.json",
+            "crime": "Stop recording",
+            "label": [
+                "record",
+                "command"
+            ],
+            "score": -0.35,
+            "weight": -0.021875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00135.json",
+            "crime": "Get the current WiFi id and put it into JSON.",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": -0.12,
+            "weight": -0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00134.json",
+            "crime": "Get the current WiFi IP address",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": -0.63,
+            "weight": -0.039375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00133.json",
+            "crime": "Start recording",
+            "label": [
+                "record",
+                "command"
+            ],
+            "score": -0.41,
+            "weight": -0.025625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00132.json",
+            "crime": "Query The ISO country code",
+            "label": [
+                "telephony",
+                "collection"
+            ],
+            "score": -1.02,
+            "weight": -0.06375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00131.json",
+            "crime": "Get location of the current GSM and put it into JSON",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": 0.05,
+            "weight": 0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00130.json",
+            "crime": "Get the current WIFI information",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": 1.39,
+            "weight": 0.086875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00129.json",
+            "crime": "Get the content of SMS",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": 0.98,
+            "weight": 0.06125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00128.json",
+            "crime": "Query user account information",
+            "label": [
+                "collection",
+                "account"
+            ],
+            "score": 0.57,
+            "weight": 0.035625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00127.json",
+            "crime": "Monitor the broadcast action events (BOOT_COMPLETED, etc)",
+            "label": [
+                "command"
+            ],
+            "score": 0.14,
+            "weight": 0.00875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00126.json",
+            "crime": "Read sensitive data(SMS, CALLLOG, etc)",
+            "label": [
+                "collection",
+                "sms",
+                "calllog",
+                "calendar"
+            ],
+            "score": 0.23,
+            "weight": 0.014375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00125.json",
+            "crime": "Check if the given file path exist",
+            "label": [
+                "file"
+            ],
+            "score": -0.39,
+            "weight": -0.024375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00124.json",
+            "crime": "Check the current active network type",
+            "label": [
+                "network"
+            ],
+            "score": -0.22,
+            "weight": -0.01375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00123.json",
+            "crime": "Save the response to JSON after connecting to the remote server",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": -0.47,
+            "weight": -0.029375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00122.json",
+            "crime": "Check if the sender address of SMS contains the given string",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": -0.12,
+            "weight": -0.0075,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00121.json",
+            "crime": "Create a directory",
+            "label": [
+                "file",
+                "command"
+            ],
+            "score": 0.04,
+            "weight": 0.0025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00120.json",
+            "crime": "Append the sender's address to the string",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": 0.06,
+            "weight": 0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00119.json",
+            "crime": "Write the IMEI number into a file",
+            "label": [
+                "collection",
+                "file",
+                "telephony",
+                "command"
+            ],
+            "score": 0.13,
+            "weight": 0.008125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00118.json",
+            "crime": "Check if the content of SMS contains given string",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": -0.09,
+            "weight": -0.005625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00117.json",
+            "crime": "Get the IMSI and network operator name",
+            "label": [
+                "telephony",
+                "collection"
+            ],
+            "score": 0.05,
+            "weight": 0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00116.json",
+            "crime": "Get the current WiFi MAC address and put it into JSON",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": -0.09,
+            "weight": -0.005625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00115.json",
+            "crime": "Get last known location of the device",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": 0.15,
+            "weight": 0.009375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00114.json",
+            "crime": "Create a secure socket connection to the proxy address",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": 0.15,
+            "weight": 0.009375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00113.json",
+            "crime": "Get location and put it into JSON",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": 0.34,
+            "weight": 0.02125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00112.json",
+            "crime": "Get the date of the calendar event",
+            "label": [
+                "collection",
+                "calendar"
+            ],
+            "score": 0.21,
+            "weight": 0.013125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00111.json",
+            "crime": "Get the sender address of the SMS",
+            "label": [
+                "collection",
+                "sms"
+            ],
+            "score": 0.39,
+            "weight": 0.024375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00110.json",
+            "crime": "Query the ICCID number",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": -0.94,
+            "weight": -0.05875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00109.json",
+            "crime": "Connect to a URL and get the response code",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": 0.05,
+            "weight": 0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00108.json",
+            "crime": "Read the input stream from given URL",
+            "label": [
+                "network",
+                "command"
+            ],
+            "score": 1.47,
+            "weight": 0.091875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00107.json",
+            "crime": "Write the IMSI number into a file",
+            "label": [
+                "collection",
+                "telephony",
+                "file",
+                "command"
+            ],
+            "score": 0.03,
+            "weight": 0.001875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00106.json",
+            "crime": "Get the currently formatted WiFi IP address",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": -0.59,
+            "weight": -0.036875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00105.json",
+            "crime": "Append the sender's address to the string",
+            "label": [
+                "collection",
+                "sms"
+            ],
+            "score": 0.35,
+            "weight": 0.021875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00104.json",
+            "crime": "Check if the given path is directory",
+            "label": [
+                "file"
+            ],
+            "score": 0.32,
+            "weight": 0.02,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00103.json",
+            "crime": "Check the active network type",
+            "label": [
+                "network"
+            ],
+            "score": -1.34,
+            "weight": -0.08375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00102.json",
+            "crime": "Set the phone speaker on",
+            "label": [
+                "command"
+            ],
+            "score": -0.33,
+            "weight": -0.020625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00101.json",
+            "crime": "Initialize recorder",
+            "label": [
+                "record"
+            ],
+            "score": -0.33,
+            "weight": -0.020625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00100.json",
+            "crime": "Check the network capabilities",
+            "label": [
+                "collection",
+                "network"
+            ],
+            "score": -0.25,
+            "weight": -0.015625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00099.json",
+            "crime": "Get location of the current GSM and put it into JSON",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": 0.28,
+            "weight": 0.0175,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00098.json",
+            "crime": "Check if the network is connected",
+            "label": [
+                "network"
+            ],
+            "score": -1.39,
+            "weight": -0.086875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00097.json",
+            "crime": "Get the sender address of the SMS and put it into JSON",
+            "label": [
+                "collection",
+                "sms"
+            ],
+            "score": -0.56,
+            "weight": -0.035,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00096.json",
+            "crime": "Connect to a URL and set request method",
+            "label": [
+                "command",
+                "network"
+            ],
+            "score": -1.45,
+            "weight": -0.090625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00095.json",
+            "crime": "Write the ICCID of device into a file",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": -0.32,
+            "weight": -0.02,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00094.json",
+            "crime": "Connect to a URL and read data from it",
+            "label": [
+                "command",
+                "network"
+            ],
+            "score": -0.07,
+            "weight": -0.004375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00093.json",
+            "crime": "Get the content of SMS and forward it to others via SMS",
+            "label": [
+                "collection",
+                "sms",
+                "command"
+            ],
+            "score": -0.3,
+            "weight": -0.01875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00092.json",
+            "crime": "Send broadcast",
+            "label": [
+                "command"
+            ],
+            "score": -0.51,
+            "weight": -0.031875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00091.json",
+            "crime": "Retrieve data from broadcast",
+            "label": [
+                "collection"
+            ],
+            "score": -0.02,
+            "weight": -0.00125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00090.json",
+            "crime": "Set recroded audio/video file format",
+            "label": [
+                "record"
+            ],
+            "score": -0.4,
+            "weight": -0.025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00089.json",
+            "crime": "Connect to a URL and receive input stream from the server",
+            "label": [
+                "command",
+                "network"
+            ],
+            "score": -1.36,
+            "weight": -0.085,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00088.json",
+            "crime": "Create a secure socket connection to the given host address",
+            "label": [
+                "command",
+                "network"
+            ],
+            "score": 0.08,
+            "weight": 0.005,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00087.json",
+            "crime": "Check the current network type",
+            "label": [
+                "network"
+            ],
+            "score": -0.8,
+            "weight": -0.05,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00086.json",
+            "crime": "Check if the device is in data roaming mode",
+            "label": [
+                "telephony"
+            ],
+            "score": -1.56,
+            "weight": -0.0975,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00085.json",
+            "crime": "Get the ISO country code and put it into JSON",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": 0.44,
+            "weight": 0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00084.json",
+            "crime": "Get the ISO country code and IMSI",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": -0.27,
+            "weight": -0.016875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00083.json",
+            "crime": "Query the IMEI number",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": 0.02,
+            "weight": 0.00125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00082.json",
+            "crime": "Get the current WiFi MAC address",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": -0.11,
+            "weight": -0.006875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00081.json",
+            "crime": "Get declared method from given method name",
+            "label": [
+                "reflection"
+            ],
+            "score": -1.48,
+            "weight": -0.0925,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00080.json",
+            "crime": "Save recorded audio/video to a file",
+            "label": [
+                "record",
+                "file"
+            ],
+            "score": -0.11,
+            "weight": -0.006875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00079.json",
+            "crime": "Hide the current app's icon",
+            "label": [
+                "evasion"
+            ],
+            "score": 0.8,
+            "weight": 0.05,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00078.json",
+            "crime": "Get the network operator name",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": -0.9,
+            "weight": -0.05625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00077.json",
+            "crime": "Read sensitive data(SMS, CALLLOG, etc)",
+            "label": [
+                "collection",
+                "sms",
+                "calllog",
+                "calendar"
+            ],
+            "score": 1.44,
+            "weight": 0.09,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00076.json",
+            "crime": "Get the current WiFi information and put it into JSON",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": -0.06,
+            "weight": -0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00075.json",
+            "crime": "Get location of the device",
+            "label": [
+                "collection",
+                "location"
+            ],
+            "score": -1.37,
+            "weight": -0.085625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00074.json",
+            "crime": "Get IMSI and the ISO country code",
+            "label": [
+                "collection",
+                "telephony"
+            ],
+            "score": -0.16,
+            "weight": -0.01,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00073.json",
+            "crime": "Write the SIM card information into a file",
+            "label": [
+                "collection",
+                "telephony",
+                "file"
+            ],
+            "score": -0.44,
+            "weight": -0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00072.json",
+            "crime": "Write HTTP input stream into a file",
+            "label": [
+                "command",
+                "network",
+                "file"
+            ],
+            "score": 0.66,
+            "weight": 0.04125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00071.json",
+            "crime": "Write the ISO country code of the current network operator into a file",
+            "label": [
+                "collection",
+                "command",
+                "network",
+                "file"
+            ],
+            "score": -0.48,
+            "weight": -0.03,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00070.json",
+            "crime": "Get sender's address and send SMS",
+            "label": [
+                "collection",
+                "command",
+                "sms"
+            ],
+            "score": -0.09,
+            "weight": -0.005625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00069.json",
+            "crime": "Run shell script programmably",
+            "label": [
+                "control"
+            ],
+            "score": 0.62,
+            "weight": 0.03875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00068.json",
+            "crime": "Executes the specified string Linux command",
+            "label": [
+                "control"
+            ],
+            "score": 1.49,
+            "weight": 0.093125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00067.json",
+            "crime": "Query the IMSI number",
+            "label": [
+                "collection"
+            ],
+            "score": 1.18,
+            "weight": 0.07375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00066.json",
+            "crime": "Query the ICCID number",
+            "label": [
+                "collection"
+            ],
+            "score": 0.02,
+            "weight": 0.00125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00065.json",
+            "crime": "Get the country code of the SIM card provider",
+            "label": [
+                "collection"
+            ],
+            "score": 0.08,
+            "weight": 0.005,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00064.json",
+            "crime": "Monitor incoming call status",
+            "label": [
+                "control"
+            ],
+            "score": -0.21,
+            "weight": -0.013125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00063.json",
+            "crime": "Implicit intent(view a web page, make a phone call, etc.)",
+            "label": [
+                "control"
+            ],
+            "score": 0.44,
+            "weight": 0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00062.json",
+            "crime": "Query WiFi information and WiFi Mac Address",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": 0.14,
+            "weight": 0.00875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00061.json",
+            "crime": "Return dynamic information about the current Wi-Fi connection",
+            "label": [
+                "wifi",
+                "collection"
+            ],
+            "score": 0.58,
+            "weight": 0.03625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00060.json",
+            "crime": "Query the network operator name",
+            "label": [
+                "network",
+                "collection"
+            ],
+            "score": -0.4,
+            "weight": -0.025,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00059.json",
+            "crime": "Query the SIM card status",
+            "label": [
+                "collection"
+            ],
+            "score": -0.7,
+            "weight": -0.04375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00058.json",
+            "crime": "Connect to the specific WIFI network",
+            "label": [
+                "wifi",
+                "control"
+            ],
+            "score": -0.28,
+            "weight": -0.0175,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00057.json",
+            "crime": "Return the DHCP-assigned addresses from the last successful DHCP request",
+            "label": [
+                "network",
+                "collection"
+            ],
+            "score": -0.59,
+            "weight": -0.036875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00056.json",
+            "crime": "Modify voice volume",
+            "label": [
+                "control"
+            ],
+            "score": -0.51,
+            "weight": -0.031875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00055.json",
+            "crime": "Query the SMS content and the source of the phone number",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": -0.42,
+            "weight": -0.02625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00054.json",
+            "crime": "Install other APKs from file",
+            "label": [
+                "reflection"
+            ],
+            "score": 0.32,
+            "weight": 0.02,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00053.json",
+            "crime": "Monitor data identified by a given content URI changes(SMS, MMS, etc.)",
+            "label": [
+                "sms"
+            ],
+            "score": -1.38,
+            "weight": -0.08625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00052.json",
+            "crime": "Deletes media specified by a content URI(SMS, CALL_LOG, File, etc.)",
+            "label": [
+                "sms"
+            ],
+            "score": 0.06,
+            "weight": 0.00375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00051.json",
+            "crime": "Implicit intent(view a web page, make a phone call, etc.) via setData",
+            "label": [
+                "control"
+            ],
+            "score": 0.18,
+            "weight": 0.01125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00050.json",
+            "crime": "Query the SMS service centre timestamp",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": 0.62,
+            "weight": 0.03875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00049.json",
+            "crime": "Query the phone number from SMS sender",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": -0.76,
+            "weight": -0.0475,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00048.json",
+            "crime": "Query the SMS contents",
+            "label": [
+                "sms",
+                "collection"
+            ],
+            "score": -0.22,
+            "weight": -0.01375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00047.json",
+            "crime": "Query the local IP address",
+            "label": [
+                "network",
+                "collection"
+            ],
+            "score": -0.34,
+            "weight": -0.02125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00046.json",
+            "crime": "Method reflection",
+            "label": [
+                "reflection"
+            ],
+            "score": 0.05,
+            "weight": 0.003125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00045.json",
+            "crime": "Query the name of currently running application",
+            "label": [
+                "collection",
+                "reflection"
+            ],
+            "score": 0.96,
+            "weight": 0.06,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00044.json",
+            "crime": "Query the last time this package's activity was used",
+            "label": [
+                "collection",
+                "reflection"
+            ],
+            "score": -0.13,
+            "weight": -0.008125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00043.json",
+            "crime": "Calculate WiFi signal strength",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": -0.46,
+            "weight": -0.02875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00042.json",
+            "crime": "Query WiFi BSSID and scan results",
+            "label": [
+                "collection",
+                "wifi"
+            ],
+            "score": 0.14,
+            "weight": 0.00875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00041.json",
+            "crime": "Save recorded audio/video to file",
+            "label": [
+                "record"
+            ],
+            "score": -0.44,
+            "weight": -0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00040.json",
+            "crime": "Send SMS",
+            "label": [
+                "sms"
+            ],
+            "score": -1.42,
+            "weight": -0.08875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00039.json",
+            "crime": "Start a web server",
+            "label": [
+                "control",
+                "network"
+            ],
+            "score": -0.74,
+            "weight": -0.04625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00038.json",
+            "crime": "Query the phone number",
+            "label": [
+                "collection"
+            ],
+            "score": 1.27,
+            "weight": 0.079375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00037.json",
+            "crime": "Send notification",
+            "label": [
+                "control"
+            ],
+            "score": -1.83,
+            "weight": -0.114375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00036.json",
+            "crime": "Get resource file from res/raw directory",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.3,
+            "weight": -0.01875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00035.json",
+            "crime": "Query the list of the installed packages",
+            "label": [
+                "reflection"
+            ],
+            "score": 1.74,
+            "weight": 0.10875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00034.json",
+            "crime": "Query the current data network type",
+            "label": [
+                "collection",
+                "network"
+            ],
+            "score": 0.23,
+            "weight": 0.014375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00033.json",
+            "crime": "Query the IMEI number",
+            "label": [
+                "collection"
+            ],
+            "score": 1.54,
+            "weight": 0.09625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00032.json",
+            "crime": "Load external class",
+            "label": [
+                "reflection"
+            ],
+            "score": -1.52,
+            "weight": -0.095,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00031.json",
+            "crime": "Check the list of currently running applications",
+            "label": [
+                "reflection",
+                "collection"
+            ],
+            "score": -0.13,
+            "weight": -0.008125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00030.json",
+            "crime": "Connect to the remote server through the given URL",
+            "label": [
+                "network"
+            ],
+            "score": -0.97,
+            "weight": -0.060625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00029.json",
+            "crime": "Initialize class object dynamically",
+            "label": [
+                "reflection"
+            ],
+            "score": 0.41,
+            "weight": 0.025625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00028.json",
+            "crime": "Read file from assets directory",
+            "label": [
+                "file"
+            ],
+            "score": 1.79,
+            "weight": 0.111875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00027.json",
+            "crime": "Get specific method from other Dex files",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.92,
+            "weight": -0.0575,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00026.json",
+            "crime": "Method reflection",
+            "label": [
+                "reflection"
+            ],
+            "score": 0.03,
+            "weight": 0.001875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00025.json",
+            "crime": "Monitor the general action to be performed",
+            "label": [
+                "reflection"
+            ],
+            "score": 1.06,
+            "weight": 0.06625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00024.json",
+            "crime": "Write file after Base64 decoding",
+            "label": [
+                "reflection",
+                "file"
+            ],
+            "score": 0.26,
+            "weight": 0.01625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00023.json",
+            "crime": "Start another application from current application",
+            "label": [
+                "reflection",
+                "control"
+            ],
+            "score": 2.55,
+            "weight": 0.159375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00022.json",
+            "crime": "Open a file from given absolute path of the file",
+            "label": [
+                "file"
+            ],
+            "score": 1.35,
+            "weight": 0.084375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00021.json",
+            "crime": "Load additional DEX files dynamically",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.1,
+            "weight": -0.00625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00020.json",
+            "crime": "Get absolute path of the file and store in string",
+            "label": [
+                "file"
+            ],
+            "score": 0.31,
+            "weight": 0.019375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00019.json",
+            "crime": "Find a method from given class name, usually for reflection",
+            "label": [
+                "reflection"
+            ],
+            "score": -0.43,
+            "weight": -0.026875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00018.json",
+            "crime": "Get JSON object prepared and fill in location info",
+            "label": [
+                "location",
+                "collection"
+            ],
+            "score": -0.53,
+            "weight": -0.033125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00017.json",
+            "crime": "Get Location of the device and append this info to a string",
+            "label": [
+                "location",
+                "collection"
+            ],
+            "score": 0.07,
+            "weight": 0.004375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00016.json",
+            "crime": "Get location info of the device and put it to JSON object",
+            "label": [
+                "location",
+                "collection"
+            ],
+            "score": 0.71,
+            "weight": 0.044375,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00015.json",
+            "crime": "Put buffer stream (data) to JSON object",
+            "label": [
+                "file"
+            ],
+            "score": -0.01,
+            "weight": -0.000625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00014.json",
+            "crime": "Read file into a stream and put it into a JSON object",
+            "label": [
+                "file"
+            ],
+            "score": -1.46,
+            "weight": -0.09125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00013.json",
+            "crime": "Read file and put it into a stream",
+            "label": [
+                "file"
+            ],
+            "score": 0.99,
+            "weight": 0.061875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00012.json",
+            "crime": "Read data and put it into a buffer stream",
+            "label": [
+                "file"
+            ],
+            "score": -0.11,
+            "weight": -0.006875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00011.json",
+            "crime": "Query data from URI (SMS, CALLLOGS)",
+            "label": [
+                "sms",
+                "calllog",
+                "collection"
+            ],
+            "score": 2.34,
+            "weight": 0.14625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00010.json",
+            "crime": "Read sensitive data(SMS, CALLLOG) and put it into JSON object",
+            "label": [
+                "sms",
+                "calllog",
+                "collection"
+            ],
+            "score": -0.68,
+            "weight": -0.0425,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00009.json",
+            "crime": "Put data in cursor to JSON object",
+            "label": [
+                "file"
+            ],
+            "score": -1.22,
+            "weight": -0.07625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00008.json",
+            "crime": "Check if successfully sending out SMS",
+            "label": [
+                "sms"
+            ],
+            "score": 0.08,
+            "weight": 0.005,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00007.json",
+            "crime": "Use absolute path of directory for the output media file path",
+            "label": [
+                "file"
+            ],
+            "score": -0.1,
+            "weight": -0.00625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00006.json",
+            "crime": "Scheduling recording task",
+            "label": [
+                "record"
+            ],
+            "score": -0.44,
+            "weight": -0.0275,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00005.json",
+            "crime": "Get absolute path of file and put it to JSON object",
+            "label": [
+                "file"
+            ],
+            "score": -0.48,
+            "weight": -0.03,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00004.json",
+            "crime": "Get filename and put it to JSON object",
+            "label": [
+                "file",
+                "collection"
+            ],
+            "score": -0.76,
+            "weight": -0.0475,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00003.json",
+            "crime": "Put the compressed bitmap data into JSON object",
+            "label": [
+                "camera"
+            ],
+            "score": -0.46,
+            "weight": -0.02875,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00002.json",
+            "crime": "Open the camera and take picture",
+            "label": [
+                "camera"
+            ],
+            "score": 0.25,
+            "weight": 0.015625,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        },
+        {
+            "rule": "00001.json",
+            "crime": "Initialize bitmap object and compress data (e.g. JPEG) into bitmap object",
+            "label": [
+                "camera"
+            ],
+            "score": 0.2,
+            "weight": 0.0125,
+            "confidence": "20%",
+            "permissions": [],
+            "native_api": [],
+            "combination": [],
+            "sequence": [],
+            "register": []
+        }
+    ]
+}

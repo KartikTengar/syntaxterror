@@ -1,0 +1,56 @@
+# Docker Compose Override for Development
+# Copy to docker-compose.override.yml and customize as needed
+# This file is gitignored - do not commit local overrides
+
+version: '3.9'
+
+services:
+  # Enable network egress for development convenience (NOT for production)
+  # worker:
+  #   network_mode: "bridge"
+  #   environment:
+  #     - EXTERNAL_CALLS_ENABLED=true
+
+  # Add debugging ports
+  # api:
+  #   ports:
+  #     - "5678:5678"  # Debugpy
+  #   command: ["uv", "run", "python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "-m", "uvicorn", "droidtrace.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  # Enable hot reload for frontend
+  # frontend:
+  #   command: ["npm", "run", "dev"]
+  #   volumes:
+  #     - ../frontend:/app
+  #     - /app/node_modules
+  #     - /app/.next
+
+  # Add Ollama for local AI (Phase 13)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   networks:
+  #     - internal
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '4'
+  #         memory: '8G'
+
+  # Add Keycloak for OIDC auth (Phase 11)
+  # keycloak:
+  #   image: quay.io/keycloak/keycloak:24.0
+  #   command: start-dev --import-realm
+  #   environment:
+  #     KEYCLOAK_ADMIN: admin
+  #     KEYCLOAK_ADMIN_PASSWORD: admin
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+  #   networks:
+  #     - internal
+
+# volumes:
+#   ollama_data:

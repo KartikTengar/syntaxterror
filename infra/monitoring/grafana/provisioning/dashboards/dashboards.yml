@@ -1,0 +1,16 @@
+# Dashboard provisioning: the dashboard JSON is a version-controlled file,
+# loaded read-only at startup. Analysts explore via temporary panels; the
+# operator-grade dashboard itself is reviewed in the repository, not edited
+# by hand in a running instance.
+apiVersion: 1
+
+providers:
+  - name: DroidTrace
+    orgId: 1
+    folder: DroidTrace
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 60
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

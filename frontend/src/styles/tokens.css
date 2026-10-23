@@ -1,0 +1,237 @@
+/**
+ * The DroidTrace forensic design tokens.
+ *
+ * These are the *semantic* tokens of the interface. A component never
+ * reaches for a raw colour: it asks for a surface, a text colour, a
+ * severity or a status, and the token decides what that means. The
+ * tokens are the only place where a hex value is written down, so a
+ * change of palette is a change of this file and nothing else.
+ *
+ * The direction is light-first and neutral: white and near-white work
+ * surfaces, a restrained charcoal navigation rail, deep-neutral text, and
+ * thin borders. Severity and status carry meaning, so they are the only
+ * places where colour is allowed to be loud — and every one of them is
+ * paired with a word or an icon, because colour alone is never the
+ * message.
+ *
+ * The values are HSL triplets so that Tailwind can apply opacity
+ * modifiers to them (`bg-surface-muted/60`).
+ */
+
+:root {
+  /* ------------------------------------------------------------------
+     * Surfaces
+     * ---------------------------------------------------------------- */
+  --dt-background: 0 0% 100%;
+  --dt-surface: 210 20% 99%;
+  --dt-surface-raised: 0 0% 100%;
+  --dt-surface-sunken: 210 22% 96.5%;
+  --dt-surface-muted: 210 20% 96%;
+  --dt-surface-hover: 210 24% 94.5%;
+  --dt-surface-selected: 213 62% 95%;
+
+  /* ------------------------------------------------------------------
+     * Text
+     * ---------------------------------------------------------------- */
+  --dt-foreground: 222 24% 13%;
+  --dt-foreground-muted: 215 13% 38%;
+  --dt-foreground-subtle: 215 12% 46%;
+  --dt-foreground-inverted: 210 20% 97%;
+
+  /* ------------------------------------------------------------------
+     * Navigation: the restrained charcoal rail
+     * ---------------------------------------------------------------- */
+  --dt-nav: 222 21% 14%;
+  --dt-nav-raised: 222 20% 18%;
+  --dt-nav-foreground: 210 16% 88%;
+  --dt-nav-foreground-muted: 214 12% 62%;
+  --dt-nav-border: 222 18% 24%;
+
+  /* ------------------------------------------------------------------
+     * Lines
+     * ---------------------------------------------------------------- */
+  --dt-border: 214 18% 89%;
+  --dt-border-strong: 213 18% 52%;
+  --dt-border-subtle: 214 20% 94%;
+
+  /* ------------------------------------------------------------------
+     * Interactive
+     * ---------------------------------------------------------------- */
+  --dt-accent: 213 68% 38%;
+  --dt-accent-hover: 213 70% 32%;
+  --dt-accent-foreground: 210 40% 98%;
+  --dt-accent-subtle: 213 70% 97%;
+  --dt-focus: 213 88% 42%;
+  --dt-focus-ring: 213 88% 42%;
+
+  /* ------------------------------------------------------------------
+     * Destructive
+     * ---------------------------------------------------------------- */
+  --dt-destructive: 0 70% 42%;
+  --dt-destructive-foreground: 0 0% 100%;
+  --dt-destructive-subtle: 0 72% 96%;
+
+  /* ------------------------------------------------------------------
+     * Severity
+     *
+     * The badge pairs a tinted background with a dark foreground of the
+     * same hue, so the label keeps a contrast ratio above 4.5:1.
+     * ---------------------------------------------------------------- */
+  --dt-severity-critical-fg: 0 68% 34%;
+  --dt-severity-critical-bg: 0 76% 95%;
+  --dt-severity-high-fg: 16 76% 34%;
+  --dt-severity-high-bg: 20 80% 95%;
+  --dt-severity-medium-fg: 32 80% 28%;
+  --dt-severity-medium-bg: 36 84% 94%;
+  --dt-severity-low-fg: 202 70% 30%;
+  --dt-severity-low-bg: 202 76% 95%;
+  --dt-severity-info-fg: 215 66% 34%;
+  --dt-severity-info-bg: 214 76% 95%;
+  --dt-severity-none-fg: 215 12% 38%;
+  --dt-severity-none-bg: 214 18% 94%;
+
+  /* ------------------------------------------------------------------
+     * Engine and job status
+     * ---------------------------------------------------------------- */
+  --dt-status-succeeded-fg: 148 62% 22%;
+  --dt-status-succeeded-bg: 146 52% 94%;
+  --dt-status-partial-fg: 32 80% 28%;
+  --dt-status-partial-bg: 36 84% 94%;
+  --dt-status-failed-fg: 0 68% 34%;
+  --dt-status-failed-bg: 0 76% 95%;
+  --dt-status-running-fg: 213 70% 32%;
+  --dt-status-running-bg: 213 76% 95%;
+  --dt-status-pending-fg: 215 12% 36%;
+  --dt-status-pending-bg: 214 18% 94%;
+  --dt-status-skipped-fg: 215 12% 38%;
+  --dt-status-skipped-bg: 214 18% 94%;
+  --dt-status-unknown-fg: 215 12% 38%;
+  --dt-status-unknown-bg: 214 18% 94%;
+  --dt-status-timeout-fg: 16 76% 34%;
+  --dt-status-timeout-bg: 20 80% 95%;
+
+  /* ------------------------------------------------------------------
+     * Provenance: how a piece of evidence came to exist
+     * ---------------------------------------------------------------- */
+  --dt-provenance-observed-fg: 148 62% 22%;
+  --dt-provenance-observed-bg: 146 52% 94%;
+  --dt-provenance-inferred-fg: 265 52% 38%;
+  --dt-provenance-inferred-bg: 265 60% 96%;
+  --dt-provenance-imported-fg: 202 70% 30%;
+  --dt-provenance-imported-bg: 202 76% 95%;
+  --dt-provenance-synthetic-fg: 20 76% 34%;
+  --dt-provenance-synthetic-bg: 22 84% 95%;
+  --dt-provenance-heuristic-fg: 32 80% 28%;
+  --dt-provenance-heuristic-bg: 36 84% 94%;
+
+  /* ------------------------------------------------------------------
+     * Code and evidence panels
+     * ---------------------------------------------------------------- */
+  --dt-code-fg: 220 30% 24%;
+  --dt-code-bg: 210 26% 97%;
+  --dt-code-border: 214 20% 91%;
+  --dt-evidence-fg: 220 26% 26%;
+  --dt-evidence-bg: 210 24% 97.5%;
+
+  /* ------------------------------------------------------------------
+     * Geometry, density and motion
+     * ---------------------------------------------------------------- */
+  --dt-radius-sm: 2px;
+  --dt-radius: 3px;
+  --dt-radius-lg: 4px;
+  --dt-row-height: 30px;
+  --dt-row-height-comfortable: 38px;
+  --dt-sidebar-width: 232px;
+  --dt-header-height: 52px;
+  --dt-shadow-overlay: 0 10px 30px -12px hsl(222 30% 20% / 0.35);
+  --dt-transition: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+   * The dark theme is not a second design. It is the same tokens with the
+   * surfaces inverted, and it exists because a forensic workstation is
+   * often a dim room. It is opt-in and it changes no meaning: a severity
+   * is a severity in both.
+   */
+.dark {
+  --dt-background: 222 24% 9%;
+  --dt-surface: 222 22% 12%;
+  --dt-surface-raised: 222 20% 15%;
+  --dt-surface-sunken: 222 26% 7%;
+  --dt-surface-muted: 222 20% 16%;
+  --dt-surface-hover: 222 19% 19%;
+  --dt-surface-selected: 213 40% 20%;
+
+  --dt-foreground: 210 18% 92%;
+  --dt-foreground-muted: 214 12% 66%;
+  --dt-foreground-subtle: 214 11% 56%;
+  --dt-foreground-inverted: 222 24% 10%;
+
+  --dt-nav: 222 26% 7%;
+  --dt-nav-raised: 222 24% 11%;
+  --dt-nav-foreground: 210 16% 88%;
+  --dt-nav-foreground-muted: 214 12% 60%;
+  --dt-nav-border: 222 20% 18%;
+
+  --dt-border: 222 16% 24%;
+  --dt-border-strong: 222 12% 42%;
+  --dt-border-subtle: 222 18% 19%;
+
+  --dt-accent: 213 72% 62%;
+  --dt-accent-hover: 213 76% 70%;
+  --dt-accent-foreground: 222 30% 9%;
+  --dt-accent-subtle: 213 40% 16%;
+  --dt-focus: 213 90% 66%;
+  --dt-focus-ring: 213 90% 66%;
+
+  --dt-destructive: 0 62% 58%;
+  --dt-destructive-foreground: 222 40% 6%;
+  --dt-destructive-subtle: 0 30% 20%;
+
+  --dt-severity-critical-fg: 0 76% 74%;
+  --dt-severity-critical-bg: 0 32% 20%;
+  --dt-severity-high-fg: 22 82% 68%;
+  --dt-severity-high-bg: 20 34% 20%;
+  --dt-severity-medium-fg: 38 84% 68%;
+  --dt-severity-medium-bg: 36 34% 20%;
+  --dt-severity-low-fg: 202 74% 72%;
+  --dt-severity-low-bg: 202 34% 20%;
+  --dt-severity-info-fg: 213 80% 78%;
+  --dt-severity-info-bg: 213 36% 22%;
+  --dt-severity-none-fg: 214 12% 66%;
+  --dt-severity-none-bg: 222 18% 22%;
+
+  --dt-status-succeeded-fg: 146 56% 68%;
+  --dt-status-succeeded-bg: 146 30% 18%;
+  --dt-status-partial-fg: 38 84% 68%;
+  --dt-status-partial-bg: 36 34% 20%;
+  --dt-status-failed-fg: 0 76% 72%;
+  --dt-status-failed-bg: 0 32% 20%;
+  --dt-status-running-fg: 213 80% 76%;
+  --dt-status-running-bg: 213 36% 22%;
+  --dt-status-pending-fg: 214 12% 66%;
+  --dt-status-pending-bg: 222 18% 22%;
+  --dt-status-skipped-fg: 214 12% 66%;
+  --dt-status-skipped-bg: 222 18% 22%;
+  --dt-status-unknown-fg: 214 12% 66%;
+  --dt-status-unknown-bg: 222 18% 22%;
+  --dt-status-timeout-fg: 22 82% 68%;
+  --dt-status-timeout-bg: 20 34% 20%;
+
+  --dt-provenance-observed-fg: 146 56% 68%;
+  --dt-provenance-observed-bg: 146 30% 18%;
+  --dt-provenance-inferred-fg: 265 70% 78%;
+  --dt-provenance-inferred-bg: 265 30% 22%;
+  --dt-provenance-imported-fg: 202 74% 72%;
+  --dt-provenance-imported-bg: 202 34% 20%;
+  --dt-provenance-synthetic-fg: 22 82% 68%;
+  --dt-provenance-synthetic-bg: 20 34% 20%;
+  --dt-provenance-heuristic-fg: 38 84% 68%;
+  --dt-provenance-heuristic-bg: 36 34% 20%;
+
+  --dt-code-fg: 210 22% 86%;
+  --dt-code-bg: 222 22% 15%;
+  --dt-code-border: 222 18% 24%;
+  --dt-evidence-fg: 210 20% 84%;
+  --dt-evidence-bg: 222 22% 13%;
+}

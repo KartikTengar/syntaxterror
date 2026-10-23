@@ -1,0 +1,28 @@
+# Local TLS verification profile. Caddy's internal CA issues a certificate for
+# localhost; clients must trust that CA or use curl --cacert with the exported
+# root. This is for the isolated deployment/restore drill, not a public host.
+https://localhost {
+    tls internal
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    handle /api/v1/internal/* {
+        respond 404
+    }
+    handle /api/* {
+        reverse_proxy frontend:3000
+    }
+    handle /health/* {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

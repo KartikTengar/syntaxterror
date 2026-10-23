@@ -1,0 +1,5790 @@
+{
+  "$defs": {
+    "AdapterCapabilities": {
+      "$defs": {
+        "InvocationMethod": {
+          "description": "How the adapter starts the engine.",
+          "enum": [
+            "subprocess",
+            "library"
+          ],
+          "title": "InvocationMethod",
+          "type": "string"
+        },
+        "InvocationSpec": {
+          "additionalProperties": false,
+          "description": "How the engine is invoked.",
+          "properties": {
+            "argument_template": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Argument Template",
+              "type": "array"
+            },
+            "environment": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Environment",
+              "type": "object"
+            },
+            "executable": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Executable"
+            },
+            "in_process": {
+              "default": false,
+              "title": "In Process",
+              "type": "boolean"
+            },
+            "method": {
+              "$ref": "#/$defs/InvocationMethod"
+            },
+            "output_file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output File"
+            }
+          },
+          "required": [
+            "method"
+          ],
+          "title": "InvocationSpec",
+          "type": "object"
+        },
+        "OutputLimits": {
+          "additionalProperties": false,
+          "description": "The limits on what the engine may produce.",
+          "properties": {
+            "max_evidence_items": {
+              "default": 32,
+              "minimum": 1,
+              "title": "Max Evidence Items",
+              "type": "integer"
+            },
+            "max_findings": {
+              "default": 1000,
+              "minimum": 1,
+              "title": "Max Findings",
+              "type": "integer"
+            },
+            "max_raw_output_bytes": {
+              "default": 8388608,
+              "minimum": 1024,
+              "title": "Max Raw Output Bytes",
+              "type": "integer"
+            }
+          },
+          "title": "OutputLimits",
+          "type": "object"
+        },
+        "ResourceLimitsSpec": {
+          "additionalProperties": false,
+          "description": "The limits the adapter asks the supervisor to apply.",
+          "properties": {
+            "cpu_seconds": {
+              "default": 120,
+              "maximum": 3600,
+              "minimum": 1,
+              "title": "Cpu Seconds",
+              "type": "integer"
+            },
+            "max_output_bytes": {
+              "default": 8388608,
+              "minimum": 1024,
+              "title": "Max Output Bytes",
+              "type": "integer"
+            },
+            "memory_mb": {
+              "default": 2048,
+              "maximum": 16384,
+              "minimum": 64,
+              "title": "Memory Mb",
+              "type": "integer"
+            },
+            "timeout_seconds": {
+              "default": 300,
+              "maximum": 3600,
+              "minimum": 1,
+              "title": "Timeout Seconds",
+              "type": "integer"
+            }
+          },
+          "title": "ResourceLimitsSpec",
+          "type": "object"
+        },
+        "RulesetSpec": {
+          "additionalProperties": false,
+          "description": "The rule set an engine uses, when it has one.",
+          "properties": {
+            "bundled": {
+              "default": false,
+              "title": "Bundled",
+              "type": "boolean"
+            },
+            "digest": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Digest"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Location"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Version"
+            }
+          },
+          "title": "RulesetSpec",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "What one engine adapter supports.",
+      "properties": {
+        "adapter_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "external_network_required": {
+          "default": false,
+          "title": "External Network Required",
+          "type": "boolean"
+        },
+        "invocation": {
+          "$ref": "#/$defs/InvocationSpec"
+        },
+        "known_limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Known Limitations",
+          "type": "array"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "output_limits": {
+          "$ref": "#/$defs/OutputLimits"
+        },
+        "raw_output_format": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Raw Output Format",
+          "type": "string"
+        },
+        "raw_output_schema_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Schema Version"
+        },
+        "required_configuration": {
+          "title": "Required Configuration",
+          "type": "object"
+        },
+        "resource_limits": {
+          "$ref": "#/$defs/ResourceLimitsSpec"
+        },
+        "ruleset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RulesetSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "supported_input_types": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Input Types",
+          "type": "array"
+        },
+        "supported_operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Operations",
+          "type": "array"
+        },
+        "tool_version_discovery": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tool Version Discovery",
+          "type": "string"
+        },
+        "unsupported_operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "engine",
+        "adapter_version",
+        "invocation",
+        "tool_version_discovery",
+        "raw_output_format"
+      ],
+      "title": "AdapterCapabilities",
+      "type": "object"
+    },
+    "CoverageResult": {
+      "$defs": {
+        "CoverageGap": {
+          "additionalProperties": false,
+          "description": "One intended module that did not complete, and why.",
+          "properties": {
+            "module": {
+              "title": "Module",
+              "type": "string"
+            },
+            "outcome": {
+              "default": "not_started",
+              "title": "Outcome",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "state": {
+              "$ref": "#/$defs/ModuleState"
+            }
+          },
+          "required": [
+            "module",
+            "state",
+            "reason"
+          ],
+          "title": "CoverageGap",
+          "type": "object"
+        },
+        "CoverageModule": {
+          "additionalProperties": false,
+          "description": "One row of the matrix: an intended module and what it did.",
+          "properties": {
+            "config_digest": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Config Digest"
+            },
+            "coverage": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "title": "Coverage",
+              "type": "object"
+            },
+            "duration_ms": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Ms"
+            },
+            "engine_run_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Run Id"
+            },
+            "engine_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Version"
+            },
+            "errors": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Errors",
+              "type": "array"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "findings_count": {
+              "default": 0,
+              "title": "Findings Count",
+              "type": "integer"
+            },
+            "module": {
+              "title": "Module",
+              "type": "string"
+            },
+            "outcome": {
+              "title": "Outcome",
+              "type": "string"
+            },
+            "ruleset_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Version"
+            },
+            "skipped_reasons": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Skipped Reasons",
+              "type": "array"
+            },
+            "state": {
+              "$ref": "#/$defs/ModuleState"
+            }
+          },
+          "required": [
+            "module",
+            "state",
+            "outcome",
+            "explanation"
+          ],
+          "title": "CoverageModule",
+          "type": "object"
+        },
+        "CoverageState": {
+          "description": "How much the coverage matrix can be trusted as a whole.",
+          "enum": [
+            "measured",
+            "limited",
+            "indeterminate"
+          ],
+          "title": "CoverageState",
+          "type": "string"
+        },
+        "ModuleState": {
+          "description": "What one analysis module actually did.\n\nThe states are the honest ones. ``succeeded`` is the only state that\nmeans \"this module looked, and this is what it found\"; every other\nstate means something *other* than \"nothing was found\".",
+          "enum": [
+            "succeeded",
+            "partial",
+            "failed",
+            "skipped",
+            "not_applicable",
+            "not_started"
+          ],
+          "title": "ModuleState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The whole coverage matrix and what it means.",
+      "properties": {
+        "completed_module_percent": {
+          "default": 0.0,
+          "title": "Completed Module Percent",
+          "type": "number"
+        },
+        "covered_regions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Covered Regions",
+          "type": "object"
+        },
+        "failed_count": {
+          "default": 0,
+          "title": "Failed Count",
+          "type": "integer"
+        },
+        "gaps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CoverageGap"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "intended_module_count": {
+          "default": 0,
+          "title": "Intended Module Count",
+          "type": "integer"
+        },
+        "interpretation": {
+          "default": "",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "default": "",
+          "title": "Limitations",
+          "type": "string"
+        },
+        "modules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CoverageModule"
+          },
+          "title": "Modules",
+          "type": "array"
+        },
+        "not_applicable_count": {
+          "default": 0,
+          "title": "Not Applicable Count",
+          "type": "integer"
+        },
+        "not_integrated_engines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Integrated Engines",
+          "type": "array"
+        },
+        "not_started_count": {
+          "default": 0,
+          "title": "Not Started Count",
+          "type": "integer"
+        },
+        "partial_count": {
+          "default": 0,
+          "title": "Partial Count",
+          "type": "integer"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "skipped_count": {
+          "default": 0,
+          "title": "Skipped Count",
+          "type": "integer"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CoverageState"
+            }
+          ],
+          "default": "indeterminate"
+        },
+        "succeeded_count": {
+          "default": 0,
+          "title": "Succeeded Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "CoverageResult",
+      "type": "object"
+    },
+    "EngineRunRecord": {
+      "$defs": {
+        "ArtifactReference": {
+          "additionalProperties": false,
+          "description": "A pointer at an artifact, always with its digest.\n\nThe SHA-256 is mandatory: an artifact without a digest cannot be part of\nan evidence chain (AGENTS.md 1.1).",
+          "properties": {
+            "artifact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Artifact Id"
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filename"
+            },
+            "object_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Object Id"
+            },
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Sha256",
+              "type": "string"
+            },
+            "size_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Size Bytes"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "title": "ArtifactReference",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The record of one engine execution.\n\nIt complements the task row of Phase 03 with the details the evidence\ncontract needs: the exact tool, the exact input, the exact raw report and\nthe canonical outcome.",
+      "properties": {
+        "adapter_version": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapter Version"
+        },
+        "analysis_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Run Id"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "diagnostics": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Diagnostics",
+          "type": "array"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Run Id"
+        },
+        "engine_version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "execution_config": {
+          "title": "Execution Config",
+          "type": "object"
+        },
+        "input_artifact": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "input_type": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Input Type",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "outcome": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "raw_output_format": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Raw Output Format",
+          "type": "string"
+        },
+        "raw_output_object_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Object Id"
+        },
+        "raw_output_schema_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Schema Version"
+        },
+        "raw_output_sha256": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Sha256"
+        },
+        "raw_output_size_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Size Bytes"
+        },
+        "ruleset_digest": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Digest"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "skipped_reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Reasons",
+          "type": "array"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "tool_digest": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Digest"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Version"
+        }
+      },
+      "required": [
+        "engine",
+        "engine_version",
+        "input_artifact",
+        "input_type",
+        "started_at",
+        "outcome",
+        "raw_output_format"
+      ],
+      "title": "EngineRunRecord",
+      "type": "object"
+    },
+    "Finding": {
+      "$defs": {
+        "ArtifactReference": {
+          "additionalProperties": false,
+          "description": "A pointer at an artifact, always with its digest.\n\nThe SHA-256 is mandatory: an artifact without a digest cannot be part of\nan evidence chain (AGENTS.md 1.1).",
+          "properties": {
+            "artifact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Artifact Id"
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filename"
+            },
+            "object_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Object Id"
+            },
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Sha256",
+              "type": "string"
+            },
+            "size_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Size Bytes"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "title": "ArtifactReference",
+          "type": "object"
+        },
+        "EvidenceClassification": {
+          "description": "How the observation was arrived at.\n\nThis is the vocabulary ADR-005 defines, extended with the AI case the\nproject rules require (ADR-010): an AI interpretation never modifies a\ncanonical finding, it is a separate, clearly labelled observation.",
+          "enum": [
+            "observed",
+            "inferred",
+            "heuristic",
+            "ai_interpretation"
+          ],
+          "title": "EvidenceClassification",
+          "type": "string"
+        },
+        "EvidenceRef": {
+          "additionalProperties": false,
+          "description": "One piece of evidence that supports a finding.\n\nThe evidence points at the place in the artifact and at the raw report.\nIt deliberately does **not** carry large excerpts: those belong in the\ncontent-addressed artifact store, not in a database row.",
+          "properties": {
+            "data": {
+              "title": "Data",
+              "type": "object"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Description"
+            },
+            "identifier": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Identifier",
+              "type": "string"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SourceLocation"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "raw_output_object_id": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Object Id"
+            },
+            "raw_output_sha256": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Sha256"
+            },
+            "type": {
+              "$ref": "#/$defs/EvidenceType"
+            }
+          },
+          "required": [
+            "type",
+            "identifier"
+          ],
+          "title": "EvidenceRef",
+          "type": "object"
+        },
+        "EvidenceStrength": {
+          "description": "How much the evidence supports the observation.\n\n``UNKNOWN`` means the engine gave no confidence information. The scale is\nordinal and deliberately coarse: it says how well supported the\nobservation is, not how likely the behaviour is malicious.",
+          "enum": [
+            "confirmed",
+            "corroborated",
+            "single_source",
+            "weak",
+            "unknown"
+          ],
+          "title": "EvidenceStrength",
+          "type": "string"
+        },
+        "EvidenceType": {
+          "description": "The kind of evidence that supports a finding.",
+          "enum": [
+            "manifest",
+            "resource",
+            "dex",
+            "native",
+            "string",
+            "url",
+            "domain",
+            "certificate",
+            "package_metadata",
+            "rule_match",
+            "runtime",
+            "other"
+          ],
+          "title": "EvidenceType",
+          "type": "string"
+        },
+        "NormalizedSeverity": {
+          "description": "DroidTrace's normalized severity.\n\n``UNKNOWN`` is a first-class value: it means the engine did not say, and\nDroidTrace refuses to guess. It is *not* the same as ``INFO``.",
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical",
+            "unknown"
+          ],
+          "title": "NormalizedSeverity",
+          "type": "string"
+        },
+        "ProvenanceRef": {
+          "additionalProperties": false,
+          "description": "Where a normalized finding came from.",
+          "properties": {
+            "adapter_version": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Adapter Version"
+            },
+            "analysis_run_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Analysis Run Id"
+            },
+            "attempt_number": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attempt Number"
+            },
+            "engine": {
+              "maxLength": 50,
+              "minLength": 1,
+              "title": "Engine",
+              "type": "string"
+            },
+            "engine_run_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Run Id"
+            },
+            "engine_version": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Engine Version",
+              "type": "string"
+            },
+            "normalization_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalization Id"
+            },
+            "normalizer_version": {
+              "default": "1.0.0",
+              "maxLength": 32,
+              "title": "Normalizer Version",
+              "type": "string"
+            },
+            "raw_output_format": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Raw Output Format",
+              "type": "string"
+            },
+            "raw_output_object_id": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Object Id"
+            },
+            "raw_output_sha256": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Sha256"
+            },
+            "ruleset_digest": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Digest"
+            },
+            "ruleset_version": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Version"
+            },
+            "tool_digest": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tool Digest"
+            },
+            "tool_version": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tool Version"
+            }
+          },
+          "required": [
+            "engine",
+            "engine_version",
+            "raw_output_format"
+          ],
+          "title": "ProvenanceRef",
+          "type": "object"
+        },
+        "SourceLocation": {
+          "additionalProperties": false,
+          "description": "Where an observation was made.\n\nNot every engine reports a location. A missing location is expressed by\nleaving this out entirely or by setting ``unavailable_reason``; it never\ninvalidates an otherwise legitimate finding.",
+          "properties": {
+            "archive_member": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Archive Member"
+            },
+            "attribute": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attribute"
+            },
+            "class_name": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Class Name"
+            },
+            "element": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Element"
+            },
+            "index": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Index"
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line"
+            },
+            "method_descriptor": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Method Descriptor"
+            },
+            "method_name": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Method Name"
+            },
+            "offset": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Offset"
+            },
+            "path": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Path"
+            },
+            "symbol": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Symbol"
+            },
+            "type": {
+              "$ref": "#/$defs/SourceLocationType"
+            },
+            "unavailable_reason": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unavailable Reason"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "SourceLocation",
+          "type": "object"
+        },
+        "SourceLocationType": {
+          "description": "Where in the artifact an observation was made.",
+          "enum": [
+            "manifest_element",
+            "resource_path",
+            "dex_class",
+            "dex_method",
+            "dex_offset",
+            "native_symbol",
+            "archive_member",
+            "certificate",
+            "string",
+            "package_metadata",
+            "unknown"
+          ],
+          "title": "SourceLocationType",
+          "type": "string"
+        },
+        "TriageStatus": {
+          "description": "The analyst's decision about a finding.\n\nThis is deliberately a *separate* concept from the finding itself: a\ntriage decision never rewrites the observation, it is recorded beside it.",
+          "enum": [
+            "unreviewed",
+            "confirmed",
+            "rejected"
+          ],
+          "title": "TriageStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One normalized security observation.\n\nA finding is a *view* of an engine observation. The observation itself\nstays in the raw report; the finding never replaces it.",
+      "properties": {
+        "category": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_classification": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EvidenceClassification"
+            }
+          ],
+          "default": "observed"
+        },
+        "evidence_strength": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EvidenceStrength"
+            }
+          ],
+          "default": "unknown"
+        },
+        "finding_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "issue_key": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Issue Key",
+          "type": "string"
+        },
+        "mitre_attack": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Mitre Attack",
+          "type": "array"
+        },
+        "native_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Score"
+        },
+        "native_severity": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Severity"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceRef"
+        },
+        "remediation": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remediation"
+        },
+        "rule_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_title": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Title"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NormalizedSeverity"
+            }
+          ],
+          "default": "unknown"
+        },
+        "source_artifact": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "triage_status": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TriageStatus"
+            }
+          ],
+          "default": "unreviewed"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "title",
+        "category",
+        "engine",
+        "engine_version",
+        "source_artifact",
+        "issue_key",
+        "observed_at",
+        "provenance"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FindingGroup": {
+      "$defs": {
+        "FindingGroupMember": {
+          "additionalProperties": false,
+          "description": "One observation inside a group.",
+          "properties": {
+            "engine": {
+              "maxLength": 50,
+              "minLength": 1,
+              "title": "Engine",
+              "type": "string"
+            },
+            "finding_id": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Finding Id",
+              "type": "string"
+            },
+            "fingerprint": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Fingerprint",
+              "type": "string"
+            },
+            "independently_conclusive": {
+              "default": false,
+              "title": "Independently Conclusive",
+              "type": "boolean"
+            },
+            "relation": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Relation",
+              "type": "string"
+            }
+          },
+          "required": [
+            "finding_id",
+            "engine",
+            "fingerprint",
+            "relation"
+          ],
+          "title": "FindingGroupMember",
+          "type": "object"
+        },
+        "GroupKind": {
+          "description": "Why several observations were put into one group.\n\nA group is a *convenience* for the analyst and for scoring. It never\nmerges the observations: every member keeps its own evidence, its own\nengine and its own raw report.",
+          "enum": [
+            "same_rule_duplicate",
+            "cross_engine_agreement",
+            "similar",
+            "correlated"
+          ],
+          "title": "GroupKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A set of observations that describe the same issue.\n\nThe group is a convenience. It never replaces its members: cross-engine\nagreement is corroboration, **not** proof that the finding is true, and\nthe group says so explicitly.",
+      "properties": {
+        "constitutes_confirmation": {
+          "default": false,
+          "title": "Constitutes Confirmation",
+          "type": "boolean"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "distinct_engines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Distinct Engines",
+          "type": "array"
+        },
+        "group_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "issue_key": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Issue Key",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/GroupKind"
+        },
+        "members": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FindingGroupMember"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "primary_finding_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Primary Finding Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "kind",
+        "issue_key",
+        "primary_finding_id",
+        "created_at"
+      ],
+      "title": "FindingGroup",
+      "type": "object"
+    },
+    "OpacityResult": {
+      "$defs": {
+        "CoverageState": {
+          "description": "How much the coverage matrix can be trusted as a whole.",
+          "enum": [
+            "measured",
+            "limited",
+            "indeterminate"
+          ],
+          "title": "CoverageState",
+          "type": "string"
+        },
+        "OpacityDimension": {
+          "description": "One specific reason behaviour could not be observed.",
+          "enum": [
+            "packer",
+            "obfuscation",
+            "protector",
+            "anti_analysis",
+            "engine_unavailable",
+            "engine_failed",
+            "engine_partial",
+            "engine_skipped",
+            "unsupported_input"
+          ],
+          "title": "OpacityDimension",
+          "type": "string"
+        },
+        "OpacityFamily": {
+          "description": "Which side of the gap a signal belongs to.",
+          "enum": [
+            "concealment",
+            "limit"
+          ],
+          "title": "OpacityFamily",
+          "type": "string"
+        },
+        "OpacitySignal": {
+          "additionalProperties": false,
+          "description": "One piece of evidence that something could not be observed.",
+          "properties": {
+            "description": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "title": "Description",
+              "type": "string"
+            },
+            "dimension": {
+              "$ref": "#/$defs/OpacityDimension"
+            },
+            "family": {
+              "$ref": "#/$defs/OpacityFamily"
+            },
+            "source_engine_run_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Engine Run Ids",
+              "type": "array"
+            },
+            "source_finding_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Finding Ids",
+              "type": "array"
+            },
+            "weight": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Weight",
+              "type": "number"
+            }
+          },
+          "required": [
+            "dimension",
+            "family",
+            "description",
+            "weight"
+          ],
+          "title": "OpacitySignal",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The whole opacity result and what it means.",
+      "properties": {
+        "concealment_score": {
+          "default": 0.0,
+          "title": "Concealment Score",
+          "type": "number"
+        },
+        "contributing_engine_run_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Engine Run Ids",
+          "type": "array"
+        },
+        "contributing_finding_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Finding Ids",
+          "type": "array"
+        },
+        "dimension_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Dimension Scores",
+          "type": "object"
+        },
+        "interpretation": {
+          "default": "",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limit_score": {
+          "default": 0.0,
+          "title": "Limit Score",
+          "type": "number"
+        },
+        "limitations": {
+          "default": "",
+          "title": "Limitations",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "default": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "signals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OpacitySignal"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CoverageState"
+            }
+          ],
+          "default": "indeterminate"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "OpacityResult",
+      "type": "object"
+    },
+    "ScoreResult": {
+      "$defs": {
+        "ContributionState": {
+          "description": "What happened to one grouped finding in the score.\n\nThese are first-class values and not booleans, because \"excluded\" and\n\"not scored\" are different statements: a suppressed contribution was\nsuppressed on purpose and stays visible, while a not-scored\ncontribution was refused by the policy and says why.",
+          "enum": [
+            "included",
+            "capped",
+            "not_scored",
+            "suppressed",
+            "suppressed_de_emphasized"
+          ],
+          "title": "ContributionState",
+          "type": "string"
+        },
+        "ExclusionReason": {
+          "description": "Why a grouped finding did not contribute a positive amount.",
+          "enum": [
+            "suppressed_by_policy",
+            "classification_excluded",
+            "no_evidence_reference",
+            "unsupported_severity",
+            "unsupported_strength",
+            "unsupported_classification",
+            "group_truncated"
+          ],
+          "title": "ExclusionReason",
+          "type": "string"
+        },
+        "ScoreContribution": {
+          "additionalProperties": false,
+          "description": "What one grouped finding contributed, and everything that decided it.\n\nEvery field here is an audit value. The ``explanation`` field is a short\nhuman-readable sentence naming the weight, the factors and any cap that\nwas applied, so an analyst can read why the number is what it is\nwithout replaying the arithmetic.",
+          "properties": {
+            "amount": {
+              "title": "Amount",
+              "type": "number"
+            },
+            "applied_cap": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Applied Cap"
+            },
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "classification": {
+              "title": "Classification",
+              "type": "string"
+            },
+            "classification_factor": {
+              "title": "Classification Factor",
+              "type": "number"
+            },
+            "classification_source": {
+              "title": "Classification Source",
+              "type": "string"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Confidence"
+            },
+            "confidence_factor": {
+              "title": "Confidence Factor",
+              "type": "number"
+            },
+            "confidence_source": {
+              "title": "Confidence Source",
+              "type": "string"
+            },
+            "confidence_was_fallback": {
+              "default": false,
+              "title": "Confidence Was Fallback",
+              "type": "boolean"
+            },
+            "contribution_count": {
+              "default": 0,
+              "title": "Contribution Count",
+              "type": "integer"
+            },
+            "contribution_id": {
+              "title": "Contribution Id",
+              "type": "string"
+            },
+            "corroboration_factor": {
+              "title": "Corroboration Factor",
+              "type": "number"
+            },
+            "corroboration_source": {
+              "title": "Corroboration Source",
+              "type": "string"
+            },
+            "engines": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Engines",
+              "type": "array"
+            },
+            "evidence_references": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence References",
+              "type": "array"
+            },
+            "evidence_strength": {
+              "title": "Evidence Strength",
+              "type": "string"
+            },
+            "evidence_strength_source": {
+              "title": "Evidence Strength Source",
+              "type": "string"
+            },
+            "exclusion_reason": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExclusionReason"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "group_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Group Id"
+            },
+            "issue_key": {
+              "title": "Issue Key",
+              "type": "string"
+            },
+            "native_scores": {
+              "default": [],
+              "items": {
+                "type": "object"
+              },
+              "title": "Native Scores",
+              "type": "array"
+            },
+            "raw_amount": {
+              "title": "Raw Amount",
+              "type": "number"
+            },
+            "rule_id": {
+              "title": "Rule Id",
+              "type": "string"
+            },
+            "severity": {
+              "title": "Severity",
+              "type": "string"
+            },
+            "severity_source": {
+              "title": "Severity Source",
+              "type": "string"
+            },
+            "severity_weight": {
+              "title": "Severity Weight",
+              "type": "number"
+            },
+            "state": {
+              "$ref": "#/$defs/ContributionState"
+            },
+            "strength_factor": {
+              "title": "Strength Factor",
+              "type": "number"
+            },
+            "supporting_finding_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Supporting Finding Ids",
+              "type": "array"
+            },
+            "suppression_factor": {
+              "title": "Suppression Factor",
+              "type": "number"
+            },
+            "suppression_source": {
+              "title": "Suppression Source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contribution_id",
+            "issue_key",
+            "rule_id",
+            "category",
+            "severity",
+            "severity_source",
+            "evidence_strength",
+            "evidence_strength_source",
+            "classification",
+            "classification_source",
+            "confidence_source",
+            "severity_weight",
+            "strength_factor",
+            "confidence_factor",
+            "classification_factor",
+            "corroboration_factor",
+            "corroboration_source",
+            "suppression_factor",
+            "suppression_source",
+            "raw_amount",
+            "amount",
+            "state",
+            "explanation"
+          ],
+          "title": "ScoreContribution",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The complete, reproducible triage score and its explanation.",
+      "properties": {
+        "applied_fallbacks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Fallbacks",
+          "type": "array"
+        },
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "band_meaning": {
+          "title": "Band Meaning",
+          "type": "string"
+        },
+        "capped_count": {
+          "default": 0,
+          "title": "Capped Count",
+          "type": "integer"
+        },
+        "contributions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScoreContribution"
+          },
+          "title": "Contributions",
+          "type": "array"
+        },
+        "evidence_schema_version": {
+          "title": "Evidence Schema Version",
+          "type": "string"
+        },
+        "included_count": {
+          "default": 0,
+          "title": "Included Count",
+          "type": "integer"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "not_scored_count": {
+          "default": 0,
+          "title": "Not Scored Count",
+          "type": "integer"
+        },
+        "policy_digest": {
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "policy_name": {
+          "title": "Policy Name",
+          "type": "string"
+        },
+        "policy_version": {
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "service_version": {
+          "title": "Service Version",
+          "type": "string"
+        },
+        "suppressed_count": {
+          "default": 0,
+          "title": "Suppressed Count",
+          "type": "integer"
+        },
+        "truncated_group_count": {
+          "default": 0,
+          "title": "Truncated Group Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "score",
+        "band",
+        "band_meaning",
+        "policy_name",
+        "policy_version",
+        "policy_digest",
+        "schema_version",
+        "service_version",
+        "evidence_schema_version",
+        "normalizer_version",
+        "interpretation",
+        "limitations"
+      ],
+      "title": "ScoreResult",
+      "type": "object"
+    },
+    "ScoringPolicy": {
+      "$defs": {
+        "CapsPolicy": {
+          "additionalProperties": false,
+          "description": "The bounds that stop one source of evidence from dominating.\n\n``group_cap`` is the maximum any single grouped finding can contribute,\nhowever many engines observed it. It is what makes a group observed by\nfive engines structurally unable to outrank a genuinely critical group\nobserved by one.\n\n``total_cap`` is the maximum total priority, and\n``max_contributed_groups`` bounds the work: a policy applied to an\nartifact with thousands of groups must take a bounded time and produce\na bounded explanation, and it must *say* that it truncated rather than\nsilently reporting the first N groups as the whole answer.",
+          "properties": {
+            "group_cap": {
+              "default": 60.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Group Cap",
+              "type": "number"
+            },
+            "max_contributed_groups": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Max Contributed Groups",
+              "type": "integer"
+            },
+            "total_cap": {
+              "default": 100.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Total Cap",
+              "type": "number"
+            },
+            "truncation_marker_limit": {
+              "default": 25,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Truncation Marker Limit",
+              "type": "integer"
+            }
+          },
+          "title": "CapsPolicy",
+          "type": "object"
+        },
+        "ConfidencePolicy": {
+          "additionalProperties": false,
+          "description": "How an engine's own confidence value maps to a multiplier.\n\n**Confidence is never a probability.** Engines do not share a\ncalibration, so a 0.8 from one engine and a 0.8 from another do not mean\nthe same thing and are not averaged or multiplied as though they did.\nThe policy applies a *bounded linear map* and nothing stronger:\n\n* ``reported_scale_low`` and ``reported_scale_high`` map a reported\n  confidence of 0 and of 1 respectively. The floor is above zero on\n  purpose: an engine emitted the finding, so a reported 0 is a\n  statement about the engine's certainty, not evidence that the\n  observation does not exist. It is not treated as a full\n  contribution either.\n* ``unknown_factor`` is used when no confidence was reported at all.\n  It equals the low end of the reported range, which makes an engine\n  that stayed silent about certainty identical to one that reported\n  the bottom of the range \u2014 no better and no worse \u2014 and every such\n  contribution records that the fallback was used.",
+          "properties": {
+            "reported_scale_high": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Reported Scale High",
+              "type": "number"
+            },
+            "reported_scale_low": {
+              "default": 0.6,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Reported Scale Low",
+              "type": "number"
+            },
+            "unknown_factor": {
+              "default": 0.6,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Unknown Factor",
+              "type": "number"
+            }
+          },
+          "title": "ConfidencePolicy",
+          "type": "object"
+        },
+        "CorroborationPolicy": {
+          "additionalProperties": false,
+          "description": "When two observations count as more than one.\n\nCorroboration is the place where a scoring policy is most easily made\ndishonest, so this policy is *closed by default*.\n\nAn operator must explicitly name the pairs of engines they have\nestablished to be genuinely independent, in ``independent_source_pairs``.\nAn empty list \u2014 the default \u2014 means DroidTrace grants no corroboration\nbonus at all, because two engines that share a signature library, a\nrule set or an underlying implementation are one source wearing two\nnames, and DroidTrace cannot tell the difference on its own.\n\nWhen a bonus *is* granted it is bounded by ``max_independent_pairs``: a\ngroup observed by many engines is not automatically many times more\nurgent, and the cap is what makes \"a lot of agreement\" impossible to\nturn into \"overwhelming agreement\".",
+          "properties": {
+            "additional_independent_bonus": {
+              "default": 1.15,
+              "maximum": 5.0,
+              "minimum": 1.0,
+              "title": "Additional Independent Bonus",
+              "type": "number"
+            },
+            "independent_source_bonus": {
+              "default": 1.5,
+              "maximum": 5.0,
+              "minimum": 1.0,
+              "title": "Independent Source Bonus",
+              "type": "number"
+            },
+            "independent_source_pairs": {
+              "default": [],
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              },
+              "title": "Independent Source Pairs",
+              "type": "array"
+            },
+            "max_independent_pairs": {
+              "default": 2,
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Max Independent Pairs",
+              "type": "integer"
+            },
+            "undeclared_source_factor": {
+              "default": 1.0,
+              "maximum": 2.0,
+              "minimum": 1.0,
+              "title": "Undeclared Source Factor",
+              "type": "number"
+            }
+          },
+          "title": "CorroborationPolicy",
+          "type": "object"
+        },
+        "EvidenceRequirements": {
+          "additionalProperties": false,
+          "description": "Which evidence a policy is willing to score at all.\n\nThe defaults implement ADR-010's rule that an AI interpretation never\nmodifies a canonical finding or a score: it is excluded unless an\noperator explicitly opts in. The remaining classifications are\ndiscounted by a documented factor rather than excluded, because an\ninference is weaker than an observation but is not worthless.\n\n``require_evidence_reference`` is the rule behind \"every contribution\nresolves to evidence\": a finding that carries no evidence reference at\nall is not scored, and is listed as excluded with that reason.",
+          "properties": {
+            "ai_interpretation_factor": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Ai Interpretation Factor",
+              "type": "number"
+            },
+            "heuristic_factor": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Heuristic Factor",
+              "type": "number"
+            },
+            "include_ai_interpretations": {
+              "default": false,
+              "title": "Include Ai Interpretations",
+              "type": "boolean"
+            },
+            "inferred_factor": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Inferred Factor",
+              "type": "number"
+            },
+            "observed_factor": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Observed Factor",
+              "type": "number"
+            },
+            "require_evidence_reference": {
+              "default": true,
+              "title": "Require Evidence Reference",
+              "type": "boolean"
+            }
+          },
+          "title": "EvidenceRequirements",
+          "type": "object"
+        },
+        "EvidenceStrengthFactors": {
+          "additionalProperties": false,
+          "description": "How much each evidence strength supports its own observation.\n\nThe scale is the evidence contract's own ordinal vocabulary\n(:class:`droidtrace_evidence.models.EvidenceStrength`). ``confirmed`` and\n``corroborated`` are the strongest statements an engine can make, so they\nare not discounted; ``weak`` and ``unknown`` are discounted, and\n``unknown`` is a documented fallback rather than zero.",
+          "properties": {
+            "confirmed": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Confirmed",
+              "type": "number"
+            },
+            "corroborated": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Corroborated",
+              "type": "number"
+            },
+            "single_source": {
+              "default": 0.7,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Single Source",
+              "type": "number"
+            },
+            "unknown": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Unknown",
+              "type": "number"
+            },
+            "weak": {
+              "default": 0.4,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Weak",
+              "type": "number"
+            }
+          },
+          "title": "EvidenceStrengthFactors",
+          "type": "object"
+        },
+        "PriorityBand": {
+          "additionalProperties": false,
+          "description": "One named band of the triage-priority scale.\n\nThe bands are provisional operational defaults awaiting labelled\nevaluation. They are a *reading aid*, not a classification: a\n``priority`` band means \"look at this before the ``elevated`` ones\",\nnever \"this is malicious\".",
+          "properties": {
+            "lower": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Lower",
+              "type": "integer"
+            },
+            "meaning": {
+              "maxLength": 1024,
+              "minLength": 16,
+              "title": "Meaning",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "lower",
+            "meaning"
+          ],
+          "title": "PriorityBand",
+          "type": "object"
+        },
+        "SeverityWeights": {
+          "additionalProperties": false,
+          "description": "The operational weight of a normalized severity.\n\nThese are prioritisation weights on an ordinal scale, not likelihoods:\n``critical`` weighs more than ``info`` because a critical observation\nwarrants attention sooner, not because it is more probable.\n\n``unknown`` is the documented fallback for an engine that reported no\nseverity. It sits between ``low`` and ``medium`` and is explicitly *not*\nthe minimum (an unremarked severity is not a clean one) and explicitly\n*not* the maximum (a silent engine is not a critical one).",
+          "properties": {
+            "critical": {
+              "default": 85.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Critical",
+              "type": "number"
+            },
+            "high": {
+              "default": 60.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "High",
+              "type": "number"
+            },
+            "info": {
+              "default": 5.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Info",
+              "type": "number"
+            },
+            "low": {
+              "default": 15.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Low",
+              "type": "number"
+            },
+            "medium": {
+              "default": 35.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Medium",
+              "type": "number"
+            },
+            "unknown": {
+              "default": 20.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Unknown",
+              "type": "number"
+            }
+          },
+          "title": "SeverityWeights",
+          "type": "object"
+        },
+        "SuppressionRule": {
+          "additionalProperties": false,
+          "description": "One suppression or de-emphasis, with an accountable owner.\n\nA suppression never deletes anything: the finding, its raw report and\nits graph edge stay exactly as they were. A suppression changes only\nwhat the scoring policy *contributes*, and it changes it in a way that\nis recorded, versioned and reversible.\n\nTwo guardrails are enforced at load time, because both are easy to get\nwrong and expensive to notice later:\n\n* ``effect`` is ``exclude`` or ``de_emphasize``. ``de_emphasize`` keeps\n  the contribution in the explanation at a reduced weight, so a reader\n  can see what was discounted. ``exclude`` keeps the contribution in\n  the explanation at zero with a reason. Neither is silent.\n* ``reason`` and ``policy_name`` are mandatory and non-trivial. A\n  suppression an operator cannot explain is a suppression that hides\n  materially different evidence, and the field length floor exists to\n  make an empty or one-word reason impossible.",
+          "properties": {
+            "created_by": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Created By",
+              "type": "string"
+            },
+            "de_emphasis_factor": {
+              "default": 0.25,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "De Emphasis Factor",
+              "type": "number"
+            },
+            "effect": {
+              "enum": [
+                "exclude",
+                "de_emphasize"
+              ],
+              "title": "Effect",
+              "type": "string"
+            },
+            "match_field": {
+              "enum": [
+                "issue_key",
+                "rule_id",
+                "category",
+                "group_id",
+                "engine"
+              ],
+              "title": "Match Field",
+              "type": "string"
+            },
+            "match_value": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Match Value",
+              "type": "string"
+            },
+            "policy_name": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Policy Name",
+              "type": "string"
+            },
+            "reason": {
+              "maxLength": 1024,
+              "minLength": 12,
+              "title": "Reason",
+              "type": "string"
+            },
+            "rule_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Rule Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule_id",
+            "match_field",
+            "match_value",
+            "effect",
+            "policy_name",
+            "reason",
+            "created_by"
+          ],
+          "title": "SuppressionRule",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The complete, versioned triage-scoring policy.",
+      "properties": {
+        "bands": {
+          "default": [
+            {
+              "lower": 0,
+              "meaning": "Nothing in the supported evidence indicates urgency. Review in the ordinary course; an empty analysis is still not a clean one.",
+              "name": "routine"
+            },
+            {
+              "lower": 20,
+              "meaning": "Some supported findings warrant a look. How common such findings are in ordinary applications has not been measured here, and this band makes no claim about prevalence.",
+              "name": "elevated"
+            },
+            {
+              "lower": 40,
+              "meaning": "A meaningful amount of supported evidence warrants review before the elevated backlog is worked through.",
+              "name": "priority"
+            },
+            {
+              "lower": 60,
+              "meaning": "Substantial supported evidence warrants prompt review. Still not a verdict: the band ranks attention, not malice.",
+              "name": "urgent"
+            },
+            {
+              "lower": 80,
+              "meaning": "The supported evidence is severe enough under this policy that review should start now and lead the queue. The band ranks attention, not malice.",
+              "name": "immediate"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/PriorityBand"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "caps": {
+          "$ref": "#/$defs/CapsPolicy"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidencePolicy"
+        },
+        "corroboration": {
+          "$ref": "#/$defs/CorroborationPolicy"
+        },
+        "evidence_requirements": {
+          "$ref": "#/$defs/EvidenceRequirements"
+        },
+        "evidence_strength_factors": {
+          "$ref": "#/$defs/EvidenceStrengthFactors"
+        },
+        "interpretation": {
+          "default": "This triage priority is an operational ranking aid produced by a documented, deterministic policy over the evidence this analysis actually produced. It is not a probability that the application is malware, and it says nothing about attribution, exploitability or confirmed runtime behaviour. A high score means the available supported evidence warrants attention sooner; a low score means it does not, which is not the same as the application being safe.",
+          "maxLength": 2048,
+          "minLength": 16,
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "default": "The weights and bands are provisional operational defaults that have not been evaluated against a labelled corpus of benign and malicious applications. No accuracy, precision, recall or calibrated-probability claim is made for this score.",
+          "maxLength": 2048,
+          "minLength": 16,
+          "title": "Limitations",
+          "type": "string"
+        },
+        "policy_name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Policy Name",
+          "type": "string"
+        },
+        "policy_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity_weights": {
+          "$ref": "#/$defs/SeverityWeights"
+        },
+        "suppressions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SuppressionRule"
+          },
+          "title": "Suppressions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy_name",
+        "policy_version"
+      ],
+      "title": "ScoringPolicy",
+      "type": "object"
+    }
+  },
+  "$id": "https://droidtrace.local/evidence-contracts/evidence-contract-v1.0.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The normalized evidence contract of DroidTrace. A finding always points at the artifact it was observed in, at the engine run that produced it and at the raw report the observation was derived from. Missing information is absent, never invented.",
+  "properties": {
+    "AdapterCapabilities": {
+      "$defs": {
+        "InvocationMethod": {
+          "description": "How the adapter starts the engine.",
+          "enum": [
+            "subprocess",
+            "library"
+          ],
+          "title": "InvocationMethod",
+          "type": "string"
+        },
+        "InvocationSpec": {
+          "additionalProperties": false,
+          "description": "How the engine is invoked.",
+          "properties": {
+            "argument_template": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Argument Template",
+              "type": "array"
+            },
+            "environment": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Environment",
+              "type": "object"
+            },
+            "executable": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Executable"
+            },
+            "in_process": {
+              "default": false,
+              "title": "In Process",
+              "type": "boolean"
+            },
+            "method": {
+              "$ref": "#/$defs/InvocationMethod"
+            },
+            "output_file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output File"
+            }
+          },
+          "required": [
+            "method"
+          ],
+          "title": "InvocationSpec",
+          "type": "object"
+        },
+        "OutputLimits": {
+          "additionalProperties": false,
+          "description": "The limits on what the engine may produce.",
+          "properties": {
+            "max_evidence_items": {
+              "default": 32,
+              "minimum": 1,
+              "title": "Max Evidence Items",
+              "type": "integer"
+            },
+            "max_findings": {
+              "default": 1000,
+              "minimum": 1,
+              "title": "Max Findings",
+              "type": "integer"
+            },
+            "max_raw_output_bytes": {
+              "default": 8388608,
+              "minimum": 1024,
+              "title": "Max Raw Output Bytes",
+              "type": "integer"
+            }
+          },
+          "title": "OutputLimits",
+          "type": "object"
+        },
+        "ResourceLimitsSpec": {
+          "additionalProperties": false,
+          "description": "The limits the adapter asks the supervisor to apply.",
+          "properties": {
+            "cpu_seconds": {
+              "default": 120,
+              "maximum": 3600,
+              "minimum": 1,
+              "title": "Cpu Seconds",
+              "type": "integer"
+            },
+            "max_output_bytes": {
+              "default": 8388608,
+              "minimum": 1024,
+              "title": "Max Output Bytes",
+              "type": "integer"
+            },
+            "memory_mb": {
+              "default": 2048,
+              "maximum": 16384,
+              "minimum": 64,
+              "title": "Memory Mb",
+              "type": "integer"
+            },
+            "timeout_seconds": {
+              "default": 300,
+              "maximum": 3600,
+              "minimum": 1,
+              "title": "Timeout Seconds",
+              "type": "integer"
+            }
+          },
+          "title": "ResourceLimitsSpec",
+          "type": "object"
+        },
+        "RulesetSpec": {
+          "additionalProperties": false,
+          "description": "The rule set an engine uses, when it has one.",
+          "properties": {
+            "bundled": {
+              "default": false,
+              "title": "Bundled",
+              "type": "boolean"
+            },
+            "digest": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Digest"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Location"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Version"
+            }
+          },
+          "title": "RulesetSpec",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "What one engine adapter supports.",
+      "properties": {
+        "adapter_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "external_network_required": {
+          "default": false,
+          "title": "External Network Required",
+          "type": "boolean"
+        },
+        "invocation": {
+          "$ref": "#/$defs/InvocationSpec"
+        },
+        "known_limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Known Limitations",
+          "type": "array"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "output_limits": {
+          "$ref": "#/$defs/OutputLimits"
+        },
+        "raw_output_format": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Raw Output Format",
+          "type": "string"
+        },
+        "raw_output_schema_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Schema Version"
+        },
+        "required_configuration": {
+          "title": "Required Configuration",
+          "type": "object"
+        },
+        "resource_limits": {
+          "$ref": "#/$defs/ResourceLimitsSpec"
+        },
+        "ruleset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RulesetSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "supported_input_types": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Input Types",
+          "type": "array"
+        },
+        "supported_operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Operations",
+          "type": "array"
+        },
+        "tool_version_discovery": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tool Version Discovery",
+          "type": "string"
+        },
+        "unsupported_operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "engine",
+        "adapter_version",
+        "invocation",
+        "tool_version_discovery",
+        "raw_output_format"
+      ],
+      "title": "AdapterCapabilities",
+      "type": "object"
+    },
+    "CoverageResult": {
+      "$defs": {
+        "CoverageGap": {
+          "additionalProperties": false,
+          "description": "One intended module that did not complete, and why.",
+          "properties": {
+            "module": {
+              "title": "Module",
+              "type": "string"
+            },
+            "outcome": {
+              "default": "not_started",
+              "title": "Outcome",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "state": {
+              "$ref": "#/$defs/ModuleState"
+            }
+          },
+          "required": [
+            "module",
+            "state",
+            "reason"
+          ],
+          "title": "CoverageGap",
+          "type": "object"
+        },
+        "CoverageModule": {
+          "additionalProperties": false,
+          "description": "One row of the matrix: an intended module and what it did.",
+          "properties": {
+            "config_digest": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Config Digest"
+            },
+            "coverage": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "title": "Coverage",
+              "type": "object"
+            },
+            "duration_ms": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Ms"
+            },
+            "engine_run_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Run Id"
+            },
+            "engine_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Version"
+            },
+            "errors": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Errors",
+              "type": "array"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "findings_count": {
+              "default": 0,
+              "title": "Findings Count",
+              "type": "integer"
+            },
+            "module": {
+              "title": "Module",
+              "type": "string"
+            },
+            "outcome": {
+              "title": "Outcome",
+              "type": "string"
+            },
+            "ruleset_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Version"
+            },
+            "skipped_reasons": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Skipped Reasons",
+              "type": "array"
+            },
+            "state": {
+              "$ref": "#/$defs/ModuleState"
+            }
+          },
+          "required": [
+            "module",
+            "state",
+            "outcome",
+            "explanation"
+          ],
+          "title": "CoverageModule",
+          "type": "object"
+        },
+        "CoverageState": {
+          "description": "How much the coverage matrix can be trusted as a whole.",
+          "enum": [
+            "measured",
+            "limited",
+            "indeterminate"
+          ],
+          "title": "CoverageState",
+          "type": "string"
+        },
+        "ModuleState": {
+          "description": "What one analysis module actually did.\n\nThe states are the honest ones. ``succeeded`` is the only state that\nmeans \"this module looked, and this is what it found\"; every other\nstate means something *other* than \"nothing was found\".",
+          "enum": [
+            "succeeded",
+            "partial",
+            "failed",
+            "skipped",
+            "not_applicable",
+            "not_started"
+          ],
+          "title": "ModuleState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The whole coverage matrix and what it means.",
+      "properties": {
+        "completed_module_percent": {
+          "default": 0.0,
+          "title": "Completed Module Percent",
+          "type": "number"
+        },
+        "covered_regions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Covered Regions",
+          "type": "object"
+        },
+        "failed_count": {
+          "default": 0,
+          "title": "Failed Count",
+          "type": "integer"
+        },
+        "gaps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CoverageGap"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "intended_module_count": {
+          "default": 0,
+          "title": "Intended Module Count",
+          "type": "integer"
+        },
+        "interpretation": {
+          "default": "",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "default": "",
+          "title": "Limitations",
+          "type": "string"
+        },
+        "modules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CoverageModule"
+          },
+          "title": "Modules",
+          "type": "array"
+        },
+        "not_applicable_count": {
+          "default": 0,
+          "title": "Not Applicable Count",
+          "type": "integer"
+        },
+        "not_integrated_engines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Integrated Engines",
+          "type": "array"
+        },
+        "not_started_count": {
+          "default": 0,
+          "title": "Not Started Count",
+          "type": "integer"
+        },
+        "partial_count": {
+          "default": 0,
+          "title": "Partial Count",
+          "type": "integer"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "skipped_count": {
+          "default": 0,
+          "title": "Skipped Count",
+          "type": "integer"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CoverageState"
+            }
+          ],
+          "default": "indeterminate"
+        },
+        "succeeded_count": {
+          "default": 0,
+          "title": "Succeeded Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "CoverageResult",
+      "type": "object"
+    },
+    "EngineRunRecord": {
+      "$defs": {
+        "ArtifactReference": {
+          "additionalProperties": false,
+          "description": "A pointer at an artifact, always with its digest.\n\nThe SHA-256 is mandatory: an artifact without a digest cannot be part of\nan evidence chain (AGENTS.md 1.1).",
+          "properties": {
+            "artifact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Artifact Id"
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filename"
+            },
+            "object_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Object Id"
+            },
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Sha256",
+              "type": "string"
+            },
+            "size_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Size Bytes"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "title": "ArtifactReference",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The record of one engine execution.\n\nIt complements the task row of Phase 03 with the details the evidence\ncontract needs: the exact tool, the exact input, the exact raw report and\nthe canonical outcome.",
+      "properties": {
+        "adapter_version": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapter Version"
+        },
+        "analysis_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Run Id"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "diagnostics": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Diagnostics",
+          "type": "array"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Run Id"
+        },
+        "engine_version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "execution_config": {
+          "title": "Execution Config",
+          "type": "object"
+        },
+        "input_artifact": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "input_type": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Input Type",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "outcome": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "raw_output_format": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Raw Output Format",
+          "type": "string"
+        },
+        "raw_output_object_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Object Id"
+        },
+        "raw_output_schema_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Schema Version"
+        },
+        "raw_output_sha256": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Sha256"
+        },
+        "raw_output_size_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Size Bytes"
+        },
+        "ruleset_digest": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Digest"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "skipped_reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Reasons",
+          "type": "array"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "tool_digest": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Digest"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Version"
+        }
+      },
+      "required": [
+        "engine",
+        "engine_version",
+        "input_artifact",
+        "input_type",
+        "started_at",
+        "outcome",
+        "raw_output_format"
+      ],
+      "title": "EngineRunRecord",
+      "type": "object"
+    },
+    "Finding": {
+      "$defs": {
+        "ArtifactReference": {
+          "additionalProperties": false,
+          "description": "A pointer at an artifact, always with its digest.\n\nThe SHA-256 is mandatory: an artifact without a digest cannot be part of\nan evidence chain (AGENTS.md 1.1).",
+          "properties": {
+            "artifact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Artifact Id"
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filename"
+            },
+            "object_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Object Id"
+            },
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Sha256",
+              "type": "string"
+            },
+            "size_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Size Bytes"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "title": "ArtifactReference",
+          "type": "object"
+        },
+        "EvidenceClassification": {
+          "description": "How the observation was arrived at.\n\nThis is the vocabulary ADR-005 defines, extended with the AI case the\nproject rules require (ADR-010): an AI interpretation never modifies a\ncanonical finding, it is a separate, clearly labelled observation.",
+          "enum": [
+            "observed",
+            "inferred",
+            "heuristic",
+            "ai_interpretation"
+          ],
+          "title": "EvidenceClassification",
+          "type": "string"
+        },
+        "EvidenceRef": {
+          "additionalProperties": false,
+          "description": "One piece of evidence that supports a finding.\n\nThe evidence points at the place in the artifact and at the raw report.\nIt deliberately does **not** carry large excerpts: those belong in the\ncontent-addressed artifact store, not in a database row.",
+          "properties": {
+            "data": {
+              "title": "Data",
+              "type": "object"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Description"
+            },
+            "identifier": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Identifier",
+              "type": "string"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SourceLocation"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "raw_output_object_id": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Object Id"
+            },
+            "raw_output_sha256": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Sha256"
+            },
+            "type": {
+              "$ref": "#/$defs/EvidenceType"
+            }
+          },
+          "required": [
+            "type",
+            "identifier"
+          ],
+          "title": "EvidenceRef",
+          "type": "object"
+        },
+        "EvidenceStrength": {
+          "description": "How much the evidence supports the observation.\n\n``UNKNOWN`` means the engine gave no confidence information. The scale is\nordinal and deliberately coarse: it says how well supported the\nobservation is, not how likely the behaviour is malicious.",
+          "enum": [
+            "confirmed",
+            "corroborated",
+            "single_source",
+            "weak",
+            "unknown"
+          ],
+          "title": "EvidenceStrength",
+          "type": "string"
+        },
+        "EvidenceType": {
+          "description": "The kind of evidence that supports a finding.",
+          "enum": [
+            "manifest",
+            "resource",
+            "dex",
+            "native",
+            "string",
+            "url",
+            "domain",
+            "certificate",
+            "package_metadata",
+            "rule_match",
+            "runtime",
+            "other"
+          ],
+          "title": "EvidenceType",
+          "type": "string"
+        },
+        "NormalizedSeverity": {
+          "description": "DroidTrace's normalized severity.\n\n``UNKNOWN`` is a first-class value: it means the engine did not say, and\nDroidTrace refuses to guess. It is *not* the same as ``INFO``.",
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical",
+            "unknown"
+          ],
+          "title": "NormalizedSeverity",
+          "type": "string"
+        },
+        "ProvenanceRef": {
+          "additionalProperties": false,
+          "description": "Where a normalized finding came from.",
+          "properties": {
+            "adapter_version": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Adapter Version"
+            },
+            "analysis_run_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Analysis Run Id"
+            },
+            "attempt_number": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attempt Number"
+            },
+            "engine": {
+              "maxLength": 50,
+              "minLength": 1,
+              "title": "Engine",
+              "type": "string"
+            },
+            "engine_run_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Engine Run Id"
+            },
+            "engine_version": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Engine Version",
+              "type": "string"
+            },
+            "normalization_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalization Id"
+            },
+            "normalizer_version": {
+              "default": "1.0.0",
+              "maxLength": 32,
+              "title": "Normalizer Version",
+              "type": "string"
+            },
+            "raw_output_format": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Raw Output Format",
+              "type": "string"
+            },
+            "raw_output_object_id": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Object Id"
+            },
+            "raw_output_sha256": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Output Sha256"
+            },
+            "ruleset_digest": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Digest"
+            },
+            "ruleset_version": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ruleset Version"
+            },
+            "tool_digest": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tool Digest"
+            },
+            "tool_version": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tool Version"
+            }
+          },
+          "required": [
+            "engine",
+            "engine_version",
+            "raw_output_format"
+          ],
+          "title": "ProvenanceRef",
+          "type": "object"
+        },
+        "SourceLocation": {
+          "additionalProperties": false,
+          "description": "Where an observation was made.\n\nNot every engine reports a location. A missing location is expressed by\nleaving this out entirely or by setting ``unavailable_reason``; it never\ninvalidates an otherwise legitimate finding.",
+          "properties": {
+            "archive_member": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Archive Member"
+            },
+            "attribute": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attribute"
+            },
+            "class_name": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Class Name"
+            },
+            "element": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Element"
+            },
+            "index": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Index"
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line"
+            },
+            "method_descriptor": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Method Descriptor"
+            },
+            "method_name": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Method Name"
+            },
+            "offset": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Offset"
+            },
+            "path": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Path"
+            },
+            "symbol": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Symbol"
+            },
+            "type": {
+              "$ref": "#/$defs/SourceLocationType"
+            },
+            "unavailable_reason": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unavailable Reason"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "SourceLocation",
+          "type": "object"
+        },
+        "SourceLocationType": {
+          "description": "Where in the artifact an observation was made.",
+          "enum": [
+            "manifest_element",
+            "resource_path",
+            "dex_class",
+            "dex_method",
+            "dex_offset",
+            "native_symbol",
+            "archive_member",
+            "certificate",
+            "string",
+            "package_metadata",
+            "unknown"
+          ],
+          "title": "SourceLocationType",
+          "type": "string"
+        },
+        "TriageStatus": {
+          "description": "The analyst's decision about a finding.\n\nThis is deliberately a *separate* concept from the finding itself: a\ntriage decision never rewrites the observation, it is recorded beside it.",
+          "enum": [
+            "unreviewed",
+            "confirmed",
+            "rejected"
+          ],
+          "title": "TriageStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One normalized security observation.\n\nA finding is a *view* of an engine observation. The observation itself\nstays in the raw report; the finding never replaces it.",
+      "properties": {
+        "category": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "engine": {
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_classification": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EvidenceClassification"
+            }
+          ],
+          "default": "observed"
+        },
+        "evidence_strength": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EvidenceStrength"
+            }
+          ],
+          "default": "unknown"
+        },
+        "finding_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "issue_key": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Issue Key",
+          "type": "string"
+        },
+        "mitre_attack": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Mitre Attack",
+          "type": "array"
+        },
+        "native_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Score"
+        },
+        "native_severity": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Severity"
+        },
+        "normalizer_version": {
+          "default": "1.0.0",
+          "maxLength": 32,
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceRef"
+        },
+        "remediation": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remediation"
+        },
+        "rule_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_title": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Title"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NormalizedSeverity"
+            }
+          ],
+          "default": "unknown"
+        },
+        "source_artifact": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "triage_status": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TriageStatus"
+            }
+          ],
+          "default": "unreviewed"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "title",
+        "category",
+        "engine",
+        "engine_version",
+        "source_artifact",
+        "issue_key",
+        "observed_at",
+        "provenance"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FindingGroup": {
+      "$defs": {
+        "FindingGroupMember": {
+          "additionalProperties": false,
+          "description": "One observation inside a group.",
+          "properties": {
+            "engine": {
+              "maxLength": 50,
+              "minLength": 1,
+              "title": "Engine",
+              "type": "string"
+            },
+            "finding_id": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Finding Id",
+              "type": "string"
+            },
+            "fingerprint": {
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "Fingerprint",
+              "type": "string"
+            },
+            "independently_conclusive": {
+              "default": false,
+              "title": "Independently Conclusive",
+              "type": "boolean"
+            },
+            "relation": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Relation",
+              "type": "string"
+            }
+          },
+          "required": [
+            "finding_id",
+            "engine",
+            "fingerprint",
+            "relation"
+          ],
+          "title": "FindingGroupMember",
+          "type": "object"
+        },
+        "GroupKind": {
+          "description": "Why several observations were put into one group.\n\nA group is a *convenience* for the analyst and for scoring. It never\nmerges the observations: every member keeps its own evidence, its own\nengine and its own raw report.",
+          "enum": [
+            "same_rule_duplicate",
+            "cross_engine_agreement",
+            "similar",
+            "correlated"
+          ],
+          "title": "GroupKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A set of observations that describe the same issue.\n\nThe group is a convenience. It never replaces its members: cross-engine\nagreement is corroboration, **not** proof that the finding is true, and\nthe group says so explicitly.",
+      "properties": {
+        "constitutes_confirmation": {
+          "default": false,
+          "title": "Constitutes Confirmation",
+          "type": "boolean"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "distinct_engines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Distinct Engines",
+          "type": "array"
+        },
+        "group_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "issue_key": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Issue Key",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/GroupKind"
+        },
+        "members": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FindingGroupMember"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "primary_finding_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Primary Finding Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "maxLength": 16,
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "kind",
+        "issue_key",
+        "primary_finding_id",
+        "created_at"
+      ],
+      "title": "FindingGroup",
+      "type": "object"
+    },
+    "OpacityResult": {
+      "$defs": {
+        "CoverageState": {
+          "description": "How much the coverage matrix can be trusted as a whole.",
+          "enum": [
+            "measured",
+            "limited",
+            "indeterminate"
+          ],
+          "title": "CoverageState",
+          "type": "string"
+        },
+        "OpacityDimension": {
+          "description": "One specific reason behaviour could not be observed.",
+          "enum": [
+            "packer",
+            "obfuscation",
+            "protector",
+            "anti_analysis",
+            "engine_unavailable",
+            "engine_failed",
+            "engine_partial",
+            "engine_skipped",
+            "unsupported_input"
+          ],
+          "title": "OpacityDimension",
+          "type": "string"
+        },
+        "OpacityFamily": {
+          "description": "Which side of the gap a signal belongs to.",
+          "enum": [
+            "concealment",
+            "limit"
+          ],
+          "title": "OpacityFamily",
+          "type": "string"
+        },
+        "OpacitySignal": {
+          "additionalProperties": false,
+          "description": "One piece of evidence that something could not be observed.",
+          "properties": {
+            "description": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "title": "Description",
+              "type": "string"
+            },
+            "dimension": {
+              "$ref": "#/$defs/OpacityDimension"
+            },
+            "family": {
+              "$ref": "#/$defs/OpacityFamily"
+            },
+            "source_engine_run_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Engine Run Ids",
+              "type": "array"
+            },
+            "source_finding_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Finding Ids",
+              "type": "array"
+            },
+            "weight": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Weight",
+              "type": "number"
+            }
+          },
+          "required": [
+            "dimension",
+            "family",
+            "description",
+            "weight"
+          ],
+          "title": "OpacitySignal",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The whole opacity result and what it means.",
+      "properties": {
+        "concealment_score": {
+          "default": 0.0,
+          "title": "Concealment Score",
+          "type": "number"
+        },
+        "contributing_engine_run_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Engine Run Ids",
+          "type": "array"
+        },
+        "contributing_finding_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Finding Ids",
+          "type": "array"
+        },
+        "dimension_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Dimension Scores",
+          "type": "object"
+        },
+        "interpretation": {
+          "default": "",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limit_score": {
+          "default": 0.0,
+          "title": "Limit Score",
+          "type": "number"
+        },
+        "limitations": {
+          "default": "",
+          "title": "Limitations",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "default": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "signals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OpacitySignal"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CoverageState"
+            }
+          ],
+          "default": "indeterminate"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "OpacityResult",
+      "type": "object"
+    },
+    "ScoreResult": {
+      "$defs": {
+        "ContributionState": {
+          "description": "What happened to one grouped finding in the score.\n\nThese are first-class values and not booleans, because \"excluded\" and\n\"not scored\" are different statements: a suppressed contribution was\nsuppressed on purpose and stays visible, while a not-scored\ncontribution was refused by the policy and says why.",
+          "enum": [
+            "included",
+            "capped",
+            "not_scored",
+            "suppressed",
+            "suppressed_de_emphasized"
+          ],
+          "title": "ContributionState",
+          "type": "string"
+        },
+        "ExclusionReason": {
+          "description": "Why a grouped finding did not contribute a positive amount.",
+          "enum": [
+            "suppressed_by_policy",
+            "classification_excluded",
+            "no_evidence_reference",
+            "unsupported_severity",
+            "unsupported_strength",
+            "unsupported_classification",
+            "group_truncated"
+          ],
+          "title": "ExclusionReason",
+          "type": "string"
+        },
+        "ScoreContribution": {
+          "additionalProperties": false,
+          "description": "What one grouped finding contributed, and everything that decided it.\n\nEvery field here is an audit value. The ``explanation`` field is a short\nhuman-readable sentence naming the weight, the factors and any cap that\nwas applied, so an analyst can read why the number is what it is\nwithout replaying the arithmetic.",
+          "properties": {
+            "amount": {
+              "title": "Amount",
+              "type": "number"
+            },
+            "applied_cap": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Applied Cap"
+            },
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "classification": {
+              "title": "Classification",
+              "type": "string"
+            },
+            "classification_factor": {
+              "title": "Classification Factor",
+              "type": "number"
+            },
+            "classification_source": {
+              "title": "Classification Source",
+              "type": "string"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Confidence"
+            },
+            "confidence_factor": {
+              "title": "Confidence Factor",
+              "type": "number"
+            },
+            "confidence_source": {
+              "title": "Confidence Source",
+              "type": "string"
+            },
+            "confidence_was_fallback": {
+              "default": false,
+              "title": "Confidence Was Fallback",
+              "type": "boolean"
+            },
+            "contribution_count": {
+              "default": 0,
+              "title": "Contribution Count",
+              "type": "integer"
+            },
+            "contribution_id": {
+              "title": "Contribution Id",
+              "type": "string"
+            },
+            "corroboration_factor": {
+              "title": "Corroboration Factor",
+              "type": "number"
+            },
+            "corroboration_source": {
+              "title": "Corroboration Source",
+              "type": "string"
+            },
+            "engines": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Engines",
+              "type": "array"
+            },
+            "evidence_references": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence References",
+              "type": "array"
+            },
+            "evidence_strength": {
+              "title": "Evidence Strength",
+              "type": "string"
+            },
+            "evidence_strength_source": {
+              "title": "Evidence Strength Source",
+              "type": "string"
+            },
+            "exclusion_reason": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExclusionReason"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "group_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Group Id"
+            },
+            "issue_key": {
+              "title": "Issue Key",
+              "type": "string"
+            },
+            "native_scores": {
+              "default": [],
+              "items": {
+                "type": "object"
+              },
+              "title": "Native Scores",
+              "type": "array"
+            },
+            "raw_amount": {
+              "title": "Raw Amount",
+              "type": "number"
+            },
+            "rule_id": {
+              "title": "Rule Id",
+              "type": "string"
+            },
+            "severity": {
+              "title": "Severity",
+              "type": "string"
+            },
+            "severity_source": {
+              "title": "Severity Source",
+              "type": "string"
+            },
+            "severity_weight": {
+              "title": "Severity Weight",
+              "type": "number"
+            },
+            "state": {
+              "$ref": "#/$defs/ContributionState"
+            },
+            "strength_factor": {
+              "title": "Strength Factor",
+              "type": "number"
+            },
+            "supporting_finding_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Supporting Finding Ids",
+              "type": "array"
+            },
+            "suppression_factor": {
+              "title": "Suppression Factor",
+              "type": "number"
+            },
+            "suppression_source": {
+              "title": "Suppression Source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contribution_id",
+            "issue_key",
+            "rule_id",
+            "category",
+            "severity",
+            "severity_source",
+            "evidence_strength",
+            "evidence_strength_source",
+            "classification",
+            "classification_source",
+            "confidence_source",
+            "severity_weight",
+            "strength_factor",
+            "confidence_factor",
+            "classification_factor",
+            "corroboration_factor",
+            "corroboration_source",
+            "suppression_factor",
+            "suppression_source",
+            "raw_amount",
+            "amount",
+            "state",
+            "explanation"
+          ],
+          "title": "ScoreContribution",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The complete, reproducible triage score and its explanation.",
+      "properties": {
+        "applied_fallbacks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Fallbacks",
+          "type": "array"
+        },
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "band_meaning": {
+          "title": "Band Meaning",
+          "type": "string"
+        },
+        "capped_count": {
+          "default": 0,
+          "title": "Capped Count",
+          "type": "integer"
+        },
+        "contributions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScoreContribution"
+          },
+          "title": "Contributions",
+          "type": "array"
+        },
+        "evidence_schema_version": {
+          "title": "Evidence Schema Version",
+          "type": "string"
+        },
+        "included_count": {
+          "default": 0,
+          "title": "Included Count",
+          "type": "integer"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "not_scored_count": {
+          "default": 0,
+          "title": "Not Scored Count",
+          "type": "integer"
+        },
+        "policy_digest": {
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "policy_name": {
+          "title": "Policy Name",
+          "type": "string"
+        },
+        "policy_version": {
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "service_version": {
+          "title": "Service Version",
+          "type": "string"
+        },
+        "suppressed_count": {
+          "default": 0,
+          "title": "Suppressed Count",
+          "type": "integer"
+        },
+        "truncated_group_count": {
+          "default": 0,
+          "title": "Truncated Group Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "score",
+        "band",
+        "band_meaning",
+        "policy_name",
+        "policy_version",
+        "policy_digest",
+        "schema_version",
+        "service_version",
+        "evidence_schema_version",
+        "normalizer_version",
+        "interpretation",
+        "limitations"
+      ],
+      "title": "ScoreResult",
+      "type": "object"
+    },
+    "ScoringPolicy": {
+      "$defs": {
+        "CapsPolicy": {
+          "additionalProperties": false,
+          "description": "The bounds that stop one source of evidence from dominating.\n\n``group_cap`` is the maximum any single grouped finding can contribute,\nhowever many engines observed it. It is what makes a group observed by\nfive engines structurally unable to outrank a genuinely critical group\nobserved by one.\n\n``total_cap`` is the maximum total priority, and\n``max_contributed_groups`` bounds the work: a policy applied to an\nartifact with thousands of groups must take a bounded time and produce\na bounded explanation, and it must *say* that it truncated rather than\nsilently reporting the first N groups as the whole answer.",
+          "properties": {
+            "group_cap": {
+              "default": 60.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Group Cap",
+              "type": "number"
+            },
+            "max_contributed_groups": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Max Contributed Groups",
+              "type": "integer"
+            },
+            "total_cap": {
+              "default": 100.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Total Cap",
+              "type": "number"
+            },
+            "truncation_marker_limit": {
+              "default": 25,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Truncation Marker Limit",
+              "type": "integer"
+            }
+          },
+          "title": "CapsPolicy",
+          "type": "object"
+        },
+        "ConfidencePolicy": {
+          "additionalProperties": false,
+          "description": "How an engine's own confidence value maps to a multiplier.\n\n**Confidence is never a probability.** Engines do not share a\ncalibration, so a 0.8 from one engine and a 0.8 from another do not mean\nthe same thing and are not averaged or multiplied as though they did.\nThe policy applies a *bounded linear map* and nothing stronger:\n\n* ``reported_scale_low`` and ``reported_scale_high`` map a reported\n  confidence of 0 and of 1 respectively. The floor is above zero on\n  purpose: an engine emitted the finding, so a reported 0 is a\n  statement about the engine's certainty, not evidence that the\n  observation does not exist. It is not treated as a full\n  contribution either.\n* ``unknown_factor`` is used when no confidence was reported at all.\n  It equals the low end of the reported range, which makes an engine\n  that stayed silent about certainty identical to one that reported\n  the bottom of the range \u2014 no better and no worse \u2014 and every such\n  contribution records that the fallback was used.",
+          "properties": {
+            "reported_scale_high": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Reported Scale High",
+              "type": "number"
+            },
+            "reported_scale_low": {
+              "default": 0.6,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Reported Scale Low",
+              "type": "number"
+            },
+            "unknown_factor": {
+              "default": 0.6,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Unknown Factor",
+              "type": "number"
+            }
+          },
+          "title": "ConfidencePolicy",
+          "type": "object"
+        },
+        "CorroborationPolicy": {
+          "additionalProperties": false,
+          "description": "When two observations count as more than one.\n\nCorroboration is the place where a scoring policy is most easily made\ndishonest, so this policy is *closed by default*.\n\nAn operator must explicitly name the pairs of engines they have\nestablished to be genuinely independent, in ``independent_source_pairs``.\nAn empty list \u2014 the default \u2014 means DroidTrace grants no corroboration\nbonus at all, because two engines that share a signature library, a\nrule set or an underlying implementation are one source wearing two\nnames, and DroidTrace cannot tell the difference on its own.\n\nWhen a bonus *is* granted it is bounded by ``max_independent_pairs``: a\ngroup observed by many engines is not automatically many times more\nurgent, and the cap is what makes \"a lot of agreement\" impossible to\nturn into \"overwhelming agreement\".",
+          "properties": {
+            "additional_independent_bonus": {
+              "default": 1.15,
+              "maximum": 5.0,
+              "minimum": 1.0,
+              "title": "Additional Independent Bonus",
+              "type": "number"
+            },
+            "independent_source_bonus": {
+              "default": 1.5,
+              "maximum": 5.0,
+              "minimum": 1.0,
+              "title": "Independent Source Bonus",
+              "type": "number"
+            },
+            "independent_source_pairs": {
+              "default": [],
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              },
+              "title": "Independent Source Pairs",
+              "type": "array"
+            },
+            "max_independent_pairs": {
+              "default": 2,
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Max Independent Pairs",
+              "type": "integer"
+            },
+            "undeclared_source_factor": {
+              "default": 1.0,
+              "maximum": 2.0,
+              "minimum": 1.0,
+              "title": "Undeclared Source Factor",
+              "type": "number"
+            }
+          },
+          "title": "CorroborationPolicy",
+          "type": "object"
+        },
+        "EvidenceRequirements": {
+          "additionalProperties": false,
+          "description": "Which evidence a policy is willing to score at all.\n\nThe defaults implement ADR-010's rule that an AI interpretation never\nmodifies a canonical finding or a score: it is excluded unless an\noperator explicitly opts in. The remaining classifications are\ndiscounted by a documented factor rather than excluded, because an\ninference is weaker than an observation but is not worthless.\n\n``require_evidence_reference`` is the rule behind \"every contribution\nresolves to evidence\": a finding that carries no evidence reference at\nall is not scored, and is listed as excluded with that reason.",
+          "properties": {
+            "ai_interpretation_factor": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Ai Interpretation Factor",
+              "type": "number"
+            },
+            "heuristic_factor": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Heuristic Factor",
+              "type": "number"
+            },
+            "include_ai_interpretations": {
+              "default": false,
+              "title": "Include Ai Interpretations",
+              "type": "boolean"
+            },
+            "inferred_factor": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Inferred Factor",
+              "type": "number"
+            },
+            "observed_factor": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Observed Factor",
+              "type": "number"
+            },
+            "require_evidence_reference": {
+              "default": true,
+              "title": "Require Evidence Reference",
+              "type": "boolean"
+            }
+          },
+          "title": "EvidenceRequirements",
+          "type": "object"
+        },
+        "EvidenceStrengthFactors": {
+          "additionalProperties": false,
+          "description": "How much each evidence strength supports its own observation.\n\nThe scale is the evidence contract's own ordinal vocabulary\n(:class:`droidtrace_evidence.models.EvidenceStrength`). ``confirmed`` and\n``corroborated`` are the strongest statements an engine can make, so they\nare not discounted; ``weak`` and ``unknown`` are discounted, and\n``unknown`` is a documented fallback rather than zero.",
+          "properties": {
+            "confirmed": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Confirmed",
+              "type": "number"
+            },
+            "corroborated": {
+              "default": 1.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Corroborated",
+              "type": "number"
+            },
+            "single_source": {
+              "default": 0.7,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Single Source",
+              "type": "number"
+            },
+            "unknown": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Unknown",
+              "type": "number"
+            },
+            "weak": {
+              "default": 0.4,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Weak",
+              "type": "number"
+            }
+          },
+          "title": "EvidenceStrengthFactors",
+          "type": "object"
+        },
+        "PriorityBand": {
+          "additionalProperties": false,
+          "description": "One named band of the triage-priority scale.\n\nThe bands are provisional operational defaults awaiting labelled\nevaluation. They are a *reading aid*, not a classification: a\n``priority`` band means \"look at this before the ``elevated`` ones\",\nnever \"this is malicious\".",
+          "properties": {
+            "lower": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Lower",
+              "type": "integer"
+            },
+            "meaning": {
+              "maxLength": 1024,
+              "minLength": 16,
+              "title": "Meaning",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "lower",
+            "meaning"
+          ],
+          "title": "PriorityBand",
+          "type": "object"
+        },
+        "SeverityWeights": {
+          "additionalProperties": false,
+          "description": "The operational weight of a normalized severity.\n\nThese are prioritisation weights on an ordinal scale, not likelihoods:\n``critical`` weighs more than ``info`` because a critical observation\nwarrants attention sooner, not because it is more probable.\n\n``unknown`` is the documented fallback for an engine that reported no\nseverity. It sits between ``low`` and ``medium`` and is explicitly *not*\nthe minimum (an unremarked severity is not a clean one) and explicitly\n*not* the maximum (a silent engine is not a critical one).",
+          "properties": {
+            "critical": {
+              "default": 85.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Critical",
+              "type": "number"
+            },
+            "high": {
+              "default": 60.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "High",
+              "type": "number"
+            },
+            "info": {
+              "default": 5.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Info",
+              "type": "number"
+            },
+            "low": {
+              "default": 15.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Low",
+              "type": "number"
+            },
+            "medium": {
+              "default": 35.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Medium",
+              "type": "number"
+            },
+            "unknown": {
+              "default": 20.0,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Unknown",
+              "type": "number"
+            }
+          },
+          "title": "SeverityWeights",
+          "type": "object"
+        },
+        "SuppressionRule": {
+          "additionalProperties": false,
+          "description": "One suppression or de-emphasis, with an accountable owner.\n\nA suppression never deletes anything: the finding, its raw report and\nits graph edge stay exactly as they were. A suppression changes only\nwhat the scoring policy *contributes*, and it changes it in a way that\nis recorded, versioned and reversible.\n\nTwo guardrails are enforced at load time, because both are easy to get\nwrong and expensive to notice later:\n\n* ``effect`` is ``exclude`` or ``de_emphasize``. ``de_emphasize`` keeps\n  the contribution in the explanation at a reduced weight, so a reader\n  can see what was discounted. ``exclude`` keeps the contribution in\n  the explanation at zero with a reason. Neither is silent.\n* ``reason`` and ``policy_name`` are mandatory and non-trivial. A\n  suppression an operator cannot explain is a suppression that hides\n  materially different evidence, and the field length floor exists to\n  make an empty or one-word reason impossible.",
+          "properties": {
+            "created_by": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Created By",
+              "type": "string"
+            },
+            "de_emphasis_factor": {
+              "default": 0.25,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "De Emphasis Factor",
+              "type": "number"
+            },
+            "effect": {
+              "enum": [
+                "exclude",
+                "de_emphasize"
+              ],
+              "title": "Effect",
+              "type": "string"
+            },
+            "match_field": {
+              "enum": [
+                "issue_key",
+                "rule_id",
+                "category",
+                "group_id",
+                "engine"
+              ],
+              "title": "Match Field",
+              "type": "string"
+            },
+            "match_value": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Match Value",
+              "type": "string"
+            },
+            "policy_name": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Policy Name",
+              "type": "string"
+            },
+            "reason": {
+              "maxLength": 1024,
+              "minLength": 12,
+              "title": "Reason",
+              "type": "string"
+            },
+            "rule_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Rule Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule_id",
+            "match_field",
+            "match_value",
+            "effect",
+            "policy_name",
+            "reason",
+            "created_by"
+          ],
+          "title": "SuppressionRule",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The complete, versioned triage-scoring policy.",
+      "properties": {
+        "bands": {
+          "default": [
+            {
+              "lower": 0,
+              "meaning": "Nothing in the supported evidence indicates urgency. Review in the ordinary course; an empty analysis is still not a clean one.",
+              "name": "routine"
+            },
+            {
+              "lower": 20,
+              "meaning": "Some supported findings warrant a look. How common such findings are in ordinary applications has not been measured here, and this band makes no claim about prevalence.",
+              "name": "elevated"
+            },
+            {
+              "lower": 40,
+              "meaning": "A meaningful amount of supported evidence warrants review before the elevated backlog is worked through.",
+              "name": "priority"
+            },
+            {
+              "lower": 60,
+              "meaning": "Substantial supported evidence warrants prompt review. Still not a verdict: the band ranks attention, not malice.",
+              "name": "urgent"
+            },
+            {
+              "lower": 80,
+              "meaning": "The supported evidence is severe enough under this policy that review should start now and lead the queue. The band ranks attention, not malice.",
+              "name": "immediate"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/PriorityBand"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "caps": {
+          "$ref": "#/$defs/CapsPolicy"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidencePolicy"
+        },
+        "corroboration": {
+          "$ref": "#/$defs/CorroborationPolicy"
+        },
+        "evidence_requirements": {
+          "$ref": "#/$defs/EvidenceRequirements"
+        },
+        "evidence_strength_factors": {
+          "$ref": "#/$defs/EvidenceStrengthFactors"
+        },
+        "interpretation": {
+          "default": "This triage priority is an operational ranking aid produced by a documented, deterministic policy over the evidence this analysis actually produced. It is not a probability that the application is malware, and it says nothing about attribution, exploitability or confirmed runtime behaviour. A high score means the available supported evidence warrants attention sooner; a low score means it does not, which is not the same as the application being safe.",
+          "maxLength": 2048,
+          "minLength": 16,
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "default": "The weights and bands are provisional operational defaults that have not been evaluated against a labelled corpus of benign and malicious applications. No accuracy, precision, recall or calibrated-probability claim is made for this score.",
+          "maxLength": 2048,
+          "minLength": 16,
+          "title": "Limitations",
+          "type": "string"
+        },
+        "policy_name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Policy Name",
+          "type": "string"
+        },
+        "policy_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity_weights": {
+          "$ref": "#/$defs/SeverityWeights"
+        },
+        "suppressions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SuppressionRule"
+          },
+          "title": "Suppressions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy_name",
+        "policy_version"
+      ],
+      "title": "ScoringPolicy",
+      "type": "object"
+    }
+  },
+  "required": [
+    "Finding",
+    "FindingGroup",
+    "EngineRunRecord"
+  ],
+  "title": "DroidTrace evidence contract v1.0",
+  "type": "object",
+  "x-contract-version": "1.0",
+  "x-normalizer-version": "1.0.0"
+}

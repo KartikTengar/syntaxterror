@@ -1,0 +1,43 @@
+# Loopback-only UI override for the optional monitoring profile.
+#
+# By default (docker-compose.monitoring.yml) Prometheus and Grafana publish
+# NO host port at all; a browser can only reach them through a protected
+# reverse-proxy route the operator explicitly configures. For a local
+# console this override binds both UIs to 127.0.0.1 on non-default ports.
+#
+# IMPORTANT, verified live on 2026-10-23: Docker does not create published
+# port mappings for containers attached only to an `internal: true` network
+# (HostConfig.PortBindings exists but NetworkSettings.Ports stays empty).
+# This override therefore adds `monitoring_ui`, a normal bridge network, so
+# the loopback bindings actually take effect.
+#
+# Trade-off: while this opt-in override is in use, the two monitoring
+# containers have egress through the bridge. The default monitoring profile
+# remains internal/egress-less. Use this file only for a local console on a
+# trusted host; do not use it on an exposed deployment.
+#
+# They remain unreachable from other machines while bound to loopback. If
+# you need remote dashboards, front them with TLS + an authenticated proxy
+# route; do not replace 127.0.0.1 with 0.0.0.0.
+#
+# Port choice: 9091/3001 may already be taken on a developer host (Grafana
+# often is). Override the published ports in a local, uncommitted file if
+# needed; the loopback-only rule still applies.
+services:
+  prometheus:
+    ports:
+      - "127.0.0.1:9091:9090"
+    networks:
+      - internal
+      - monitoring_ui
+
+  grafana:
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - internal
+      - monitoring_ui
+
+networks:
+  monitoring_ui:
+    driver: bridge

@@ -1,0 +1,360 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: droidtrace-postgres
+    # No host port mapping: the database is internal-only per ADR-007.
+    # Use an override file (docker-compose.override.yml.example) to publish it
+    # for local host tooling such as `alembic upgrade head`.
+    environment:
+      POSTGRES_USER: droidtrace
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: droidtrace
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U droidtrace -d droidtrace"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: '1G'
+    secrets:
+      - postgres_password
+
+  redis:
+    image: redis:7-alpine
+    container_name: droidtrace-redis
+    # Auth is enforced with the password from the docker secret; the entrypoint
+    # reads it so the value never appears in `docker inspect` or shell history.
+    entrypoint:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass "$$(cat /run/secrets/redis_password)"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_password)\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: '512M'
+    secrets:
+      - redis_password
+
+  minio:
+    image: minio/minio:RELEASE.2024-06-06T19-25-04Z
+    container_name: droidtrace-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/minio_access_key
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_secret_key
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: '1G'
+    secrets:
+      - minio_access_key
+      - minio_secret_key
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: droidtrace-api
+    environment:
+      - APP_NAME=DroidTrace API
+      - APP_VERSION=0.0.0
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - API_PREFIX=/api/v1
+      - HOST=0.0.0.0
+      - PORT=8000
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=droidtrace
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_DB=droidtrace
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
+      - REDIS_DB=0
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY_FILE=/run/secrets/minio_access_key
+      - MINIO_SECRET_KEY_FILE=/run/secrets/minio_secret_key
+      - MINIO_BUCKET=droidtrace-artifacts
+      - MINIO_SECURE=false
+      - ARTIFACT_STORE_TYPE=minio
+      - LOCAL_ARTIFACT_PATH=/var/lib/droidtrace/artifacts
+      - BACKUP_PATH=/var/lib/droidtrace/backups
+      - SECRET_KEY_FILE=/run/secrets/secret_key
+      - ACCESS_TOKEN_EXPIRE_MINUTES=21600
+      - ALGORITHM=HS256
+      - EXTERNAL_CALLS_ENABLED=${EXTERNAL_CALLS_ENABLED:-false}
+      - OSV_API_ENABLED=false
+      - THREAT_INTEL_ENABLED=${THREAT_INTEL_ENABLED:-false}
+      - AI_PROVIDER_ENABLED=false
+      # Threat intelligence (Phase 14). Offline snapshots and matching work
+      # with these defaults; external lookups additionally require both
+      # switches, an enabled provider, a credential and per-request consent.
+      - INTEL_SNAPSHOT_MAX_BYTES=${INTEL_SNAPSHOT_MAX_BYTES:-33554432}
+      - INTEL_SNAPSHOT_MAX_OBJECTS=${INTEL_SNAPSHOT_MAX_OBJECTS:-50000}
+      - INTEL_PROVIDER_TIMEOUT_SECONDS=${INTEL_PROVIDER_TIMEOUT_SECONDS:-10}
+      - INTEL_PROVIDER_MAX_RESPONSE_BYTES=${INTEL_PROVIDER_MAX_RESPONSE_BYTES:-1048576}
+      - INTEL_CACHE_TTL_SECONDS=${INTEL_CACHE_TTL_SECONDS:-86400}
+      - INTEL_CACHE_ENCRYPTION_KEY=${INTEL_CACHE_ENCRYPTION_KEY:-}
+      - INTEL_CACHE_ENCRYPTION_KEY_FILE=${INTEL_CACHE_ENCRYPTION_KEY_FILE:-}
+      - INTEL_MALWAREBAZAAR_API_KEY=${INTEL_MALWAREBAZAAR_API_KEY:-}
+      - INTEL_MALWAREBAZAAR_API_KEY_FILE=${INTEL_MALWAREBAZAAR_API_KEY_FILE:-}
+      - INTEL_URLHAUS_API_KEY=${INTEL_URLHAUS_API_KEY:-}
+      - INTEL_URLHAUS_API_KEY_FILE=${INTEL_URLHAUS_API_KEY_FILE:-}
+      - YARA_MAX_RULES_BYTES=${YARA_MAX_RULES_BYTES:-2097152}
+      # AI brief (Phase 13). Off by default. A local Ollama must be reachable
+      # from the API container; set AI_PROVIDER_BASE_URL to that address.
+      - AI_BRIEF_ENABLED=${AI_BRIEF_ENABLED:-false}
+      - AI_PROVIDER=${AI_PROVIDER:-ollama}
+      - AI_PROVIDER_BASE_URL=${AI_PROVIDER_BASE_URL:-http://127.0.0.1:11434}
+      - AI_PROVIDER_MODEL=${AI_PROVIDER_MODEL:-llama3.1:8b}
+      - AI_PROVIDER_API_KEY=${AI_PROVIDER_API_KEY:-}
+      - AI_EXTERNAL_PROVIDER_ENABLED=${AI_EXTERNAL_PROVIDER_ENABLED:-false}
+      - AI_BRIEF_TIMEOUT_SECONDS=${AI_BRIEF_TIMEOUT_SECONDS:-60}
+      - AI_BRIEF_MAX_FINDINGS=${AI_BRIEF_MAX_FINDINGS:-40}
+      - AI_BRIEF_MAX_CONTEXT_BYTES=${AI_BRIEF_MAX_CONTEXT_BYTES:-200000}
+      - AI_BRIEF_MAX_CLAIMS=${AI_BRIEF_MAX_CLAIMS:-50}
+      - PACKAGE_MAX_ARTIFACTS=${PACKAGE_MAX_ARTIFACTS:-1000}
+      - PACKAGE_MAX_BYTES=${PACKAGE_MAX_BYTES:-536870912}
+      - PACKAGE_MAX_FILES=${PACKAGE_MAX_FILES:-2000}
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+      - CORS_ORIGINS=["http://localhost:3000"]
+      - MAX_UPLOAD_SIZE=104857600
+      - UPLOAD_TIMEOUT=300
+      # Destructive operations (permanent case deletion, deletion of original
+      # evidence) are refused unless they are explicitly enabled here *and*
+      # the request presents a valid API key. ADR-006 defers full
+      # authentication to Phase 11, so the safe default is shipped.
+      - DESTRUCTIVE_OPERATIONS_ENABLED=false
+      - API_KEYS=
+      # The roles of the keys above. A key that is not named gets the
+      # "analyst" role; "admin" is granted by naming a key.
+      - API_KEY_ROLES=
+      # Analysis job orchestration (Phase 03).
+      - WORKER_API_TOKEN_FILE=/run/secrets/worker_api_token
+      - ANALYSIS_ENGINES=harness,androguard,apkid,quark,yara,certificates,sca,evasion,droidtrace-static
+      - ANALYSIS_ENGINE_CATALOGUE=${ANALYSIS_ENGINE_CATALOGUE:-harness=1.0.0,androguard=3.3.5,apkid=2.1.3,quark=26.10.1,yara=3.11.0}
+      - JOB_LEASE_SECONDS=60
+      - JOB_HEARTBEAT_INTERVAL=15
+      - WORKER_STALE_AFTER_SECONDS=90
+      - JOB_MAX_ATTEMPTS=3
+      - JOB_DEFAULT_TIMEOUT_SECONDS=300
+      - JOB_MAX_TIMEOUT_SECONDS=3600
+      - JOB_BACKOFF_BASE_SECONDS=10
+      - JOB_BACKOFF_MAX_SECONDS=600
+      - RECONCILER_INTERVAL_SECONDS=10
+    ports:
+      - "8000:8000"
+    volumes:
+      # Backup bundles must survive a container replacement.
+      - backup_data:/var/lib/droidtrace/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    # No curl in the runtime image; probe with the stdlib instead.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health/ready', timeout=5).status == 200 else 1)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - internal
+      - frontend
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: '2G'
+    secrets:
+      - postgres_password
+      - redis_password
+      - minio_access_key
+      - minio_secret_key
+      - secret_key
+      - worker_api_token
+
+  worker:
+    build:
+      context: ../worker
+      dockerfile: Dockerfile
+    container_name: droidtrace-worker
+    environment:
+      - WORKER_ID=worker-1
+      - WORKER_CONCURRENCY=2
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
+      - REDIS_DB=0
+      - API_INTERNAL_URL=http://api:8000
+      - API_TIMEOUT=30
+      # The worker has no object-store credentials: it reads the artifact it
+      # was assigned and stores its raw output through the API's internal
+      # interface, so a compromised worker cannot reach the artifact store.
+      - JOB_TIMEOUT_SECONDS=300
+      - MAX_MEMORY_MB=2048
+      - MAX_CPU_SECONDS=120
+      - ANDROGUARD_VERSION=3.3.5
+      - APKID_VERSION=2.1.3
+      - QUARK_VERSION=26.10.1
+      # The directory the engine programs live in. A request names an engine,
+      # never a path, so this is a fixed location inside the image.
+      - ENGINE_BIN_DIR=/app/engines
+      # The Quark rule set, vendored into the image: the worker has no
+      # network access at run time (ADR-007).
+      - QUARK_RULES_DIR=/app/engines/quark-rules/rules
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+      # Job orchestration (Phase 03).
+      - WORKER_API_TOKEN_FILE=/run/secrets/worker_api_token
+      - JOB_LEASE_SECONDS=60
+      - JOB_HEARTBEAT_INTERVAL=15
+      - ENGINE_SCRATCH_DIR=/tmp/droidtrace-scratch
+      - WORKER_HEARTBEAT_FILE=/tmp/droidtrace-scratch/worker-heartbeat
+      - MAX_CAPTURE_BYTES=1048576
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - internal
+    # Isolation invariants (AGENTS.md §1.2): read-only root filesystem, no exec /tmp,
+    # no privilege escalation, no added capabilities, no Docker socket (never mounted).
+    # Egress is blocked because the worker is only attached to the `internal` network.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # The worker has no HTTP surface, so the container healthcheck is a local
+    # liveness probe: it checks that the worker process is still touching its
+    # heartbeat file. The distributed liveness (which the API reports) is the
+    # database heartbeat the worker writes through the internal interface.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys,time; p='/tmp/droidtrace-scratch/worker-heartbeat'; sys.exit(0 if os.path.exists(p) and time.time()-os.path.getmtime(p) < 90 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: '4G'
+          pids: 100
+    secrets:
+      - redis_password
+      - worker_api_token
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: droidtrace-frontend
+    environment:
+      # The API the frontend proxies to. Server-side only: it is read by
+      # the Next.js server and never compiled into the browser bundle.
+      - DROIDTRACE_API_URL=http://api:8000
+      # The deployment's own API key, if this instance should not ask the
+      # analyst for one. It is a server-side variable: the browser never
+      # receives it (ADR-015). Leave it unset for a hosted arrangement,
+      # where the analyst signs in with their own key.
+      - DROIDTRACE_API_KEY=${DROIDTRACE_API_KEY:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      # `internal` so that the frontend can reach the API it proxies to;
+      # `frontend` so that the host can reach the interface itself.
+      - internal
+      - frontend
+    # Node-based runtime image without curl; probe with the global fetch API.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: '1G'
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  backup_data:
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  frontend:
+    driver: bridge
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  redis_password:
+    file: ./secrets/redis_password.txt
+  minio_access_key:
+    file: ./secrets/minio_access_key.txt
+  minio_secret_key:
+    file: ./secrets/minio_secret_key.txt
+  secret_key:
+    file: ./secrets/secret_key.txt
+  worker_api_token:
+    file: ./secrets/worker_api_token.txt

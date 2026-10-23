@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────
+# DroidTrace — Git ignore rules (AGENTS.md §2.2 Git Hygiene)
+# Rule 1: no secrets are ever committed.
+# Rule 2: no binary artifacts (APKs, samples, model weights).
+# ─────────────────────────────────────────────────────────────
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+infra/.env
+infra/secrets/
+*.pem
+*.key
+!frontend/public/**/*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.pyd
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Test & coverage artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+tests/fixtures/phase15/
+
+# Local data / runtime artifacts
+*.log
+/tmp/
+uploads/
+artifacts/
+*.sqlite3
+*.db
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment overrides used for local CI simulation
+infra/docker-compose.override.yml

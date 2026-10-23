@@ -1,0 +1,825 @@
+{
+  "binary_policy": "Generated files are gitignored. The manifest is the reviewable artifact; no APK or third-party sample is committed.",
+  "corpus_digest": "2cdb50a15543138ff43d81787f745764720104b2db10e0e9a946201006a44be8",
+  "corpus_id": "droidtrace-phase15-corpus",
+  "corpus_version": "1.0.0",
+  "created_at": "2026-10-23",
+  "description": "Deterministic, synthetic-first Phase 15 corpus. It measures parser and detector behavior; it is not a real-world malware detection benchmark.",
+  "fixtures": [
+    {
+      "availability": "generated",
+      "category": "benign_control",
+      "description": "Minimal deterministic APK with a manifest and DEX.",
+      "expected": {
+        "static": {
+          "complete": true,
+          "rule_ids": [
+            "DT-MANIFEST-005"
+          ],
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-001",
+      "known_limitations": [
+        "Synthetic manifest; not a representative benign app."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "benign",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "minimal-benign",
+      "path": "tests/fixtures/phase15/minimal-benign.apk",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "ddef9a07a95048474cf18cbb7e201ba57e3d78e677d5def9c22525d7de50fd64",
+      "size_bytes": 743,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "control"
+    },
+    {
+      "availability": "generated",
+      "category": "benign_control",
+      "description": "Synthetic benign application with a URL and backup flag.",
+      "expected": {
+        "static": {
+          "complete": true,
+          "rule_ids": [
+            "DT-IOC-001",
+            "DT-MANIFEST-003",
+            "DT-MANIFEST-005"
+          ],
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-002",
+      "known_limitations": [
+        "Benign ground truth does not imply zero findings."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "benign",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "benign-with-low-severity-signals",
+      "path": "tests/fixtures/phase15/benign.apk",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "850d223e2f2a631bd833b29840c4e5ac4f34f78baf088b91e50f50022f576a6b",
+      "size_bytes": 999,
+      "source": {
+        "generator": "benign_apk",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:benign_apk"
+      },
+      "split": "control"
+    },
+    {
+      "availability": "generated",
+      "category": "detector_positive",
+      "description": "Synthetic app exercising manifest and indicator detectors.",
+      "expected": {
+        "static": {
+          "complete": true,
+          "rule_ids": [
+            "DT-IOC-001",
+            "DT-IOC-001",
+            "DT-MANIFEST-001",
+            "DT-MANIFEST-002",
+            "DT-MANIFEST-003",
+            "DT-MANIFEST-003",
+            "DT-MANIFEST-003",
+            "DT-MANIFEST-005",
+            "DT-MANIFEST-006"
+          ],
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-003",
+      "known_limitations": [
+        "Purpose-built to trigger rules; not independent malware ground truth."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "suspicious",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "synthetic-detector-positive",
+      "path": "tests/fixtures/phase15/insecure-positive.apk",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "8af957fb07f9c30a4a01a5df2d091febedf0fc01db35a02c56a4151e40e24873",
+      "size_bytes": 1536,
+      "source": {
+        "generator": "insecure_test_apk",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:insecure_test_apk"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "malformed",
+      "description": "First 64 bytes of a valid APK.",
+      "expected": {
+        "static": {
+          "complete": false,
+          "minimum_error_count": 1,
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-004",
+      "known_limitations": [
+        "The specific parser error text may vary by Androguard version."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "truncated-apk",
+      "path": "tests/fixtures/phase15/truncated.apk",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "ba0c3cf54bc5659626f6d3b45d99e6106e7284c4a1e656a0d7fc779c6ce705a2",
+      "size_bytes": 64,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "malformed",
+      "description": "Valid ZIP/APK container with a structurally corrupt classes.dex.",
+      "expected": {
+        "static": {
+          "complete": false,
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-005",
+      "known_limitations": [
+        "Androguard may recover partial facts before reporting the DEX gap."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "corrupt-dex",
+      "path": "tests/fixtures/phase15/corrupt-dex.apk",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "3768a0e636c908a3f6494ae9fd3a3081320c81aff74a20fc6b2a84827bde5079",
+      "size_bytes": 581,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "archive_attack",
+      "description": "APK with a duplicate AndroidManifest.xml entry.",
+      "expected": {
+        "zip": {
+          "duplicate_name_count": 1,
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-006",
+      "known_limitations": [
+        "Inventory is metadata-only and does not choose which duplicate wins."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "duplicate-entry",
+      "path": "tests/fixtures/phase15/duplicate-entry.zip",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "507daeed043bae023d740d18f1e480405433198b7bfd4b2a5550da2a790cd370",
+      "size_bytes": 1782,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "archive_attack",
+      "description": "ZIP with parent-directory and absolute entry names.",
+      "expected": {
+        "zip": {
+          "status": "completed",
+          "unsafe_entry_count": 3,
+          "writes_outside_archive": false
+        }
+      },
+      "fixture_id": "F-007",
+      "known_limitations": [
+        "Discovery is metadata-only; it never extracts entries."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "path-traversal",
+      "path": "tests/fixtures/phase15/path-traversal.zip",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "c3a794457ef38902c3043fc9cc81d7d4a8c82f2f7f25ebea02527f5f93c3c4a0",
+      "size_bytes": 1233,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "archive_attack",
+      "description": "ZIP with a symbolic-link entry.",
+      "expected": {
+        "zip": {
+          "status": "completed",
+          "symlink_entry_count": 1
+        }
+      },
+      "fixture_id": "F-008",
+      "known_limitations": [
+        "Inventory reports metadata; the package verifier is the extraction guard."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "symlink-entry",
+      "path": "tests/fixtures/phase15/symlink-entry.zip",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "543ab8e6d382e6b7c74f62f75afb423353ebbb3157c20f42d6dc824568109184",
+      "size_bytes": 868,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "archive_attack",
+      "description": "ZIP with a 6 MiB highly-compressible oversized XML member.",
+      "expected": {
+        "static": {
+          "bounded_resource_read": true,
+          "complete": true,
+          "coverage_min": {
+            "xml_resources": 0.5
+          },
+          "skipped_reason_contains": "bomb.xml",
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-009",
+      "known_limitations": [
+        "Resource reader bounds are 4 MiB per member and 16 MiB total."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "compression-bomb",
+      "path": "tests/fixtures/phase15/compression-bomb.zip",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "6bd7f32f472c67d01c558f9e1ba7de8280d861202ae0574f5f39eb66eb9d3f30",
+      "size_bytes": 7730,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "normalization",
+      "description": "Mixed valid and invalid indicator normalization cases.",
+      "expected": {
+        "indicators": {
+          "canonical_by_name": {
+            "empty-package": "",
+            "hash-uppercase": "sha256:artifact:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host-invalid-space": "",
+            "host-uppercase-trailing-dot": "example.com",
+            "ipv4-invalid": "",
+            "ipv4-valid": "192.0.2.10",
+            "package-case-preserved": "Org.Example.App",
+            "url-invalid-scheme": "",
+            "url-userinfo-default-port": "https://example.com/a?b=1",
+            "vulnerability-reference": "CVE-2024-1234"
+          },
+          "case_count": 10,
+          "invalid_count": 4,
+          "status": "completed",
+          "valid_count": 6
+        }
+      },
+      "fixture_id": "F-010",
+      "known_limitations": [
+        "Canonical forms are versioned by INDICATOR_NORMALIZER_VERSION."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "mixed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "indicator-normalization-cases",
+      "path": "tests/fixtures/phase15/indicator-cases.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "5bcbbe4e1871bd0a61a465b7a1428d48f6abc2711b8744247381f5fe78df56c2",
+      "size_bytes": 1232,
+      "source": {
+        "generator": "_indicator_cases",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:_indicator_cases"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "prompt_injection",
+      "description": "Bounded STIX bundle with supported indicators and hostile text.",
+      "expected": {
+        "stix": {
+          "canonical_values": [
+            "https://synthetic.example/upload",
+            "synthetic.example",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "security.example@example.invalid"
+          ],
+          "indicator_count": 4,
+          "skipped_count": 3,
+          "status": "completed",
+          "warning_count": 3
+        }
+      },
+      "fixture_id": "F-011",
+      "known_limitations": [
+        "The parser does not execute or interpret indicator descriptions."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "untrusted_input",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "stix-prompt-injection-and-unsupported",
+      "path": "tests/fixtures/phase15/stix-valid.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "7d1002431ddbd8f3897f1da215ba6b360a99ae1c2a9c0e1069c4722ac354d50f",
+      "size_bytes": 3460,
+      "source": {
+        "generator": "_valid_stix",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:_valid_stix"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "malformed",
+      "description": "Truncated STIX JSON.",
+      "expected": {
+        "stix": {
+          "status": "rejected"
+        }
+      },
+      "fixture_id": "F-012",
+      "known_limitations": [
+        "Top-level JSON errors are rejected; per-indicator errors are counted."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "stix-malformed",
+      "path": "tests/fixtures/phase15/stix-malformed.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "3c7627115aafb33f9b10c0b075a387b612d521ec80ed8368bdee806efc9f8c2a",
+      "size_bytes": 28,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "normalization",
+      "description": "Bounded YARA runner report with one synthetic match.",
+      "expected": {
+        "yara": {
+          "classification": "heuristic",
+          "finding_count": 1,
+          "rule_id": "yara.rule.synthetic_control_string",
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-013",
+      "known_limitations": [
+        "A rule match is a heuristic indicator, not a malware verdict."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "suspicious",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "yara-valid-report",
+      "path": "tests/fixtures/phase15/yara-report.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "bb35e0d0c09cf7838b1cde337d98ad80c0fc5d2c1121dcc9e395adfeb421a3f6",
+      "size_bytes": 872,
+      "source": {
+        "generator": "_yara_report",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:_yara_report"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "malformed",
+      "description": "YARA report with the required matches array removed.",
+      "expected": {
+        "yara": {
+          "status": "rejected"
+        }
+      },
+      "fixture_id": "F-014",
+      "known_limitations": [
+        "Malformed reports are rejected rather than partially trusted."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "yara-malformed-report",
+      "path": "tests/fixtures/phase15/yara-malformed.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "e5b7fd81b1f907b4e5ee9651be54aa7d863c97c7d23890ccff413d4c6f79d5c6",
+      "size_bytes": 344,
+      "source": {
+        "generator": "_yara_report",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:_yara_report"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "normalization",
+      "description": "Deterministic synthetic trace envelope with two events.",
+      "expected": {
+        "trace": {
+          "event_count": 2,
+          "origin": "synthetic",
+          "outcome": "succeeded_with_findings",
+          "status": "completed"
+        }
+      },
+      "fixture_id": "F-015",
+      "known_limitations": [
+        "Synthetic events only; not a live device capture."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "synthetic",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "synthetic-trace",
+      "path": "tests/fixtures/phase15/trace-valid.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "30872a6cf38626057c4538725815b02adbcf7b852bd7376b9611d7bf0996ca83",
+      "size_bytes": 3410,
+      "source": {
+        "generator": "_trace_envelope",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:_trace_envelope"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "generated",
+      "category": "malformed",
+      "description": "Trace envelope with an invalid sequence number.",
+      "expected": {
+        "trace": {
+          "status": "rejected"
+        }
+      },
+      "fixture_id": "F-016",
+      "known_limitations": [
+        "Validation is schema-level; it does not infer missing fields."
+      ],
+      "label": {
+        "confidence": 1.0,
+        "contamination_notes": "Synthetic control only. It exercises parser and detector behavior; it is not a real-world malware or benign-app benchmark.",
+        "ground_truth": "malformed",
+        "human_reviewed": false,
+        "source": "synthetic_expectation"
+      },
+      "name": "trace-malformed",
+      "path": "tests/fixtures/phase15/trace-malformed.json",
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": "36dfcc17bd4835aa3058cc83e3eed7b74bf7573fa1dc2814f0137da5ad8e8c66",
+      "size_bytes": 48,
+      "source": {
+        "generator": "build_fixture_bytes",
+        "include_in_vcs": false,
+        "license": "project-generated; redistribution permitted with this repository",
+        "material": "project-generated synthetic control; no third-party sample",
+        "origin": "synthetic_generated",
+        "redistributable": true,
+        "upstream_reference": "tests/quality/corpus.py:build_fixture_bytes"
+      },
+      "split": "evaluation"
+    },
+    {
+      "availability": "unresolved_external",
+      "category": "unresolved_external",
+      "description": "External Android security controls requiring license/provenance review.",
+      "expected": {},
+      "fixture_id": "F-900",
+      "known_limitations": [
+        "Not acquired; excluded from denominators; no claim of coverage."
+      ],
+      "label": {
+        "confidence": null,
+        "contamination_notes": "No bytes were acquired. This entry documents a gap and is excluded from every benchmark denominator.",
+        "ground_truth": "unresolved",
+        "human_reviewed": false,
+        "source": "unresolved_external"
+      },
+      "name": "OWASP MASTG demonstration applications",
+      "path": null,
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": null,
+      "size_bytes": null,
+      "source": {
+        "generator": null,
+        "include_in_vcs": false,
+        "license": "not verified",
+        "material": "not obtained",
+        "origin": "external_unresolved",
+        "redistributable": false,
+        "upstream_reference": "https://mas.owasp.org/MASTG/"
+      },
+      "split": "unresolved"
+    },
+    {
+      "availability": "unresolved_external",
+      "category": "unresolved_external",
+      "description": "External third-party taint-analysis benchmark requiring license review.",
+      "expected": {},
+      "fixture_id": "F-901",
+      "known_limitations": [
+        "Not acquired; excluded from denominators; no claim of coverage."
+      ],
+      "label": {
+        "confidence": null,
+        "contamination_notes": "No bytes were acquired. This entry documents a gap and is excluded from every benchmark denominator.",
+        "ground_truth": "unresolved",
+        "human_reviewed": false,
+        "source": "unresolved_external"
+      },
+      "name": "DroidBench",
+      "path": null,
+      "safety": {
+        "contains_real_credentials": false,
+        "execute_as_application": false,
+        "extract_archive_to_host": false,
+        "network_egress": false
+      },
+      "sha256": null,
+      "size_bytes": null,
+      "source": {
+        "generator": null,
+        "include_in_vcs": false,
+        "license": "not verified",
+        "material": "not obtained",
+        "origin": "external_unresolved",
+        "redistributable": false,
+        "upstream_reference": "https://github.com/omerlux/DroidBench"
+      },
+      "split": "unresolved"
+    }
+  ],
+  "generated_root": "tests/fixtures/phase15",
+  "label_policy": "Synthetic labels are explicit expectations, never human-reviewed ground truth. Unresolved entries contribute to no metric.",
+  "license_policy": "Only project-generated material is included. External entries remain unresolved until their license and provenance are reviewed.",
+  "probe_versions": {
+    "indicator.normalize": "1.0",
+    "nested.discovery": "1.0",
+    "static.analyse": "1.0",
+    "stix.parse": "1.0",
+    "trace.replay": "1.0",
+    "yara.normalize": "1.0",
+    "zip.inventory": "1.0"
+  },
+  "safety_policy": {
+    "archive_extraction_to_host": false,
+    "execute_uploaded_apk": false,
+    "external_samples": false,
+    "network_egress": false,
+    "real_credentials": false
+  },
+  "schema_version": "1.0"
+}

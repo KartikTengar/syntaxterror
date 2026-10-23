@@ -1,0 +1,16 @@
+{
+  "signature_schemes": [],
+  "signer_count": 0,
+  "sha256_fingerprint": null,
+  "certificate_subject": null,
+  "certificate_issuer": null,
+  "validity_not_before": null,
+  "validity_not_after": null,
+  "public_key_algorithm": null,
+  "public_key_size": null,
+  "error": "truncated EOCD",
+  "trust_anchor_sources": null,
+  "custom_trust_anchors": null,
+  "debug_trust": null,
+  "cleartext_traffic_permitted": null
+}

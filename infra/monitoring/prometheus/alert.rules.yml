@@ -1,0 +1,116 @@
+# Alert rules for DroidTrace (optional monitoring profile).
+#
+# Every expression references a metric the application actually exports on
+# /internal/metrics (or the scrape's own up). Thresholds below are *defaults
+# that were considered for this deployment model* (single small deployment,
+# in-page diagnosis acceptable), not universally correct numbers; an
+# operator tuned to their own deployment should change them in place and
+# re-run promtool. Nothing in DroidTrace deletes or changes evidence from an
+# alert firing.
+#
+# Validate with: promtool check rules /etc/prometheus/alert.rules.yml
+
+groups:
+  - name: droidtrace-operational
+    rules:
+      # The metrics target stopped answering at all — API down, metrics
+      # disabled, or the scrape credential broken. A scrape failure is an
+      # operational problem in every one of those cases.
+      - alert: DroidtraceMetricsTargetDown
+        expr: up{job="droidtrace-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: >-
+            The DroidTrace API metrics target has been unreachable for 2 minutes
+            (API down, metrics disabled or stale scrape credential).
+
+      # A single source of truth with the application thresholds: the API
+      # computes the conditions (ALERT_QUEUE_DEPTH, ALERT_OLDEST_JOB_SECONDS,
+      # ALERT_WORKER_STALE_COUNT, DISK_FREE_MIN_* in .env) and exports one
+      # droidtrace_alert per condition. Prometheus only decides how long a
+      # condition must persist before a person is woken: 5 minutes filters out
+      # the queue blips a single cancel-then-requeue produces.
+      - alert: DroidtraceConditionFiring
+        expr: droidtrace_alert{job="droidtrace-api"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Operator condition {{ $labels.name }} has been firing for 5 minutes
+            (thresholds are the deployment's own ALERT_* configuration).
+
+      # Workers the API has not heard from. The stale threshold lives in
+      # WORKER_STALE_AFTER_SECONDS; this rule additionally requires the
+      # condition to persist 5 minutes so a restarting worker is not an
+      # incident.
+      - alert: DroidtraceWorkerNotAnswering
+        expr: droidtrace_workers_stale{job="droidtrace-api"} > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: >-
+            At least one analysis worker has not sent a heartbeat within
+            WORKER_STALE_AFTER_SECONDS for 5 minutes; its tasks will be
+            reclaimed and requeued by the reconciler.
+
+      # A database that does not answer within a scrape horizon is an outage
+      # of the evidence store; this does not wait for the generic condition
+      # alert because the API answers dependency_up directly.
+      - alert: DroidtraceDatabaseDown
+        expr: droidtrace_dependency_up{job="droidtrace-api",service="database"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: The database has not answered a SELECT 1 for 2 minutes.
+
+      - alert: DroidtraceRedisDown
+        expr: droidtrace_dependency_up{job="droidtrace-api",service="redis"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: The job queue (Redis) has not answered a PING for 2 minutes.
+
+      - alert: DroidtraceArtifactStoreDown
+        expr: droidtrace_dependency_up{job="droidtrace-api",service="artifact_store"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          store: evidence
+        annotations:
+          summary: >-
+            The artifact store has not answered its health check for 2 minutes;
+            uploads and analysis completion are blocked.
+
+      # 5xx share of the HTTP requests served. The share needs enough traffic
+      # to be meaningful; when nothing is served, the silence is not an error
+      # burst — the rate expressions correctly yield no series.
+      - alert: DroidtraceServerErrorRateHigh
+        expr: >-
+          (sum(rate(droidtrace_api_requests_total{status_class="5xx"}[10m]))
+           / sum(rate(droidtrace_api_requests_total[10m]))) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            More than 5% of the requests served in 10 minutes answered with a
+            5xx response.
+
+      # No backup manifest has been created in the last 7 days — the routine
+      # backup job has not produced anything measurable. The age-by-itself of
+      # an absent backup is zero, so the count is the honest signal.
+      - alert: DroidtraceNoBackupForWeek
+        expr: min_over_time(droidtrace_backups_total{job="droidtrace-api"}[7d]) == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            No case backup has been created in the last 7 days; run the
+            backup drill. Retention RPO is the deployment's own decision.

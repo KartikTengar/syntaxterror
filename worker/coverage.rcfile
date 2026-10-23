@@ -1,0 +1,31 @@
+# The coverage configuration of the worker component.
+#
+# The worker is measured separately from the backend: the two components have
+# separate virtual environments (ADR-001) and the worker has to be measured
+# without the SQLAlchemy "greenlet" concurrency of the backend.
+[run]
+source =
+    worker/src/droidtrace
+    worker/src/droidtrace_evidence
+branch = false
+# The greenlet tracer is the one that follows a coroutine across a
+# suspension. Without it, the lines after an ``await`` are not traced.
+concurrency = greenlet
+# The engine runner programs are separate programs: the worker starts them
+# as subprocesses, so their lines are executed in another process and cannot
+# be traced. They are exercised for real by the adapter tests.
+omit =
+    worker/src/droidtrace/engines/programs/*
+
+[report]
+# The worker is measured for information, not as a gate: in this environment
+# the tracer loses the frame of a coroutine that resumes after an
+# ``asyncio`` subprocess, so the numbers below are a lower bound. The gate
+# of the project is the coverage of the backend (see ``coverage:python``).
+fail_under = 0
+show_missing = true
+skip_empty = true
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError

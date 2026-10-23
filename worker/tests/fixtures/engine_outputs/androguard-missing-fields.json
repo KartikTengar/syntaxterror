@@ -1,0 +1,16 @@
+{
+  "analysis": {
+    "dex": [],
+    "errors": [],
+    "manifest": {
+      "package": "org.example.minimal",
+      "parsed": true
+    },
+    "native_libraries": []
+  },
+  "complete": true,
+  "engine": "androguard",
+  "engine_version": "3.3.5",
+  "report_format": "droidtrace.androguard.report/1.0",
+  "report_schema_version": "1.0"
+}

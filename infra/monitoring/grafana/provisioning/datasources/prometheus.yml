@@ -1,0 +1,21 @@
+# Grafana provisioning for the optional monitoring profile.
+#
+# The datasource points at the Compose-internal Prometheus; both Grafana and
+# Prometheus publish no host port in this profile, so the only access path
+# is the documented 127.0.0.1-only override or a dedicated protected proxy
+# route an operator explicitly configures.
+apiVersion: 1
+
+datasources:
+  - name: DroidTrace Prometheus
+    uid: droidtrace-prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: GET
+      prometheusType: Prometheus
+      prometheusVersion: 3.11.3
+      timeInterval: 15s

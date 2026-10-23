@@ -1,0 +1,55 @@
+# DroidTrace
+
+**AI-assisted Android application security and forensic analysis platform** (PS-02).
+
+DroidTrace accepts Android application packages (APK), preserves originals immutably, runs isolated static/dynamic analysis engines, and presents evidence-grounded findings, investigation graphs, and explainable triage scores in an analyst workbench — with a local-first, zero-egress-by-default privacy posture.
+
+## Repository layout
+
+| Directory | Purpose |
+|-----------|---------|
+| `frontend/` | Next.js 16 / React 18 / TypeScript analyst workbench |
+| `backend/` | FastAPI (Python 3.11+) REST API |
+| `worker/` | Isolated analysis worker (Androguard, APKiD, Quark, custom rules) |
+| `shared/` | Generated API/evidence contracts (never hand-edited) |
+| `infra/` | Docker Compose, secrets templates, environment examples |
+| `docs/` | Architecture, ADRs, requirements traceability, security policy |
+| `tests/` | Cross-component integration tests |
+
+## Quick start
+
+```bash
+cd infra
+cp .env.example .env          # adjust if needed
+# secrets are generated on first launch by Docker Compose secrets; see docs/DEVELOPMENT.md
+docker compose up -d --build
+```
+
+- Frontend: http://localhost:3000
+- API health: http://localhost:8000/health
+- API docs (dev): http://localhost:8000/docs
+
+Full setup, testing, and troubleshooting: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
+
+## Documentation map
+
+- [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) — system context, components, trust zones
+- [`docs/architecture/PRODUCT_SCOPE.md`](docs/architecture/PRODUCT_SCOPE.md) — users, workflow, non-goals
+- [`docs/requirements/PS02_TRACEABILITY.md`](docs/requirements/PS02_TRACEABILITY.md) — requirement traceability matrix
+- [`docs/decisions/`](docs/decisions/) — architecture decision records (ADR-001…ADR-010)
+- [`docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md`](docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md) — data classes, consent, retention
+- [`docs/FEATURE_STATUS.md`](docs/FEATURE_STATUS.md) — honest implementation status per phase
+- [`docs/reports/`](docs/reports/) — phase completion reports with verification evidence
+- [`AGENTS.md`](AGENTS.md) — engineering invariants and phase operating rules
+
+## Security posture
+
+- Original artifacts are immutable; analysis runs on derived copies only.
+- Workers have no network egress and never receive the Docker socket.
+- Uploaded APKs are never executed in the API process.
+- External services (threat intel, AI, vulnerability DBs) are opt-in per operation with explicit consent.
+- See [`docs/decisions/ADR-007-external-network-policy.md`](docs/decisions/ADR-007-external-network-policy.md).
+
+## License
+
+MIT (see `pyproject.toml` classifiers; final license file pending PS-02 submission requirements).

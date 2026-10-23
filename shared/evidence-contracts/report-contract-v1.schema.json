@@ -1,0 +1,1876 @@
+{
+  "$defs": {
+    "ReportArtifact": {
+      "description": "The analyzed artifact, identified by digest, never by raw content.",
+      "properties": {
+        "acquired_at": {
+          "title": "Acquired At",
+          "type": "string"
+        },
+        "acquired_by": {
+          "title": "Acquired By",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mime Type"
+        },
+        "object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Id"
+        },
+        "original_filename": {
+          "title": "Original Filename",
+          "type": "string"
+        },
+        "parent_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Object Id"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size_bytes": {
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transform"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "original_filename",
+        "sha256",
+        "size_bytes",
+        "source",
+        "status",
+        "acquired_at",
+        "acquired_by"
+      ],
+      "title": "ReportArtifact",
+      "type": "object"
+    },
+    "ReportCase": {
+      "description": "The case the report belongs to, scoped to the authorized principal.",
+      "properties": {
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "created_by": {
+          "title": "Created By",
+          "type": "string"
+        },
+        "legal_hold": {
+          "default": false,
+          "title": "Legal Hold",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "retention_policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retention Policy"
+        }
+      },
+      "required": [
+        "case_id",
+        "name",
+        "created_at",
+        "created_by"
+      ],
+      "title": "ReportCase",
+      "type": "object"
+    },
+    "ReportComparison": {
+      "description": "One side-by-side comparison of two artifacts.",
+      "properties": {
+        "caveat": {
+          "default": "A comparison states how two artifacts differ under one configuration. It is not a statement about which artifact is safe.",
+          "title": "Caveat",
+          "type": "string"
+        },
+        "comparison_result": {
+          "title": "Comparison Result",
+          "type": "object"
+        },
+        "comparison_schema_version": {
+          "title": "Comparison Schema Version",
+          "type": "string"
+        },
+        "configuration_digest": {
+          "title": "Configuration Digest",
+          "type": "string"
+        },
+        "left_analysis_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Left Analysis Run Id"
+        },
+        "left_artifact_sha256": {
+          "title": "Left Artifact Sha256",
+          "type": "string"
+        },
+        "missing_sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Sources",
+          "type": "array"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "right_analysis_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Right Analysis Run Id"
+        },
+        "right_artifact_sha256": {
+          "title": "Right Artifact Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison_schema_version",
+        "configuration_digest",
+        "outcome",
+        "left_artifact_sha256",
+        "right_artifact_sha256"
+      ],
+      "title": "ReportComparison",
+      "type": "object"
+    },
+    "ReportCoverage": {
+      "description": "The coverage matrix: which modules were intended and what each did.",
+      "properties": {
+        "completed_module_percent": {
+          "title": "Completed Module Percent",
+          "type": "number"
+        },
+        "covered_regions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Covered Regions",
+          "type": "object"
+        },
+        "failed_count": {
+          "title": "Failed Count",
+          "type": "integer"
+        },
+        "gaps": {
+          "items": {
+            "type": "object"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "intended_module_count": {
+          "title": "Intended Module Count",
+          "type": "integer"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "$ref": "#/$defs/ReportCoverageModule"
+          },
+          "title": "Modules",
+          "type": "array"
+        },
+        "not_applicable_count": {
+          "title": "Not Applicable Count",
+          "type": "integer"
+        },
+        "not_integrated_engines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Integrated Engines",
+          "type": "array"
+        },
+        "not_started_count": {
+          "title": "Not Started Count",
+          "type": "integer"
+        },
+        "partial_count": {
+          "title": "Partial Count",
+          "type": "integer"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "skipped_count": {
+          "title": "Skipped Count",
+          "type": "integer"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "succeeded_count": {
+          "title": "Succeeded Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "intended_module_count",
+        "succeeded_count",
+        "partial_count",
+        "failed_count",
+        "skipped_count",
+        "not_applicable_count",
+        "not_started_count",
+        "completed_module_percent",
+        "modules",
+        "state",
+        "interpretation",
+        "limitations"
+      ],
+      "title": "ReportCoverage",
+      "type": "object"
+    },
+    "ReportCoverageModule": {
+      "description": "One intended module and what it actually did.",
+      "properties": {
+        "config_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Config Digest"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "engine_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Run Id"
+        },
+        "engine_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Version"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "findings_count": {
+          "default": 0,
+          "title": "Findings Count",
+          "type": "integer"
+        },
+        "module": {
+          "title": "Module",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "skipped_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Reasons",
+          "type": "array"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "module",
+        "state",
+        "outcome",
+        "explanation"
+      ],
+      "title": "ReportCoverageModule",
+      "type": "object"
+    },
+    "ReportEngineRun": {
+      "description": "One engine execution, as it appears in a report.\n\nEvery field names something that really ran and really produced output,\nor honestly records that it did not.",
+      "properties": {
+        "adapter_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapter Version"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        },
+        "config_digest": {
+          "title": "Config Digest",
+          "type": "string"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "findings_count": {
+          "default": 0,
+          "title": "Findings Count",
+          "type": "integer"
+        },
+        "normalizer_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalizer Version"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "raw_output_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Format"
+        },
+        "raw_output_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Object Id"
+        },
+        "raw_output_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Sha256"
+        },
+        "raw_output_size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Size Bytes"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        },
+        "skipped_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Reasons",
+          "type": "array"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "tool_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Digest"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Version"
+        }
+      },
+      "required": [
+        "engine",
+        "engine_version",
+        "config_digest",
+        "outcome",
+        "status"
+      ],
+      "title": "ReportEngineRun",
+      "type": "object"
+    },
+    "ReportFinding": {
+      "description": "One normalized security observation, as reported.",
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/ReportFindingEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_classification": {
+          "title": "Evidence Classification",
+          "type": "string"
+        },
+        "evidence_strength": {
+          "title": "Evidence Strength",
+          "type": "string"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "mitre_attack": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mitre Attack",
+          "type": "array"
+        },
+        "observed_at": {
+          "title": "Observed At",
+          "type": "string"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "object"
+        },
+        "raw_output_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Object Id"
+        },
+        "raw_output_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Sha256"
+        },
+        "remediation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remediation"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Title"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "source_artifact_sha256": {
+          "title": "Source Artifact Sha256",
+          "type": "string"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Location"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "triage_status": {
+          "default": "unreviewed",
+          "title": "Triage Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "title",
+        "category",
+        "severity",
+        "evidence_strength",
+        "evidence_classification",
+        "engine",
+        "engine_version",
+        "source_artifact_sha256",
+        "observed_at"
+      ],
+      "title": "ReportFinding",
+      "type": "object"
+    },
+    "ReportFindingEvidence": {
+      "description": "One piece of evidence that supports a finding.",
+      "properties": {
+        "data": {
+          "title": "Data",
+          "type": "object"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "identifier": {
+          "title": "Identifier",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "raw_output_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Object Id"
+        },
+        "raw_output_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Output Sha256"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "identifier"
+      ],
+      "title": "ReportFindingEvidence",
+      "type": "object"
+    },
+    "ReportGraph": {
+      "description": "Graph relationships when a graph snapshot exists for the case.",
+      "properties": {
+        "caveat": {
+          "default": "A graph edge states a relationship between two records. It never establishes causation, attribution or that a behavior is malicious.",
+          "title": "Caveat",
+          "type": "string"
+        },
+        "edge_count": {
+          "title": "Edge Count",
+          "type": "integer"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/ReportGraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "node_count": {
+          "title": "Node Count",
+          "type": "integer"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/ReportGraphNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "normalizer_version": {
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "normalizer_version",
+        "node_count",
+        "edge_count"
+      ],
+      "title": "ReportGraph",
+      "type": "object"
+    },
+    "ReportGraphEdge": {
+      "description": "One typed relationship between two nodes.",
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Caveats",
+          "type": "array"
+        },
+        "edge_key": {
+          "title": "Edge Key",
+          "type": "string"
+        },
+        "edge_type": {
+          "title": "Edge Type",
+          "type": "string"
+        },
+        "match_method": {
+          "title": "Match Method",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Id"
+        },
+        "policy_rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Rationale"
+        },
+        "relationship_class": {
+          "title": "Relationship Class",
+          "type": "string"
+        },
+        "source_node_key": {
+          "title": "Source Node Key",
+          "type": "string"
+        },
+        "supporting_artifact_sha256": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Artifact Sha256",
+          "type": "array"
+        },
+        "supporting_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Finding Ids",
+          "type": "array"
+        },
+        "target_node_key": {
+          "title": "Target Node Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_key",
+        "edge_type",
+        "relationship_class",
+        "match_method",
+        "normalizer_version",
+        "source_node_key",
+        "target_node_key"
+      ],
+      "title": "ReportGraphEdge",
+      "type": "object"
+    },
+    "ReportGraphNode": {
+      "description": "One graph node, pointing at the record that owns its data.",
+      "properties": {
+        "analysis_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Run Id"
+        },
+        "artifact_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact Id"
+        },
+        "attributes": {
+          "title": "Attributes",
+          "type": "object"
+        },
+        "engine_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Run Id"
+        },
+        "evidence": {
+          "items": {
+            "type": "object"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "finding_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finding Id"
+        },
+        "indicator_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Indicator Digest"
+        },
+        "indicator_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Indicator Type"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "node_key": {
+          "title": "Node Key",
+          "type": "string"
+        },
+        "node_type": {
+          "title": "Node Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_key",
+        "node_type",
+        "label"
+      ],
+      "title": "ReportGraphNode",
+      "type": "object"
+    },
+    "ReportOpacity": {
+      "description": "Analysis opacity: the two components kept apart.",
+      "properties": {
+        "concealment_score": {
+          "title": "Concealment Score",
+          "type": "number"
+        },
+        "contributing_engine_run_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Engine Run Ids",
+          "type": "array"
+        },
+        "contributing_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contributing Finding Ids",
+          "type": "array"
+        },
+        "dimension_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Dimension Scores",
+          "type": "object"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limit_score": {
+          "title": "Limit Score",
+          "type": "number"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/ReportOpacitySignal"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "score",
+        "concealment_score",
+        "limit_score",
+        "state",
+        "interpretation",
+        "limitations"
+      ],
+      "title": "ReportOpacity",
+      "type": "object"
+    },
+    "ReportOpacitySignal": {
+      "description": "One reason behaviour could not be observed.",
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "dimension": {
+          "title": "Dimension",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "source_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Finding Ids",
+          "type": "array"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimension",
+        "family",
+        "description",
+        "weight"
+      ],
+      "title": "ReportOpacitySignal",
+      "type": "object"
+    },
+    "ReportTimeline": {
+      "description": "Timeline context distinguishing measured from inferred ordering.",
+      "properties": {
+        "coverage": {
+          "title": "Coverage",
+          "type": "object"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ReportTimelineEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "ordering_rule": {
+          "title": "Ordering Rule",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "ordering_rule"
+      ],
+      "title": "ReportTimeline",
+      "type": "object"
+    },
+    "ReportTimelineEntry": {
+      "description": "One timeline entry: measured vs inferred ordering distinguished.",
+      "properties": {
+        "classification": {
+          "title": "Classification",
+          "type": "string"
+        },
+        "entry_id": {
+          "title": "Entry Id",
+          "type": "string"
+        },
+        "event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Id"
+        },
+        "event_type": {
+          "title": "Event Type",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "monotonic_elapsed_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monotonic Elapsed Seconds"
+        },
+        "origin": {
+          "title": "Origin",
+          "type": "string"
+        },
+        "package_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Package Name"
+        },
+        "sequence_number": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sequence Number"
+        },
+        "source_artifact_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Artifact Id"
+        },
+        "source_artifact_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Artifact Sha256"
+        },
+        "time_quality": {
+          "title": "Time Quality",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "timestamp_basis": {
+          "title": "Timestamp Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_id",
+        "event_type",
+        "timestamp_basis",
+        "time_quality",
+        "origin",
+        "classification"
+      ],
+      "title": "ReportTimelineEntry",
+      "type": "object"
+    },
+    "ReportTriageContribution": {
+      "description": "One grouped finding's contribution to the priority.",
+      "properties": {
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "classification": {
+          "title": "Classification",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "contribution_id": {
+          "title": "Contribution Id",
+          "type": "string"
+        },
+        "engines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Engines",
+          "type": "array"
+        },
+        "evidence_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence References",
+          "type": "array"
+        },
+        "evidence_strength": {
+          "title": "Evidence Strength",
+          "type": "string"
+        },
+        "exclusion_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusion Reason"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "group_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Id"
+        },
+        "issue_key": {
+          "title": "Issue Key",
+          "type": "string"
+        },
+        "raw_amount": {
+          "title": "Raw Amount",
+          "type": "number"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "supporting_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Finding Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "contribution_id",
+        "issue_key",
+        "rule_id",
+        "category",
+        "severity",
+        "evidence_strength",
+        "classification",
+        "raw_amount",
+        "amount",
+        "state",
+        "explanation"
+      ],
+      "title": "ReportTriageContribution",
+      "type": "object"
+    },
+    "ReportTriageScore": {
+      "description": "The triage priority: a ranking, never a probability.",
+      "properties": {
+        "applied_fallbacks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Fallbacks",
+          "type": "array"
+        },
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "band_meaning": {
+          "title": "Band Meaning",
+          "type": "string"
+        },
+        "capped_count": {
+          "title": "Capped Count",
+          "type": "integer"
+        },
+        "contribution_count": {
+          "title": "Contribution Count",
+          "type": "integer"
+        },
+        "contributions": {
+          "items": {
+            "$ref": "#/$defs/ReportTriageContribution"
+          },
+          "title": "Contributions",
+          "type": "array"
+        },
+        "evidence_schema_version": {
+          "title": "Evidence Schema Version",
+          "type": "string"
+        },
+        "included_count": {
+          "title": "Included Count",
+          "type": "integer"
+        },
+        "input_digest": {
+          "title": "Input Digest",
+          "type": "string"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "normalizer_version": {
+          "title": "Normalizer Version",
+          "type": "string"
+        },
+        "not_scored_count": {
+          "title": "Not Scored Count",
+          "type": "integer"
+        },
+        "policy_digest": {
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "policy_name": {
+          "title": "Policy Name",
+          "type": "string"
+        },
+        "policy_version": {
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "service_version": {
+          "title": "Service Version",
+          "type": "string"
+        },
+        "suppressed_count": {
+          "title": "Suppressed Count",
+          "type": "integer"
+        },
+        "truncated_group_count": {
+          "title": "Truncated Group Count",
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "policy_name",
+        "policy_version",
+        "policy_digest",
+        "service_version",
+        "evidence_schema_version",
+        "normalizer_version",
+        "input_digest",
+        "score",
+        "band",
+        "band_meaning",
+        "interpretation",
+        "limitations",
+        "contribution_count",
+        "included_count",
+        "capped_count",
+        "suppressed_count",
+        "not_scored_count",
+        "truncated_group_count"
+      ],
+      "title": "ReportTriageScore",
+      "type": "object"
+    }
+  },
+  "description": "Versioned DroidTrace forensic report contract v1.0",
+  "properties": {
+    "analysis_run_id": {
+      "title": "Analysis Run Id",
+      "type": "string"
+    },
+    "artifact": {
+      "$ref": "#/$defs/ReportArtifact"
+    },
+    "case": {
+      "$ref": "#/$defs/ReportCase"
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportComparison"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "config_digests": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Config Digests",
+      "type": "object"
+    },
+    "configuration_digest": {
+      "title": "Configuration Digest",
+      "type": "string"
+    },
+    "coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportCoverage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "created_by": {
+      "title": "Created By",
+      "type": "string"
+    },
+    "digest": {
+      "default": "",
+      "title": "Digest",
+      "type": "string"
+    },
+    "digest_semantics": {
+      "default": "sha256 over the canonical serialization of the report payload. It detects changed or truncated report bytes. It does not prove that an observation is true, that an artifact was acquired intact, or that a chain of custody exists.",
+      "title": "Digest Semantics",
+      "type": "string"
+    },
+    "engine_runs": {
+      "items": {
+        "$ref": "#/$defs/ReportEngineRun"
+      },
+      "title": "Engine Runs",
+      "type": "array"
+    },
+    "engine_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Engine Versions",
+      "type": "object"
+    },
+    "export_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export At"
+    },
+    "export_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export Id"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/ReportFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "graph": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportGraph"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "opacity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportOpacity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "report_id": {
+      "title": "Report Id",
+      "type": "string"
+    },
+    "ruleset_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Ruleset Versions",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "timeline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportTimeline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "triage_score": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportTriageScore"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "case",
+    "analysis_run_id",
+    "artifact",
+    "configuration_digest",
+    "created_at",
+    "created_by"
+  ],
+  "title": "DroidTraceReport",
+  "type": "object"
+}

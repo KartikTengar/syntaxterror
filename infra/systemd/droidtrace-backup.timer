@@ -1,0 +1,14 @@
+[Unit]
+# Prepared, NOT enabled. Enable with:
+#   systemctl enable --now droidtrace-backup.timer
+Description=Schedule periodic DroidTrace case backups (every 6h, randomized)
+
+[Timer]
+# Daily cadence with 30 minutes of jitter so many deployments do not
+# synchronize; the runner's own RPO (--max-age-hours) decides what is kept.
+OnCalendar=*-*-* 00/6:00:00
+RandomizedDelaySec=1800
+Persistent=true
+
+[Install]
+WantedBy=timers.target

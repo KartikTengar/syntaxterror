@@ -1,0 +1,28 @@
+{
+  "name": "droidtrace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DroidTrace \u2014 Android security and forensic analysis platform (root tooling only; each component owns its own dependencies)",
+  "scripts": {
+    "lint:frontend": "npm --prefix frontend run lint",
+    "typecheck:frontend": "npm --prefix frontend run typecheck",
+    "test:frontend": "npm --prefix frontend run test",
+    "build:frontend": "npm --prefix frontend run build",
+    "lint:python": "uv run --project backend ruff check backend/src backend/tests shared/evidence-contracts/python && uv run --project worker ruff check worker/src worker/tests",
+    "format:python": "uv run --project backend ruff format backend/src backend/tests shared/evidence-contracts/python && uv run --project worker ruff format worker/src worker/tests",
+    "format:python:check": "uv run --project backend ruff format --check backend/src backend/tests shared/evidence-contracts/python && uv run --project worker ruff format --check worker/src worker/tests",
+    "typecheck:python": "uv run --project backend mypy backend/src && uv run --project worker mypy --config-file worker/mypy.ini worker/src",
+    "test:python": "uv run --project backend pytest backend/tests && uv run --project worker pytest worker/tests",
+    "coverage:python": "uv run --project backend coverage run --source=backend/src -m pytest backend/tests && uv run --project backend coverage report",
+    "coverage:python:worker": "uv run --project worker coverage run --rcfile=worker/coverage.rcfile -m pytest worker/tests && uv run --project worker coverage report --rcfile=worker/coverage.rcfile",
+    "secrets": "scripts/generate-secrets.sh",
+    "dev:up": "docker compose -f infra/docker-compose.yml -f infra/docker-compose.s3-fallback.yml up -d --build --wait",
+    "dev:down": "docker compose -f infra/docker-compose.yml -f infra/docker-compose.s3-fallback.yml down",
+    "ci": "npm run lint:frontend && npm run typecheck:frontend && npm run test:frontend && npm run check:frontend:contract && npm run check:frontend:contrast && npm run lint:python && npm run format:python:check && npm run typecheck:python && npm run test:python && npm run coverage:python",
+    "check:frontend:contract": "npm --prefix frontend run contract:check",
+    "check:frontend:contrast": "npm --prefix frontend run contrast:check"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

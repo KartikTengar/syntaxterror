@@ -1,0 +1,105 @@
+"""The versioned AI brief contract (Phase 13, Slice E; ADR-010).
+
+A brief is *advisory*. It is never evidence, never a finding and never an
+input to scoring. The schema exists so that a model's output can be checked
+against the report it was allowed to read before any of it is stored:
+
+* every claim names the findings that support it;
+* a claim that cites a finding outside the report is rejected, not repaired;
+* a section is held to the same rule as a claim;
+* a rejected item is recorded with its reason, so a refusal is visible.
+
+``observed``, ``inferred`` and ``recommendation`` are kept apart because an
+analyst must be able to tell a restatement of evidence from a model's
+inference. ``insufficient_evidence`` is a first-class outcome, never an
+empty success.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+BRIEF_SCHEMA_VERSION = "1.0"
+PROMPT_TEMPLATE_VERSION = "1.0"
+
+ClaimType = Literal["observed", "inferred", "recommendation", "insufficient_evidence"]
+BriefStatus = Literal["generated", "insufficient_evidence", "rejected"]
+SupportState = Literal["supported", "rejected"]
+
+
+class BriefClaim(BaseModel):
+    """One statement and the evidence it is allowed to rely on."""
+
+    model_config = ConfigDict(frozen=True)
+
+    claim_id: str
+    text: str = Field(..., min_length=1, max_length=4000)
+    claim_type: ClaimType
+    evidence_refs: list[str] = Field(default_factory=list)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    support_state: SupportState = "supported"
+
+
+class BriefRejectedItem(BaseModel):
+    """A claim or section that failed the evidence-reference check."""
+
+    model_config = ConfigDict(frozen=True)
+
+    kind: Literal["claim", "section"]
+    text: str = Field(..., max_length=4000)
+    reason: str = Field(..., min_length=1, max_length=500)
+    evidence_refs: list[str] = Field(default_factory=list)
+
+
+class BriefSection(BaseModel):
+    """A heading and its narrative, with the evidence it cites."""
+
+    model_config = ConfigDict(frozen=True)
+
+    section_id: str
+    title: str = Field(..., min_length=1, max_length=200)
+    content: str = Field(..., min_length=1, max_length=8000)
+    evidence_refs: list[str] = Field(default_factory=list)
+
+
+class Brief(BaseModel):
+    """One saved, evidence-grounded brief."""
+
+    model_config = ConfigDict(frozen=True)
+
+    schema_version: str = BRIEF_SCHEMA_VERSION
+    brief_id: str
+    report_id: str
+    report_digest: str
+    case_id: str
+    analysis_run_id: str
+    status: BriefStatus
+    provider: str
+    model: str
+    prompt_template_version: str = PROMPT_TEMPLATE_VERSION
+    prompt_sha256: str
+    response_sha256: str | None = None
+    input_digest: str
+    external_transfer: bool = False
+    consent_recorded: bool = False
+    consent_reference: str | None = None
+    claims: list[BriefClaim] = Field(default_factory=list)
+    rejected_claims: list[BriefRejectedItem] = Field(default_factory=list)
+    sections: list[BriefSection] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    created_at: str
+    created_by: str
+
+
+__all__ = [
+    "BRIEF_SCHEMA_VERSION",
+    "PROMPT_TEMPLATE_VERSION",
+    "ClaimType",
+    "BriefStatus",
+    "BriefClaim",
+    "BriefRejectedItem",
+    "BriefSection",
+    "Brief",
+]

@@ -1,0 +1,30 @@
+# DroidTrace hosted reverse proxy.
+#
+# Caddy obtains and renews a publicly trusted certificate for the host in
+# DROIDTRACE_HOST when DNS points at this deployment. For an internal or
+# air-gapped deployment, use Caddyfile.local or provide an operator-managed
+# certificate; do not silently fall back to plaintext.
+{$DROIDTRACE_HOST} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    handle /api/v1/internal/* {
+        respond 404
+    }
+    handle /api/* {
+        reverse_proxy frontend:3000
+    }
+    handle /health/* {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

@@ -1,0 +1,275 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://droidtrace.example.org/schemas/stix-export-v1.json",
+  "title": "DroidTrace STIX 2.1 interoperability export",
+  "description": "The exact DroidTrace STIX 2.1 export profile. It validates the supported indicator subset, the export metadata object, advisory indicator matches and heuristic YARA observations. It is not a general OASIS STIX schema and does not assert TAXII transport or bundle signatures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "id", "objects"],
+  "properties": {
+    "type": { "const": "bundle" },
+    "id": {
+      "type": "string",
+      "pattern": "^bundle--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/indicator" },
+          { "$ref": "#/definitions/export" },
+          { "$ref": "#/definitions/indicatorMatch" },
+          { "$ref": "#/definitions/yaraObservation" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "nullableString": {
+      "type": ["string", "null"]
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "spec_version",
+        "id",
+        "created",
+        "modified",
+        "pattern",
+        "pattern_type",
+        "valid_from",
+        "revoked",
+        "x_droidtrace_timestamp_basis",
+        "x_droidtrace_valid_from_basis",
+        "x_droidtrace_snapshot_id",
+        "x_droidtrace_snapshot_bundle_sha256",
+        "x_droidtrace_source",
+        "x_droidtrace_source_version",
+        "x_droidtrace_license",
+        "x_droidtrace_redistribution_notes",
+        "x_droidtrace_import_schema",
+        "x_droidtrace_indicator_type",
+        "x_droidtrace_value_digest",
+        "x_droidtrace_confidence_state",
+        "x_droidtrace_labels_state"
+      ],
+      "properties": {
+        "type": { "const": "indicator" },
+        "spec_version": { "const": "2.1" },
+        "id": {
+          "type": "string",
+          "pattern": "^indicator--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "created": { "type": "string", "format": "date-time" },
+        "modified": { "type": "string", "format": "date-time" },
+        "pattern": { "type": "string", "minLength": 1 },
+        "pattern_type": { "const": "stix" },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": "string", "format": "date-time" },
+        "revoked": { "type": "boolean" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "labels": { "type": "array", "items": { "type": "string" } },
+        "external_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_name": { "type": "string" },
+              "description": { "type": "string" },
+              "url": { "type": "string" },
+              "external_id": { "type": "string" }
+            }
+          }
+        },
+        "x_droidtrace_timestamp_basis": { "type": "string" },
+        "x_droidtrace_valid_from_basis": {
+          "enum": ["source_valid_from", "snapshot_import_time_source_valid_from_not_retained"]
+        },
+        "x_droidtrace_snapshot_id": { "type": "string" },
+        "x_droidtrace_snapshot_bundle_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "x_droidtrace_source": { "type": "string" },
+        "x_droidtrace_source_version": { "type": "string" },
+        "x_droidtrace_license": { "type": "string" },
+        "x_droidtrace_redistribution_notes": { "type": "string" },
+        "x_droidtrace_import_schema": { "type": "string" },
+        "x_droidtrace_indicator_type": { "type": "string" },
+        "x_droidtrace_indicator_subtype": { "type": ["string", "null"] },
+        "x_droidtrace_value_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "x_droidtrace_confidence_state": { "enum": ["present", "not_available"] },
+        "x_droidtrace_labels_state": { "enum": ["present", "not_available"] },
+        "x_droidtrace_source_id": { "type": "string" }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "spec_version",
+        "id",
+        "x_droidtrace_format",
+        "x_droidtrace_profile",
+        "x_droidtrace_stix_spec",
+        "x_droidtrace_export_kind",
+        "x_droidtrace_snapshot",
+        "x_droidtrace_case_id",
+        "x_droidtrace_indicator_count",
+        "x_droidtrace_match_count",
+        "x_droidtrace_yara_observation_count",
+        "x_droidtrace_limitations",
+        "x_droidtrace_warnings",
+        "x_droidtrace_advisory"
+      ],
+      "properties": {
+        "type": { "const": "x-droidtrace-export" },
+        "spec_version": { "const": "2.1" },
+        "id": {
+          "type": "string",
+          "pattern": "^x-droidtrace-export--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "created": { "type": "string", "format": "date-time" },
+        "x_droidtrace_format": { "const": "droidtrace-stix-export/1.0" },
+        "x_droidtrace_profile": { "const": "droidtrace-stix-2.1-subset/1.0" },
+        "x_droidtrace_stix_spec": { "const": "2.1" },
+        "x_droidtrace_export_kind": { "enum": ["snapshot", "case"] },
+        "x_droidtrace_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "snapshot_id",
+            "name",
+            "source",
+            "source_version",
+            "license",
+            "redistribution_notes",
+            "schema_version",
+            "bundle_sha256",
+            "signature_status",
+            "imported_at"
+          ],
+          "properties": {
+            "snapshot_id": { "type": ["string", "null"] },
+            "name": { "type": ["string", "null"] },
+            "source": { "type": ["string", "null"] },
+            "source_version": { "type": ["string", "null"] },
+            "license": { "type": ["string", "null"] },
+            "redistribution_notes": { "type": ["string", "null"] },
+            "schema_version": { "type": ["string", "null"] },
+            "bundle_sha256": { "type": ["string", "null"] },
+            "signature_status": { "type": ["string", "null"] },
+            "imported_at": { "type": ["string", "null"] }
+          }
+        },
+        "x_droidtrace_case_id": { "type": ["string", "null"] },
+        "x_droidtrace_indicator_count": { "type": "integer", "minimum": 0 },
+        "x_droidtrace_match_count": { "type": "integer", "minimum": 0 },
+        "x_droidtrace_yara_observation_count": { "type": "integer", "minimum": 0 },
+        "x_droidtrace_limitations": { "type": "array", "items": { "type": "string" } },
+        "x_droidtrace_warnings": { "type": "array", "items": { "type": "string" } },
+        "x_droidtrace_advisory": { "type": "string" }
+      }
+    },
+    "indicatorMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "spec_version",
+        "id",
+        "x_droidtrace_case_id",
+        "x_droidtrace_indicator_ref",
+        "x_droidtrace_indicator_source_id",
+        "x_droidtrace_observed_label",
+        "x_droidtrace_match_status",
+        "x_droidtrace_confidence_is_source_indicator_confidence",
+        "x_droidtrace_advisory"
+      ],
+      "properties": {
+        "type": { "const": "x-droidtrace-indicator-match" },
+        "spec_version": { "const": "2.1" },
+        "id": {
+          "type": "string",
+          "pattern": "^x-droidtrace-indicator-match--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "x_droidtrace_case_id": { "type": "string" },
+        "x_droidtrace_snapshot_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_indicator_ref": { "type": "string", "pattern": "^indicator--" },
+        "x_droidtrace_indicator_source_id": { "type": "string" },
+        "x_droidtrace_indicator_type": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_indicator_value": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_indicator_name": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_observed_label": { "type": "string" },
+        "x_droidtrace_node_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_artifact_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_finding_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_match_status": { "enum": ["hit", "stale", "miss", "not_queried"] },
+        "x_droidtrace_confidence": { "type": ["integer", "null"] },
+        "x_droidtrace_confidence_is_source_indicator_confidence": { "const": true },
+        "x_droidtrace_advisory": { "type": "string" }
+      }
+    },
+    "yaraObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "spec_version",
+        "id",
+        "x_droidtrace_case_id",
+        "x_droidtrace_finding_id",
+        "x_droidtrace_artifact_sha256",
+        "x_droidtrace_rule_id",
+        "x_droidtrace_evidence_classification",
+        "x_droidtrace_not_an_indicator",
+        "x_droidtrace_rule_match_semantics",
+        "x_droidtrace_advisory"
+      ],
+      "properties": {
+        "type": { "const": "x-droidtrace-yara-observation" },
+        "spec_version": { "const": "2.1" },
+        "id": {
+          "type": "string",
+          "pattern": "^x-droidtrace-yara-observation--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "created": { "type": "string", "format": "date-time" },
+        "x_droidtrace_case_id": { "type": "string" },
+        "x_droidtrace_finding_id": { "type": "string" },
+        "x_droidtrace_analysis_run_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_artifact_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "x_droidtrace_engine": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_engine_version": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_rule_id": { "type": "string" },
+        "x_droidtrace_rule_title": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_rule_version": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_pack_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_pack_name": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_pack_version": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_pack_source": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_pack_license": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_rules_sha256": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_severity": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_native_severity": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_confidence": { "type": ["number", "null"] },
+        "x_droidtrace_evidence_classification": { "type": "string" },
+        "x_droidtrace_evidence_strength": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_observed_at": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_tags": { "type": "array", "items": { "type": "string" } },
+        "x_droidtrace_source_location": { "type": ["object", "null"] },
+        "x_droidtrace_evidence": { "type": "array", "items": { "type": "object" } },
+        "x_droidtrace_raw_output_object_id": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_raw_output_sha256": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_triage_status": { "$ref": "#/definitions/nullableString" },
+        "x_droidtrace_not_an_indicator": { "const": true },
+        "x_droidtrace_rule_match_semantics": { "const": "heuristic_rule_match_not_malware_verdict" },
+        "x_droidtrace_advisory": { "type": "string" }
+      }
+    }
+  }
+}

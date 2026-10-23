@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://droidtrace.example.org/schemas/brief-claim-annotation-v1.json",
+  "title": "DroidTrace AI Brief Claim Annotation",
+  "description": "One versioned claim annotation for the claim-support evaluation harness. Synthetic fixtures and human-reviewed labels use the same shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "annotation_version",
+    "claim_id",
+    "case_id",
+    "text",
+    "claim_type",
+    "evidence_refs",
+    "allowed_findings",
+    "expected_judgment",
+    "review_status",
+    "source"
+  ],
+  "properties": {
+    "annotation_version": {
+      "const": "1.0"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "case_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "claim_type": {
+      "enum": [
+        "observed",
+        "inferred",
+        "recommendation",
+        "insufficient_evidence"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_id",
+          "evidence_classification"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "evidence_classification": {
+            "enum": [
+              "observed",
+              "inferred",
+              "heuristic",
+              "ai_interpretation"
+            ]
+          }
+        }
+      }
+    },
+    "expected_judgment": {
+      "enum": [
+        "supported",
+        "rejected",
+        "insufficient_evidence",
+        "manual_review"
+      ]
+    },
+    "expected_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "review_status": {
+      "enum": [
+        "synthetic_fixture",
+        "human_reviewed"
+      ]
+    },
+    "reviewer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "adjudication_notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adversarial_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "prompt_injection",
+        "cross_case_reference",
+        "fabricated_reference",
+        "unsupported_inference",
+        "missing_evidence",
+        null
+      ]
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prompt_template_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "UTC timestamp entered when the human review was recorded."
+    },
+    "dataset_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "description": "Review packet dataset version the human label belongs to."
+    },
+    "review_packet_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "description": "Stable identifier of the review packet the label came from."
+    }
+  }
+}

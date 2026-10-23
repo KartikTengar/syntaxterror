@@ -1,0 +1,336 @@
+{
+  "annotations": {
+    "builtIn": 1,
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Build and deployment identity. This panel has no data when the scrape target is down by design.",
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^version$|^environment$/", "values": true },
+        "textMode": "name_and_value"
+      },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_build_info{job=\"droidtrace-api\"}", "legendFormat": "{{version}}", "refId": "A" }
+      ],
+      "title": "API build / environment",
+      "type": "stat",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Whether each serving dependency answered within the scrape. 0 red, 1 green; no data renders as unavailable, not as healthy.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            { "options": { "0": { "color": "red", "index": 1, "text": "DOWN" }, "1": { "color": "green", "index": 0, "text": "UP" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "textMode": "name_and_value"
+      },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_dependency_up{job=\"droidtrace-api\"}", "legendFormat": "{{service}}", "refId": "A" }
+      ],
+      "title": "Dependencies (database / redis / artifact store)",
+      "type": "stat",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Current operator conditions computed by the application (ALERT_* thresholds in the deployment configuration).",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            { "options": { "0": { "color": "green", "index": 0, "text": "calm" }, "1": { "color": "red", "index": 1, "text": "FIRING" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0 } ] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "textMode": "name_and_value"
+      },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_alert{job=\"droidtrace-api\"}", "legendFormat": "{{name}}", "refId": "A" }
+      ],
+      "title": "Operator conditions",
+      "type": "stat",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Workers known to the API, with the counts of stale and draining workers. A draining worker is finishing its in-flight task after SIGTERM.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null }, { "color": "red", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "textMode": "name_and_value"
+      },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_workers{job=\"droidtrace-api\"}", "legendFormat": "workers", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_workers_stale{job=\"droidtrace-api\"}", "legendFormat": "stale", "refId": "B" },
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_workers_draining{job=\"droidtrace-api\"}", "legendFormat": "draining", "refId": "C" }
+      ],
+      "title": "Workers (total / stale / draining)",
+      "type": "stat",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Jobs waiting across all priority bands. Absent data is not zero backlog: the target must be answering.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 4 },
+      "id": 5,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_queue_depth{job=\"droidtrace-api\"}", "legendFormat": "total", "refId": "A" }
+      ],
+      "title": "Analysis job queue depth",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Age of the oldest queued task in seconds. Frozen values mean nothing is starting - the reconciler has not reclaimed or the workers are saturated.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 4 },
+      "id": 6,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_queue_oldest_waiting_seconds{job=\"droidtrace-api\"}", "legendFormat": "oldest queued", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_stale_tasks{job=\"droidtrace-api\"}", "legendFormat": "stale tasks", "refId": "B" }
+      ],
+      "title": "Oldest queued task age and stale tasks",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Engine tasks in each honest state, exactly as the application defines them: queued, running, cancelled, retry scheduled, succeeded, partial, failed, skipped, timed_out. No state is merged into another.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 4 },
+      "id": 7,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "sum by (state) (droidtrace_jobs{job=\"droidtrace-api\"})",
+          "legendFormat": "{{state}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Engine tasks by state",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Seconds since the last heartbeat of every known worker. A line that ends means the worker disappeared; absence of a series is a worker that is not known at all.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "id": 8,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "droidtrace_worker_heartbeat_age_seconds{job=\"droidtrace-api\"}",
+          "legendFormat": "{{worker_id}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Worker heartbeat age",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Artifact-store filesystem capacity. Free below red means evidence intake is about to stop; the application records it too (disk_low condition).",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {},
+          "max": 100,
+          "min": 0,
+          "unit": "percent",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "id": 9,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "100 * droidtrace_disk_free_bytes{job=\"droidtrace-api\",scope=\"artifact_store\"} / droidtrace_disk_total_bytes{job=\"droidtrace-api\",scope=\"artifact_store\"}",
+          "legendFormat": "free %",
+          "refId": "A"
+        }
+      ],
+      "title": "Artifact store free space (percent)",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Backup manifests present in the configured backup path, and the age of the newest one. Rising age with flat count means the backups have stopped.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "id": 10,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "targets": [
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_backups_total{job=\"droidtrace-api\"}", "legendFormat": "backup manifests", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "droidtrace-prom" }, "expr": "droidtrace_backup_latest_age_seconds{job=\"droidtrace-api\"}", "legendFormat": "newest backup age", "refId": "B" }
+      ],
+      "title": "Backups (count and newest age)",
+      "type": "timeseries",
+      "noValue": "scrape target unavailable"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "HTTP requests served per minute, split by route template. Labels are templates, never concrete paths or case ids.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "id": 11,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "sum by (route) (rate(droidtrace_api_requests_total{job=\"droidtrace-api\",status_class=\"2xx\"}[5m]))",
+          "legendFormat": "{{route}}",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "sum(rate(droidtrace_api_requests_total{job=\"droidtrace-api\",status_class=\"5xx\"}[5m]))",
+          "legendFormat": "5xx",
+          "refId": "B"
+        }
+      ],
+      "title": "Request rate by route template (2xx / 5xx)",
+      "type": "timeseries",
+      "noValue": "no requests served"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "Serving latency of actual requests, from the application's own histogram. Reads 'no data' when nothing was served in the window - not zero.",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": {}, "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 28 },
+      "id": 12,
+      "options": { "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "histogram_quantile(0.95, sum by (route, le) (rate(droidtrace_api_request_duration_seconds_bucket{job=\"droidtrace-api\"}[5m])))",
+          "legendFormat": "p95 {{route}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Request latency p95 by route template",
+      "type": "timeseries",
+      "noValue": "no requests served"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+      "description": "5xx share of the requests served in 5 minutes. Below 5% is the alert threshold; the panel never invents a share when no requests were served.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 2,
+          "max": 1,
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "#EAB839", "value": 0.02 }, { "color": "red", "value": 0.05 } ] },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 28 },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "droidtrace-prom" },
+          "expr": "sum(rate(droidtrace_api_requests_total{job=\"droidtrace-api\",status_class=\"5xx\"}[5m])) / sum(rate(droidtrace_api_requests_total{job=\"droidtrace-api\"}[5m]))",
+          "legendFormat": "5xx share",
+          "refId": "A"
+        }
+      ],
+      "title": "5xx share of served requests (5m)",
+      "type": "stat",
+      "noValue": "no traffic in window"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["droidtrace", "operations"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "DroidTrace operations",
+  "uid": "droidtrace-operations",
+  "version": 1,
+  "weekStart": ""
+}

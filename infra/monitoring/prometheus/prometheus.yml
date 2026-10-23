@@ -1,0 +1,44 @@
+# Prometheus configuration for a DroidTrace deployment (optional monitoring
+# profile). The scraper runs on the internal Compose network; it reaches the
+# API's authenticated metrics surface directly, with no host port published,
+# and it holds no capability beyond reading /internal/metrics.
+#
+# The token lives in the mounted secret /run/secrets/metrics_token (the same
+# file the API reads). The value is never present in this file, in the
+# Compose YAML or on a command line.
+#
+# Validate with the pinned Prometheus' own tool:
+#   promtool check config /etc/.../prometheus.yml
+#   promtool check rules /etc/.../alert.rules.yml
+
+global:
+  # Occupational frequencies for a single small deployment: a person looking
+  # at the dashboard still reads live answers; the retention below bounds the
+  # disk the scraper can consume.
+  scrape_interval: 15s
+  evaluation_interval: 30s
+  # Prometheus configuration files do not perform environment substitution:
+  # this label stays a static deployment name. Change it per deployment here.
+  external_labels:
+    deployment: droidtrace
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+scrape_configs:
+  - job_name: droidtrace-api
+    scheme: http
+    metrics_path: /internal/metrics
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    # The API refuses unauthenticated scrapes with 401. A wrong or expired
+    # token therefore surfaces as an explicit scrape failure target, not as
+    # silent success.
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    static_configs:
+      - targets:
+          # The Compose-internal service name; the API publishes no host port
+          # in the hosted profile, and the scraper needs no other capability.
+          - api:8000

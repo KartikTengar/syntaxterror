@@ -1,0 +1,3 @@
+# DroidTrace is an internal analysis platform and must never be indexed.
+User-agent: *
+Disallow: /

@@ -1,0 +1,19 @@
+[Unit]
+# Prepared, NOT enabled. A scheduled backup is a deployment decision.
+# See README.md in this directory before installing.
+Description=DroidTrace scheduled case backup
+
+[Service]
+Type=oneshot
+# Adjust the two --project-directory/project name values to the actual
+# deployment, and the environment file. The unit writes its JSON summary to
+# the systemd journal (journalctl -u droidtrace-backup.service).
+ExecStart=/usr/bin/docker compose \
+  --project-directory /opt/droidtrace/infra \
+  --file /opt/droidtrace/infra/docker-compose.yml \
+  --file /opt/droidtrace/infra/docker-compose.hosted.yml \
+  exec -T api python /app/backup_run.py --max-age-hours 24
+# /app/backup_run.py is provided at image build time (or bind-mounted by the
+# operator); `docker exec -i <api> python - < scripts/backup_run.py` is the
+# image-agnostic alternative this unit's comment documents.
+User=root

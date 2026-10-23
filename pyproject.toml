@@ -1,0 +1,142 @@
+# Root tooling configuration for the DroidTrace monorepo (ADR-001).
+# Component dependencies live in backend/pyproject.toml and worker/pyproject.toml.
+
+[dependency-groups]
+dev = [
+    "ruff==0.5.0",
+    "mypy==1.10.0",
+    "pytest==8.2.0",
+    "pytest-asyncio==0.23.8",
+    "pytest-cov==5.0.0",
+    "pre-commit==3.7.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "T20", # flake8-print
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+    "B008",  # function calls in default args (acceptable in tests)
+]
+fixable = ["I", "F", "E", "W", "UP", "B", "C4", "T20"]
+unfixable = ["N"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "B008"]
+# These are command-line programs: writing their result to stdout (or their
+# usage to stderr) is their purpose, not a stray debug print.
+"worker/src/droidtrace/engines/harness.py" = ["T201"]
+"worker/src/droidtrace/engines/programs/androguard_runner.py" = ["T201"]
+"worker/src/droidtrace/engines/programs/static_runner.py" = ["T201"]
+"worker/src/droidtrace/engines/programs/dynamic_trace_runner.py" = ["T201"]
+"worker/src/droidtrace/engines/programs/yara_runner.py" = ["T201"]
+"backend/src/droidtrace_evidence/schema.py" = ["T201"]
+"worker/src/droidtrace_evidence/schema.py" = ["T201"]
+"shared/evidence-contracts/python/droidtrace_evidence/schema.py" = ["T201"]
+# Phase 16 operations scripts: their stdout/stderr JSON + progress lines are
+# the machine-readable/human interface consumed by drills and the journal.
+"scripts/backup_drill.py" = ["T201"]
+"scripts/backup_run.py" = ["T201"]
+"scripts/validate_monitoring.py" = ["T201"]
+"scripts/verify_monitoring_live.py" = ["T201"]
+"scripts/worker_drain_drill.py" = ["T201"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+show_error_codes = true
+pretty = true
+namespace_packages = true
+explicit_package_bases = true
+# Analyse component sources in place instead of the installed package, so each
+# component is type-checked as source (requires py.typed for the built wheel).
+mypy_path = ["backend/src", "worker/src", "shared/static-rules/python"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+check_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# Third-party packages are analysed for their types but errors *inside* them are not
+# reported. Prevents failures when a dependency's own type errors surface via the
+# shared mypy cache (redis-py and hiredis do this intermittently).
+module = [
+    "redis.*",
+    "hiredis.*",
+    "asyncpg.*",
+    "yara.*",
+    "androguard.*",
+    "apkid.*",
+    "minio.*",
+    "quark.*",
+    "reportlab.*",
+]
+follow_imports = "silent"
+# None of these packages ships type information, so their imports are
+# untyped. The analysis of *our* code around them is still strict.
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# redis-py's asyncio connection imports async_timeout on Python < 3.11. We target 3.11,
+# where it uses the stdlib asyncio.timeout, but mypy analyses both branches.
+module = ["async_timeout.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["backend/tests", "worker/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests",
+]
+
+[tool.coverage.run]
+source = ["backend/src/droidtrace", "worker/src/droidtrace"]
+branch = false
+# SQLAlchemy's asyncio engine runs the database driver inside a greenlet.
+# Without this setting coverage loses the trace at the first `await db...`
+# and reports every route handler as untested, which makes the measured
+# coverage meaningless (observed 74% instead of the real 84%).
+concurrency = ["greenlet"]
+
+[tool.coverage.report]
+# AGENTS.md 3.1: unit coverage target for Python.
+fail_under = 80
+show_missing = true
+skip_empty = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

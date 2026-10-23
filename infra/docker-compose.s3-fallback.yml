@@ -1,0 +1,40 @@
+# Artifact store fallback override (opt-in).
+#
+# Purpose
+#   Some registries and CI runners cannot pull `minio/minio` (Docker Hub access to the
+#   MinIO repository is denied). This override swaps the `minio` service for RustFS,
+#   an S3-API-compatible server, without changing any other service: the service name
+#   (`minio`), hostname (`minio:9000`), credentials contract (`*_FILE` secrets), and
+#   the `minio` Python SDK usage in the API/worker all stay identical.
+#
+# Usage
+#   docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d
+#
+# Verification status
+#   MinIO path: NOT verified in this environment — `docker pull minio/minio` fails with
+#   "pull access denied". RustFS path: verified (see docs/DEVELOPMENT.md).
+#   Production deployments must use the MinIO service from docker-compose.yml (ADR-003).
+
+services:
+  minio:
+    image: rustfs/rustfs:latest
+    container_name: droidtrace-artifact-store
+    command: ["rustfs", "/data"]
+    # RustFS refuses world-writable *_FILE secrets, which is unavoidable on filesystems
+    # without POSIX permissions (exFAT/FUSE). Credentials therefore come from an env
+    # file generated alongside the secret files by scripts/generate-secrets.sh.
+    env_file:
+      - ./secrets/rustfs.env
+    environment: !override
+      - RUSTFS_CONSOLE_ENABLE=false
+    volumes: !override
+      - artifact_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  artifact_data: {}
