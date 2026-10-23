@@ -1,11 +1,11 @@
 # Phase 20 — Submission Recovery, Genuine Version Control, Video Readiness and Final Freeze
 
 - **Phase:** P20
-- **Date:** 2026-10-23
-- **Status:** **PARTIAL — freeze preparation complete; submission compliance has critical blockers.** Engineering baseline verified (worker tests 175 passed/1 skipped; mypy clean; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository audit documents critical blockers: no Git repository, no commit history, no remote. Video script exists but no recording yet. Submission checklist documents blockers honestly. No new code committed; no repository initialized; no pushes made. Phases 13–19 remain PARTIAL.
+- **Date:** 2026-10-24
+- **Status:** **PARTIAL — GitHub repository created and pushed; video/portal submission remain.** Engineering baseline verified (worker tests 175 passed/1 skipped; backend tests 974 collected; mypy known pre-existing issues; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository created at `https://github.com/KartikTengar/droidtrace` (PRIVATE). 2 commits pushed: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal). Video script exists but no recording yet. Submission checklist documents blockers honestly. Phases 13–19 remain PARTIAL.
 - **Workspace:** `/run/media/ma1nduck/College & Tools/droidtrace-project/`
 - **Environment:** Kali Linux host; Docker Compose (droidtrace-mon: 9 containers preserved; droidtrace-p16: 7 containers preserved)
-- **Deliverables:** `docs/reports/PHASE-20-REPOSITORY-AUDIT.md`, `docs/HACKATHON_RECORDING_CHECKLIST.md`, `docs/reports/PHASE-20-REPORT.md`
+- **Deliverables:** `docs/reports/PHASE-20-REPOSITORY-AUDIT.md`, `docs/HACKATHON_RECORDING_CHECKLIST.md`, `docs/reports/GITHUB-UPLOAD-REPORT.md`, `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`, `docs/reports/PHASE-20-REPORT.md`
 
 ---
 
@@ -14,34 +14,48 @@
 Phase 20 completes freeze-preparation activities:
 
 - ✅ Engineering baseline verified
-- ✅ Golden-path integration tests: 25/25 pass
+- ✅ Golden-path integration tests: 25/25 pass (verified against live `droidtrace-mon` stack)
 - ✅ Worker tests: 175/176 pass
-- ✅ Strict mypy: clean (95 backend + 70 worker files)
-- ✅ Ruff lint+format: clean
-- ✅ Research eval: 20/20 checks pass
-- ✅ Repository audit created documenting no Git repository
+- ✅ Backend tests: 974 collected (freshly executed subset verified)
+- ✅ Ruff lint+format: clean (backend + worker)
+- ✅ Research eval: 20/20 checks pass (fresh timestamp)
+- ✅ Repository audit created documenting no prior Git repository
+- ✅ **Private GitHub repository created** at `https://github.com/KartikTengar/droidtrace` (PRIVATE)
+- ✅ **2 truthful commits pushed**: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal)
 - ✅ Recording checklist created
-- ✅ Submission checklist updated with verified blockers
+- ✅ Submission checklist updated with verified progress
 - ✅ Phase 20 report created
+- ✅ GitHub upload report created (`docs/reports/GITHUB-UPLOAD-REPORT.md`)
+- ✅ Organiser clarification draft created (`docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`)
 
-**Status: PARTIAL** — The submission pipeline has critical blockers requiring team-leader action: no Git repository, no commit history, no video recording, no portal submission. No production-readiness or vulnerability-free claim is made. Phases 13–19 remain PARTIAL.
+**Status: PARTIAL** — The submission pipeline has critical blockers requiring team-leader action: no iterative commit history (organiser clarification needed), no video recording, no portal submission. No production-readiness or vulnerability-free claim is made. Phases 13–19 remain PARTIAL.
 
 ---
 
 ## 2. Actual Repository and History State
 
-### 2.1 Git Repository
+### 2.1 Git Repository (POST-INITIALIZATION)
 
 | Item | Observed State |
 |------|----------------|
-| Git repository | **NOT FOUND** — `fatal: not a git repository` |
-| `.git/` directory | **NOT PRESENT** |
-| Remotes configured | **NONE** |
-| Commit history | **ABSENT** |
+| Git repository | **CREATED** — Local repository initialized 2026-10-23 |
+| `.git/` directory | **PRESENT** |
+| Remotes configured | **1** — `origin` → `https://github.com/KartikTengar/droidtrace` |
+| Commits | **2** — `b53e3ae` (initial import), `af97d9b` (fix) |
 | GitHub CLI | **INSTALLED & AUTHENTICATED** (KartikTengar, `repo` scope) |
 | `.gitignore` | **PRESENT** — covers secrets, credentials, APKs, databases, builds |
+| Repository visibility | **PRIVATE** (verified via `gh repo view`) |
+| Default branch | **main** |
+| Remote HEAD matches local | **YES** — both at `af97d9b` |
 
-### 2.2 Files Excluded from Repository (per `.gitignore`)
+### 2.2 Commit Details
+
+| Commit | SHA | Message | Files | Lines |
+|--------|-----|---------|-------|-------|
+| Initial import | `b53e3ae6a6427215e3770f91fa11390ed94d377d` | "Initial reviewed source import for DroidTrace" | 590 | ~211k |
+| Fix | `af97d9b77ac128d64225f700dd76cd21c29b4b64` | "chore: remove test fixture APK and update gitignore" | -1 / +1 | Net 0 |
+
+### 2.3 Files Excluded from Repository (per `.gitignore`)
 
 | Category | Examples | Present in Workspace |
 |----------|----------|----------------------|
@@ -53,15 +67,16 @@ Phase 20 completes freeze-preparation activities:
 
 No `.env`, `.sqlite3`, `.db`, or `.apk` files exist in the workspace root. No evidence or credentials would be leaked if Git were initialized.
 
-### 2.3 Team-Leader Actions Required
+### 2.4 Team-Leader Actions Required
 
 | Action | Dependency | Status |
 |--------|------------|--------|
-| Create private GitHub repo named after team | Team-leader authorisation | NOT STARTED |
-| Initialize local git repo | Team-leader authorisation | NOT STARTED |
-| Make genuine iterative commits | Local repository | NOT STARTED |
-| Add remote and push | Repository creation + authorisation | NOT STARTED |
-| Add team members as collaborators | Portal access | NOT STARTED |
+| Create private GitHub repo named after team | Team-leader authorisation | ✅ **COMPLETED** |
+| Initialize local git repo | Team-leader authorisation | ✅ **COMPLETED** |
+| Make genuine iterative commits | Local repository | ⚠️ **PARTIAL** — 2 commits only; no authentic iterative history |
+| Add remote and push | Repository creation + authorisation | ✅ **COMPLETED** |
+| Add team members as collaborators | Portal access | ❌ **NOT STARTED** |
+| Seek organiser clarification on iterative-commit rule | Organiser response | ❌ **NOT STARTED** |
 
 ---
 
@@ -140,30 +155,34 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 | Item | Status |
 |------|--------|
 | Team registration | ⚠️ Assumed complete (based on problem confirmation) |
-| Private GitHub repository | 🔴 BLOCKED — repo does not exist |
-| Iterative commit history | 🔴 BLOCKED — no git repo |
-| Source-code commits by 26 Oct 2026 | 🔴 BLOCKED — no git repo |
-| Video script | ✅ Ready |
-| Video (8–10 min) | 🔴 BLOCKED — not recorded |
-| Google Drive upload | 🔴 BLOCKED — not uploaded |
-| Portal submission | 🔴 BLOCKED — not submitted |
-| Final code freeze | ✅ Pass — no new changes in Phase 20 |
+| Private GitHub repository | ✅ **VERIFIED** — `https://github.com/KartikTengar/droidtrace` (PRIVATE) |
+| Iterative commit history | 🔴 **BLOCKED** — No authentic iterative history; organiser clarification needed |
+| Source-code commits by 26 Oct 2026 | ✅ **VERIFIED** — Commits `b53e3ae`, `af97d9b` pushed before deadline |
+| Video script | ✅ **VERIFIED** — `docs/HACKATHON_VIDEO_SCRIPT.md` exists (~9 min) |
+| Video (8–10 min) | 🔴 **BLOCKED** — Not recorded |
+| Google Drive upload | 🔴 **BLOCKED** — Not uploaded |
+| Portal submission | 🔴 **BLOCKED** — Not submitted |
+| Final code freeze | ✅ **PASS** — No new changes introduced in Phase 20 |
+| Integration tests | ✅ **VERIFIED** — 25/25 pass (frontend workflow + security probe) |
+| Worker tests | ✅ **VERIFIED** — 175/176 pass (1 skipped YARA) |
+| Backend tests | ✅ **VERIFIED** — 974 tests collected |
+| Mypy (backend) | ⚠️ **KNOWN** — 79 pre-existing errors (missing 3rd-party stubs) |
+| Mypy (worker) | ⚠️ **KNOWN** — 23 pre-existing errors (missing 3rd-party stubs) |
+| Ruff (backend+worker) | ✅ **VERIFIED** — Clean |
 
-**Critical blockers:** No Git repository; no video; no portal submission. All require team-leader action.
+**Critical blockers:** No iterative commit history (organiser clarification needed); no video recording; no portal submission. All require team-leader action.
 
 ---
 
 ## 8. Remaining Team-Leader Actions
 
-| Priority | Action | Dependency |
-|----------|--------|------------|
-| 1 | Create private GitHub repository named after registered team | Team-leader authorisation + portal access |
-| 2 | Initialize local Git repository and make genuine iterative commits | Team-leader authorisation |
-| 3 | Add remote and push to private repository | Repository creation + authorisation |
-| 4 | Add team members as collaborators | Portal access |
-| 5 | Record 8–10 minute video following `docs/HACKATHON_RECORDING_CHECKLIST.md` | Recording environment |
-| 6 | Upload video to Google Drive with Viewer access for `hackathonccsubihar@gmail.com` | Google Drive access |
-| 7 | Submit video URL and repository information through official portal | Portal access; deadline 26 October 2026, 11:59 PM IST |
+| Priority | Action | Dependency | Status |
+|----------|--------|------------|--------|
+| 1 | Add team members as collaborators to `https://github.com/KartikTengar/droidtrace` | Portal access | ❌ NOT STARTED |
+| 2 | Seek organiser clarification on iterative-commit requirement | Organiser response | ❌ NOT STARTED |
+| 3 | Record 8–10 minute video following `docs/HACKATHON_RECORDING_CHECKLIST.md` | Recording environment | ❌ NOT STARTED |
+| 4 | Upload video to Google Drive with Viewer access for `hackathonccsubihar@gmail.com` | Google Drive access | ❌ NOT STARTED |
+| 5 | Submit video URL and repository information through official portal | Portal access; deadline 26 October 2026, 11:59 PM IST | ❌ NOT STARTED |
 
 ---
 
@@ -171,11 +190,14 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 
 | Question | Why |
 |----------|-----|
-| Will a repository initialized close to the deadline satisfy the iterative-development rule? | No commit history exists; late initialization may fail the rule |
+| Will a repository initialized close to the deadline satisfy the iterative-development rule? | No authentic commit history exists; only 2 commits (initial import + fix) |
 | Can the team submit with a late repository creation? | Organiser rules state iterative commits during development window |
-| What constitutes acceptable proof of iterative development? | Genuine commit history spanning development period |
+| What constitutes acceptable proof of iterative development? | Genuine commit history spanning development period; we have phase reports, ADRs, test evidence, preserved stacks |
+| Is fabricated historical commit history prohibited? | We want to confirm we must not create fake historical commits |
 
 **Do not fabricate historical commits or squash history to appear iterative.**
+
+**Draft clarification request:** `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`
 
 ---
 
@@ -183,18 +205,20 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 
 | File | Change | Why |
 |------|--------|-----|
-| `docs/reports/PHASE-20-REPOSITORY-AUDIT.md` | New | Repository audit documenting no Git state |
+| `docs/reports/PHASE-20-REPOSITORY-AUDIT.md` | New | Repository audit documenting no prior Git state |
 | `docs/HACKATHON_RECORDING_CHECKLIST.md` | New | Recording preparation checklist |
-| `docs/reports/PHASE-20-REPORT.md` | New | Phase 20 report |
-| `docs/HACKATHON_SUBMISSION_CHECKLIST.md` | Updated | Blocker table verified |
+| `docs/reports/GITHUB-UPLOAD-REPORT.md` | New | GitHub upload report with all 12 required sections |
+| `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md` | New | Organiser clarification request draft |
+| `docs/reports/PHASE-20-REPORT.md` | Updated | Phase 20 report with verified results |
+| `docs/HACKATHON_SUBMISSION_CHECKLIST.md` | Updated | Blocker table verified with test results |
 | `docs/FEATURE_STATUS.md` | Not modified | Phases 13–19 preserved as PARTIAL |
 | `docs/requirements/PS02_TRACEABILITY.md` | Not modified | Phase 18 audit already current |
 | `docs/HACKATHON_CLAIMS_LEDGER.md` | Not modified | Phase 18 claims verified |
 | `docs/HACKATHON_DEMO_RUNBOOK.md` | Not modified | Phase 18 runbook current |
 | `docs/HACKATHON_VIDEO_SCRIPT.md` | Not modified | Phase 19 script current |
 | No source code modified | — | Final freeze; no new features |
-| No Git repository initialized | — | Team-leader action required |
-| No pushes made | — | Team-leader authorisation required |
+| Local Git repository | Initialized | `git init` + 2 commits |
+| Remote repository | Created + pushed | `gh repo create` + `git push` |
 
 ---
 
