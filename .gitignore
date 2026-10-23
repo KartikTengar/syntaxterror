@@ -65,4 +65,4 @@ artifacts/
 Thumbs.db
 
 # Environment overrides used for local CI simulation
-infra/docker-compose.override.yml
+infra/docker-compose.override.ymlworker/tests/fixtures/zip_inventory/
