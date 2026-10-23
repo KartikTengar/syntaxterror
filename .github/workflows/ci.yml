@@ -70,6 +70,31 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
+    # The backend fixture migrates a dedicated PostgreSQL test database.
+    # Provide ephemeral services matching the test fixture defaults.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: droidtrace
+          POSTGRES_PASSWORD: droidtrace123
+          POSTGRES_DB: droidtrace_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U droidtrace -d droidtrace_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -260,13 +285,18 @@ jobs:
       # than failing the build, because DroidTrace has not yet fixed its OSS policy.
       - name: Report Python licences
         run: |
-          uv export --project backend --frozen --no-dev --no-hashes -o /tmp/backend.txt
-          uv export --project worker --frozen --no-dev --no-hashes -o /tmp/worker.txt
+          # pip-licenses inventories installed environments; it does not accept
+          # a requirements file. Recreate each locked runtime environment and
+          # install the reporting tool before inventorying the dependencies.
+          uv sync --project backend --frozen --no-dev
+          uv sync --project worker --frozen --no-dev
+          uv pip install --python backend/.venv/bin/python pip-licenses
+          uv pip install --python worker/.venv/bin/python pip-licenses
           {
             echo "### backend"
-            uvx pip-licenses -r /tmp/backend.txt --format=json --with-urls --output-file /tmp/backend-licenses.json
+            backend/.venv/bin/pip-licenses --format=json --with-urls --output-file /tmp/backend-licenses.json
             echo "### worker"
-            uvx pip-licenses -r /tmp/worker.txt --format=json --with-urls --output-file /tmp/worker-licenses.json
+            worker/.venv/bin/pip-licenses --format=json --with-urls --output-file /tmp/worker-licenses.json
           }
           cat /tmp/backend-licenses.json /tmp/worker-licenses.json \
             | jq -r '.[] | select(.License | test("GPL|AGPL|LGPL|SSPL|BSL|Commons Clause")) | .Name + " — " + .License' \
