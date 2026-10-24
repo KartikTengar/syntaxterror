@@ -102,9 +102,10 @@ render deploys create srv-dbe594rncjis73e73730 --confirm   # storage
 vercel redeploy <production-deployment-url> --environment production
 ```
 
-Roll back by redeploying the previous commit (`render deploys create` from the
-dashboard's deploy history, or `git revert` plus push). Database migrations are
-forward-only; take a Supabase backup before a schema-changing deploy.
+Roll back by deploying the previous commit with
+`render deploys create <service-id> --commit <sha> --confirm`, or by reverting
+the change on `main` and pushing. Database migrations are forward-only; take a
+Supabase backup before a schema-changing deploy.
 
 ## 5. Logs and diagnosis
 

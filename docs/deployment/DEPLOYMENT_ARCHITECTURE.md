@@ -130,5 +130,5 @@ survive while the storage service stays warm, not across redeploys.
 - `docs/deployment/OPERATIONS_RUNBOOK.md` — how to operate and verify.
 - `docs/reports/DEPLOYMENT-RECOVERY-REPORT.md` — defects found and fixed while
   bringing the stack up.
-- `docs/decisions/ADR-003-artifact-store.md`, ADR-007 (no default egress),
+- `docs/decisions/ADR-003-artifact-storage.md`, ADR-007 (no default egress),
   ADR-010 (AI cannot alter findings).
