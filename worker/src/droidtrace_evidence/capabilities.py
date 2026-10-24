@@ -29,7 +29,6 @@ from droidtrace_evidence.version import NORMALIZER_VERSION
 #: worker test, so the two cannot drift apart silently.
 PLANNED_ENGINES: tuple[str, ...] = (
     "certificates",
-    "droidtrace-static",
     "elf_jni",
     "entropy_analysis",
     "evasion",

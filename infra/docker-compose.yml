@@ -164,7 +164,7 @@ services:
       # Analysis job orchestration (Phase 03).
       - WORKER_API_TOKEN_FILE=/run/secrets/worker_api_token
       - ANALYSIS_ENGINES=harness,androguard,apkid,quark,yara,certificates,sca,evasion,droidtrace-static
-      - ANALYSIS_ENGINE_CATALOGUE=${ANALYSIS_ENGINE_CATALOGUE:-harness=1.0.0,androguard=3.3.5,apkid=2.1.3,quark=26.10.1,yara=3.11.0}
+      - ANALYSIS_ENGINE_CATALOGUE=${ANALYSIS_ENGINE_CATALOGUE:-harness=1.0.0,androguard=3.3.5,apkid=2.1.3,quark=26.10.1,yara=3.11.0,droidtrace-static=1.0.0}
       - JOB_LEASE_SECONDS=60
       - JOB_HEARTBEAT_INTERVAL=15
       - WORKER_STALE_AFTER_SECONDS=90

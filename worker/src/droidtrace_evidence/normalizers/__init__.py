@@ -20,6 +20,7 @@ from droidtrace_evidence.normalizers import (
     dynamic_trace,
     generic,
     quark,
+    static,
     yara,
 )
 from droidtrace_evidence.normalizers.base import (
@@ -45,6 +46,7 @@ NORMALIZERS_BY_VERSION: dict[str, dict[str, Normalizer]] = {
         "droidtrace.generic.stdout/1.0": generic.normalize,
         "droidtrace.dynamic-trace/1.0": dynamic_trace.normalize,
         "droidtrace.yara/1.0": yara.normalize,
+        "droidtrace.static.report/1.0": static.normalize,
     },
     "1.1.0": {
         "droidtrace.androguard.report/1.0": androguard.normalize_v1_1_0,
@@ -53,6 +55,7 @@ NORMALIZERS_BY_VERSION: dict[str, dict[str, Normalizer]] = {
         "droidtrace.generic.stdout/1.0": generic.normalize,
         "droidtrace.dynamic-trace/1.0": dynamic_trace.normalize_v1_1_0,
         "droidtrace.yara/1.0": yara.normalize,
+        "droidtrace.static.report/1.0": static.normalize,
     },
 }
 
@@ -63,6 +66,7 @@ NORMALIZERS: dict[str, Normalizer] = {
     "quark": quark.normalize,
     "dynamic-trace": dynamic_trace.normalize,
     "yara": yara.normalize,
+    "droidtrace-static": static.normalize,
 }
 
 

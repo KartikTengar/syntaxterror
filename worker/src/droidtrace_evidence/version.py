@@ -53,6 +53,7 @@ RAW_REPORT_FORMATS: dict[str, str] = {
     "harness": "droidtrace.generic.stdout/1.0",
     "dynamic-trace": "droidtrace.dynamic-trace/1.0",
     "yara": "droidtrace.yara/1.0",
+    "droidtrace-static": "droidtrace.static.report/1.0",
 }
 
 

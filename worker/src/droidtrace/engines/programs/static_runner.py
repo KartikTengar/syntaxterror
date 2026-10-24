@@ -35,7 +35,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from droidtrace_static_rules import RuleCatalogue, catalogue_digest, load_catalogue
+from droidtrace_static_rules import (
+    RuleCatalogue,
+    catalogue_digest,
+    default_catalogue_path,
+    load_catalogue,
+)
 
 from droidtrace.static.apiref import as_dict as api_reference_as_dict
 from droidtrace.static.apiref import extract_api_references
@@ -102,12 +107,12 @@ def _catalogue() -> tuple[RuleCatalogue, str]:
     if override is not None:
         path = override
     else:
-        # Source-of-truth path. The generation script
-        # (scripts/generate_static_rules.py) will also publish this same
-        # JSON into the Python packages that importlib.resources discovers.
-        # The project root is 6 levels up from this file.
-        base = Path(__file__).resolve().parent.parent.parent.parent.parent.parent
-        path = base / "shared" / "static-rules" / "droidtrace-static-rules.json"
+        # The catalogue ships inside the installed Python package, so the
+        # runner works from the image as well as from a source checkout. The
+        # copy in ``shared/static-rules`` remains the source of truth and is
+        # kept in sync by ``scripts/sync_static_rules.py``; a test asserts the
+        # digests match.
+        path = default_catalogue_path()
     catalogue = load_catalogue(path)
     return catalogue, catalogue_digest(path)
 

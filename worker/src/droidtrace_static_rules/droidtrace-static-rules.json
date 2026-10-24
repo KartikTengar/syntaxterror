@@ -1,0 +1,1093 @@
+{
+  "catalogue_id": "droidtrace-static",
+  "catalogue_version": "1.0.0",
+  "engine": "droidtrace-static",
+  "description": "The first-party static analysis rules of DroidTrace. Every rule evaluates facts that were extracted from the analysed artifact by the verified Androguard 3.3.5 toolchain and turns them into normalized evidence-contract findings. A rule never turns an observation into a malware verdict: the severity, the evidence strength and the false-positive notes say exactly what the evidence does and does not demonstrate.",
+  "rules": [
+    {
+      "id": "DT-MANIFEST-001",
+      "version": "1.0.0",
+      "title": "The application is debuggable",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_flag",
+        "parameters": {
+          "attribute": "debuggable",
+          "equals": true
+        }
+      },
+      "required_facts": [
+        "manifest.application_flags.debuggable"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "The platform default of android:debuggable is false, so the attribute is explicitly enabled by the developer. A debuggable application can be attached to by a debugger at runtime, which lets anyone with access to the device read and modify the process, including credentials that are held in memory. The exposure needs local access to the device, so the severity is medium rather than high."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The value is read directly from the android:debuggable attribute of the application element. Nothing is inferred."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The android:debuggable attribute of the application element controls whether the application can be debugged even when it is running in user mode. The documented default is false, so an explicit true is a deliberate choice by the developer.",
+      "false_positives": [
+        "A debug build of an internal or enterprise-distributed application that is never published to a public store.",
+        "A build that is debuggable by mistake in a release artifact; the finding is still correct, because the artifact is what was analysed."
+      ],
+      "remediation": "Remove android:debuggable from the release manifest (or set it to false) and let the build type decide. If debugging is required for a specific internal build, keep it in a separate build variant that is never distributed.",
+      "references": {
+        "cwe": [
+          "CWE-489"
+        ],
+        "masvs": [],
+        "mastg": [
+          "MASTG-TEST-0226",
+          "MASTG-TEST-0039"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_the_debuggable_flag_is_reported",
+        "worker/tests/test_static_engine.py::test_a_benign_manifest_does_not_report_debuggable"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-002",
+      "version": "1.0.0",
+      "title": "The application permits cleartext network traffic",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_flag",
+        "parameters": {
+          "attribute": "usesCleartextTraffic",
+          "equals": true
+        }
+      },
+      "required_facts": [
+        "manifest.application_flags.usesCleartextTraffic",
+        "manifest.target_sdk"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "Cleartext traffic has no confidentiality, no authenticity and no protection against tampering: a network attacker can read and modify it. The attribute is honoured on a best-effort basis by the platform, so the exposure is real but not complete, which is why the severity is medium."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The effective value of android:usesCleartextTraffic is computed from the explicit attribute and the documented platform default for the target SDK level of the analysed manifest. Both inputs are read from the artifact itself."
+      },
+      "evidence_classification": "observed",
+      "rationale": "android:usesCleartextTraffic states whether the application intends to use cleartext network traffic. The documented default is true for applications that target API level 27 or lower and false for applications that target API level 28 or higher, so the effective value depends on the target SDK level of the manifest and is modelled explicitly.",
+      "false_positives": [
+        "A development or internal build that talks to a local plain-HTTP server.",
+        "An application that targets API level 27 or lower and never declares the attribute: the platform default permits cleartext traffic, but the application may not use it at all."
+      ],
+      "remediation": "Set android:usesCleartextTraffic to false and move every endpoint to HTTPS. When a single legacy destination still needs plain HTTP, allow it with a narrowly scoped domain-config in the network security configuration instead of allowing cleartext traffic for the whole application.",
+      "references": {
+        "cwe": [
+          "CWE-319"
+        ],
+        "masvs": [
+          "MASVS-NETWORK-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0235"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_cleartext_traffic_is_reported",
+        "worker/tests/test_static_engine.py::test_a_modern_target_sdk_does_not_permit_cleartext_by_default"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-003",
+      "version": "1.0.0",
+      "title": "A component is exported to other applications without a permission",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_component_exported",
+        "parameters": {
+          "component_types": [
+            "activity",
+            "activity-alias",
+            "service",
+            "receiver"
+          ],
+          "require_absent_permission": true
+        }
+      },
+      "required_facts": [
+        "manifest.components",
+        "manifest.target_sdk"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "An exported component without a permission can be started by any application on the device, so the component's own input validation is the only remaining protection. Whether the component actually exposes sensitive functionality cannot be decided from the manifest alone, so the severity is medium and the evidence strength is single_source."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The exported state and the absence of a permission are read from the manifest, but the manifest does not say what the component does. The observation is certain; its security consequence is not."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The android:exported attribute of a component states whether the component can be launched by components of other applications. Its default depends on the platform: a component without an intent filter is not exported, while a component with an intent filter is exported unless it says otherwise. Applications that target API level 31 or higher must declare the attribute explicitly for every component with an intent filter, so the effective exported state is computed from the explicit attribute, the presence of an intent filter and the target SDK level, and the reason is recorded with the finding.",
+      "false_positives": [
+        "A launcher activity: it is exported by design so that the launcher can start it.",
+        "A component that is exported on purpose and performs no sensitive operation.",
+        "A component whose access is restricted at run time by a signature-level check the manifest cannot show."
+      ],
+      "remediation": "Set android:exported to false for every component that does not need to be reachable from another application, and guard the components that do with a signature-level permission through android:permission.",
+      "references": {
+        "cwe": [
+          "CWE-926"
+        ],
+        "masvs": [
+          "MASVS-PLATFORM-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0364",
+          "MASTG-TEST-0365",
+          "MASTG-TEST-0366"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_an_exported_component_without_a_permission_is_reported",
+        "worker/tests/test_static_engine.py::test_a_protected_component_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-004",
+      "version": "1.0.0",
+      "title": "A content provider is exported without a read or write permission",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_provider_exported",
+        "parameters": {
+          "require_absent_permissions": true
+        }
+      },
+      "required_facts": [
+        "manifest.components",
+        "manifest.target_sdk"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "An exported provider without a read or write permission lets any application on the device query or modify the data it exposes. Whether the data is sensitive cannot be decided from the manifest, so the severity is medium."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The exported state and the missing permissions are read from the manifest. What the provider exposes is not visible in the manifest, so the consequence of the observation remains open."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The android:exported attribute of a provider states whether the provider is available to other applications. For applications that target API level 17 or higher, the documented default of android:exported for a provider is false. The android:readPermission and android:writePermission attributes are what restrict access to the data of the provider, and android:grantUriPermissions widens it again when it is set to true.",
+      "false_positives": [
+        "A provider that deliberately exposes public data, for example a directory of public documents.",
+        "A provider whose data is not sensitive and whose writes are validated by the provider itself."
+      ],
+      "remediation": "Set android:exported to false, or restrict the provider with android:readPermission and android:writePermission, and keep android:grantUriPermissions off unless a specific feature needs it.",
+      "references": {
+        "cwe": [
+          "CWE-926"
+        ],
+        "masvs": [
+          "MASVS-PLATFORM-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0365"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_an_exported_provider_without_permissions_is_reported",
+        "worker/tests/test_static_engine.py::test_a_restricted_provider_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-005",
+      "version": "1.0.0",
+      "title": "The application participates in the backup and restore infrastructure",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_flag",
+        "parameters": {
+          "attribute": "allowBackup",
+          "equals": true
+        }
+      },
+      "required_facts": [
+        "manifest.application_flags.allowBackup"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "The documented default of android:allowBackup is true, so this rule fires on the majority of applications. Backup exposes the application's data to the backup infrastructure, which is a real consideration for sensitive data but is a configuration review item rather than a defect on its own."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The effective value of android:allowBackup is read from the manifest, with the documented default applied when the attribute is absent."
+      },
+      "evidence_classification": "observed",
+      "rationale": "android:allowBackup states whether the application takes part in the backup and restore infrastructure. The documented default is true. Whether the application's data is sensitive is not visible in the manifest, so the finding asks for a review rather than asserting a leak.",
+      "false_positives": [
+        "An application that stores nothing sensitive, for which the default backup behaviour is harmless.",
+        "An application that already excludes its sensitive files with android:fullBackupContent or android:dataExtractionRules."
+      ],
+      "remediation": "Review the data the application stores. Exclude the sensitive files with android:fullBackupContent (and android:dataExtractionRules for Android 12 and higher), or set android:allowBackup to false when the application must not be backed up at all.",
+      "references": {
+        "cwe": [
+          "CWE-530"
+        ],
+        "masvs": [
+          "MASVS-STORAGE-2"
+        ],
+        "mastg": [
+          "MASTG-TEST-0215",
+          "MASTG-TEST-0262"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_the_backup_flag_is_reported",
+        "worker/tests/test_static_engine.py::test_a_manifest_without_the_backup_flag_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-006",
+      "version": "1.0.0",
+      "title": "The application requests a combination of dangerous permissions",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_permission_combination",
+        "parameters": {
+          "mode": "all",
+          "permissions": [
+            "android.permission.READ_SMS",
+            "android.permission.SEND_SMS",
+            "android.permission.INTERNET"
+          ]
+        }
+      },
+      "required_facts": [
+        "manifest.permissions"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "A permission list is a request, not a behaviour. The combination is reported as risk context with a severity of low, because a permission list alone never demonstrates that the data is misused, and marking it higher would be exactly the over-claim the project rules forbid."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The permissions are read from the manifest. The manifest declares what the application asks for, not what it does with the data."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The combination of the SMS read and send permissions with the internet permission gives an application the technical means to read messages and send them to a remote destination. Whether it does so is a question for the analyst and for the dynamic phases; the static phase reports the combination and its context.",
+      "false_positives": [
+        "A legitimate messaging client that reads and sends SMS and synchronises with a server.",
+        "An application that inherits the permissions of an advertising or analytics SDK it embeds."
+      ],
+      "remediation": "Confirm that every requested permission is needed by a feature of the application, drop the ones that are not, and review the code paths that read or send messages for an unintended remote destination.",
+      "references": {
+        "masvs": [],
+        "mastg": [
+          "MASTG-TEST-0255",
+          "MASTG-TEST-0254"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_the_dangerous_permission_combination_is_reported",
+        "worker/tests/test_static_engine.py::test_a_single_dangerous_permission_is_not_a_combination"
+      ]
+    },
+    {
+      "id": "DT-MANIFEST-007",
+      "version": "1.0.0",
+      "title": "The application targets an API level that predates the network security configuration",
+      "category": "manifest",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "manifest_target_sdk_below",
+        "parameters": {
+          "threshold": 24
+        }
+      },
+      "required_facts": [
+        "manifest.target_sdk"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "An old target SDK level is risk context, not a defect. The effect that is documented here is narrow: without API level 24 the application cannot use a network security configuration at all, so it cannot restrict its trust anchors or its cleartext traffic through configuration."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The target SDK version is read directly from the uses-sdk element of the manifest."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The android:networkSecurityConfig attribute was added in API level 24, and the platform documentation states that a network security configuration is the way to control cleartext traffic for API levels 24 and above. An application that targets API level 23 or lower therefore has no configuration-level control over its trust anchors.",
+      "false_positives": [
+        "An application that is deliberately kept on an old target SDK for a compatibility reason and that does not perform network communication at all.",
+        "An internal application that never leaves a controlled network."
+      ],
+      "remediation": "Raise the target SDK version of the application to a level the platform still supports and add a network security configuration that pins the trust anchors and the cleartext policy.",
+      "references": {
+        "masvs": [
+          "MASVS-CODE-1"
+        ],
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "manifest"
+        ],
+        "location": "manifest_element",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_an_old_target_sdk_is_reported",
+        "worker/tests/test_static_engine.py::test_a_current_target_sdk_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-RESOURCE-001",
+      "version": "1.0.0",
+      "title": "The network security configuration permits cleartext traffic",
+      "category": "resource",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "network_security_config",
+        "parameters": {
+          "condition": "cleartext_permitted"
+        }
+      },
+      "required_facts": [
+        "resources.network_security_config"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "A base-config or a domain-config that permits cleartext traffic re-enables the exposure that the platform denies by default for applications that target API level 28 or higher. The exposure is limited to the configured destinations, so the severity is medium."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The value is read from the parsed network security configuration of the analysed artifact, and the file it was read from is named in the finding."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The network security configuration of an application states, per base-config and per domain-config, whether cleartext traffic is permitted. The platform default for applications that target API level 28 or higher is to refuse cleartext traffic, so an explicit permission is a deliberate choice.",
+      "false_positives": [
+        "A configuration that permits cleartext traffic only for a loopback or development domain.",
+        "A configuration that was written for a build variant and is not the one that ships."
+      ],
+      "remediation": "Remove the cleartextTrafficPermitted=\"true\" attribute, or restrict it to the single domain that still requires it with a narrowly scoped domain-config.",
+      "references": {
+        "cwe": [
+          "CWE-319"
+        ],
+        "masvs": [
+          "MASVS-NETWORK-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0235"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "resource"
+        ],
+        "location": "resource_path",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_cleartext_network_security_config_is_reported",
+        "worker/tests/test_static_engine.py::test_a_strict_network_security_config_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-RESOURCE-002",
+      "version": "1.0.0",
+      "title": "The network security configuration trusts user-installed certificate authorities",
+      "category": "resource",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "network_security_config",
+        "parameters": {
+          "condition": "user_certificates_trusted"
+        }
+      },
+      "required_facts": [
+        "resources.network_security_config"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "A certificate authority that the user installed can be used to intercept the application's TLS traffic, so the connection stops being authenticated against the device vendor's trust store. The exposure requires a certificate authority to be installed on the device, which is why the severity is medium and not high."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The trust anchors are read from the parsed network security configuration, and the file they were read from is named in the finding."
+      },
+      "evidence_classification": "observed",
+      "rationale": "A certificates element with src=\"user\" adds the user-installed certificate authorities to the trust anchors. The platform adds them by default only for applications that target API level 23 or lower; for every newer application they are added deliberately.",
+      "false_positives": [
+        "A configuration that trusts user certificate authorities only in a debug-overrides element, which the platform applies only to debuggable builds.",
+        "An internal application whose users are expected to install the organisation's own certificate authority."
+      ],
+      "remediation": "Remove the certificates element with src=\"user\" from the trust anchors. When debugging requires it, put it in a debug-overrides element, which the platform applies only to debuggable builds.",
+      "references": {
+        "masvs": [
+          "MASVS-NETWORK-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0022",
+          "MASTG-TEST-0068"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "resource"
+        ],
+        "location": "resource_path",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_user_certificate_trust_is_reported",
+        "worker/tests/test_static_engine.py::test_a_system_only_trust_configuration_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-IOC-001",
+      "version": "1.0.0",
+      "title": "The application contains a hard-coded URL",
+      "category": "indicator",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "indicator_present",
+        "parameters": {
+          "kind": "url"
+        }
+      },
+      "required_facts": [
+        "indicators.urls"
+      ],
+      "severity": {
+        "normalized": "info",
+        "rationale": "A URL that is embedded in an application is an endpoint the application can talk to. It is not evidence of anything hostile: the overwhelming majority of applications contain URLs. The severity is info and the finding is an inventory item for the analyst, never a verdict."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The URL was parsed out of a string of the analysed artifact. The observation itself is certain; what the endpoint is remains unknown, because this phase performs no threat-intelligence lookup."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The strings of the DEX files and of the readable XML resources are scanned for URL-like values. Each value is parsed with a real URL parser, normalised (the host is case-folded and an internationalised host is converted to its ASCII form) and reported with the archive member and the extraction method it was found in.",
+      "false_positives": [
+        "The schema URLs of XML namespaces, which are identifiers and not endpoints.",
+        "Documentation links, licence texts and example URLs that are shipped inside a library.",
+        "A URL that only ever appears in a comment of a bundled SDK."
+      ],
+      "remediation": "No remediation is implied by the observation itself. Use the inventory to check every endpoint against the destinations the application is expected to talk to, and remove the endpoints that are not needed.",
+      "references": {
+        "mastg": [
+          "MASTG-TEST-0233"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "url",
+          "string"
+        ],
+        "location": "string",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_hardcoded_url_is_reported",
+        "worker/tests/test_static_engine.py::test_a_benign_application_reports_no_url"
+      ]
+    },
+    {
+      "id": "DT-IOC-002",
+      "version": "1.0.0",
+      "title": "The application contains a hard-coded IPv4 address",
+      "category": "indicator",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "indicator_present",
+        "parameters": {
+          "kind": "ipv4"
+        }
+      },
+      "required_facts": [
+        "indicators.ipv4"
+      ],
+      "severity": {
+        "normalized": "info",
+        "rationale": "A hard-coded address is an endpoint the application can reach. A literal address in an application is worth an inventory entry, but it is not a defect: development servers, local addresses and licence checks are all common reasons for one to be present."
+      },
+      "confidence": {
+        "evidence_strength": "confirmed",
+        "rationale": "The value was parsed out of a string of the analysed artifact and is reported with the member it was found in. This phase performs no external lookup, so nothing is claimed about the address itself."
+      },
+      "evidence_classification": "observed",
+      "rationale": "Every string of the analysed artifact is scanned for values that parse as an IPv4 address. The value is reported in its original form together with its normalised form, and the private, loopback and link-local ranges are marked as such so that the analyst can filter them.",
+      "false_positives": [
+        "A loopback, private or link-local address, which never leaves the device or the local network.",
+        "A version number or a numeric constant that happens to have four dot-separated parts."
+      ],
+      "remediation": "No remediation is implied by the observation itself. Check the addresses against the destinations the application is expected to reach and remove the ones that are not.",
+      "references": {
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "string"
+        ],
+        "location": "string",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_hardcoded_address_is_reported",
+        "worker/tests/test_static_engine.py::test_a_loopback_address_is_reported_as_non_routable"
+      ]
+    },
+    {
+      "id": "DT-IOC-003",
+      "version": "1.0.0",
+      "title": "The application contains a string that looks like an embedded credential",
+      "category": "indicator",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "secret_heuristic",
+        "parameters": {}
+      },
+      "required_facts": [
+        "indicators.credentials"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "The match is a heuristic over the shape of a string, not a proven secret. A false positive is possible and even likely for generic patterns, so the severity is low, the evidence classification is heuristic and the evidence strength is weak."
+      },
+      "confidence": {
+        "evidence_strength": "weak",
+        "rationale": "The detection is a pattern match over an untrusted string. It does not establish that the value is a credential, and the value itself is not reproduced in the finding: only a truncated digest of it is, so that the finding cannot leak the secret it describes."
+      },
+      "evidence_classification": "heuristic",
+      "rationale": "Strings that name a credential and carry a value of a recognisable shape are reported as candidates. The patterns are deliberately narrow: a named credential with a plausible value, a well-known access-key prefix, or a private key header. The candidate is redacted before it is stored, and the finding carries the digest of the value so that two occurrences of the same value can be correlated without the value being reproduced.",
+      "false_positives": [
+        "A placeholder or an example value that is shipped in a library.",
+        "A test fixture that was packaged into the release build.",
+        "A string that names a credential but holds a public identifier, a URL or a format description."
+      ],
+      "remediation": "Move the credential out of the application: keep it in the server side, fetch it from a short-lived token endpoint, or store it in the Android keystore. Rotate the credential if it was a real secret that was shipped.",
+      "references": {
+        "cwe": [
+          "CWE-798"
+        ],
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "string"
+        ],
+        "location": "string",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_an_embedded_credential_is_reported_and_redacted",
+        "worker/tests/test_static_engine.py::test_a_generic_string_is_not_a_credential"
+      ]
+    },
+    {
+      "id": "DT-API-001",
+      "version": "1.0.0",
+      "title": "The application loads code at run time",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Ldalvik/system/DexClassLoader;",
+          "name": "<init>"
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "A class loader that is instantiated at run time lets an application execute code that was not part of the analysed artifact, which defeats static analysis of that code. Dynamic loading is also a legitimate technique for plug-in systems and for patch delivery, so the finding is a review item and the severity is medium."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the constructor was read from the bytecode of the analysed DEX file. The rule does not establish what is loaded, nor whether the loaded code is verified."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The DEX files are disassembled and the invoked methods are read from the instruction stream, so a reference to the dynamic class loader is an observation about the code and not a guess about its purpose.",
+      "false_positives": [
+        "A plug-in or hot-patch framework that loads only code that it verifies.",
+        "A test or an example that is packaged into the release build.",
+        "A library that offers a dynamic loader but does not use it in the code paths of this application."
+      ],
+      "remediation": "Keep the loaded code inside the application where possible. When it has to be loaded at run time, load it from a trusted location, verify its signature and its digest before it is executed, and never load code that was fetched over a cleartext channel.",
+      "references": {
+        "cwe": [
+          "CWE-829"
+        ],
+        "masvs": [],
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_dynamic_code_loading_is_reported",
+        "worker/tests/test_static_engine.py::test_an_application_without_a_class_loader_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-002",
+      "version": "1.0.0",
+      "title": "The application starts an operating-system process",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Ljava/lang/Runtime;",
+          "name": "exec"
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "Starting a process is how an application runs a program that is outside its own code, and on Android that is a privilege boundary. The rule does not claim an injection: it reports that the application crosses the boundary, and the severity reflects the review that the crossing needs."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the method was read from the bytecode of the analysed DEX file. The rule does not follow the arguments, so it does not claim that the command is built from untrusted input."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files, so a reference to the process-execution API is an observation about the code. No data-flow analysis is performed and no injection is claimed.",
+      "false_positives": [
+        "A legitimate use, such as starting a system utility that the application owns.",
+        "A library that offers a wrapper around the API and does not use it itself."
+      ],
+      "remediation": "Review every call site and make sure the command is a fixed string or comes from a trusted source. Prefer an intent or a platform API over a shell, and never build a command line out of data that the application received from outside.",
+      "references": {
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_process_execution_is_reported",
+        "worker/tests/test_static_engine.py::test_an_application_without_process_execution_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-003",
+      "version": "1.0.0",
+      "title": "The application uses reflection to reach a class or a member at run time",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Ljava/lang/Class;",
+          "name": "forName"
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "Reflection is used by ordinary frameworks, by dependency-injection libraries and by code that supports optional features. It is reported because it hides the target of a call from a static reader, not because it is a defect. The severity is low for that reason."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the method was read from the bytecode of the analysed DEX file. The class that is looked up is not resolved, so the target of the call is not part of the observation."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files, so the reference to the reflection API is an observation about the code.",
+      "false_positives": [
+        "A dependency-injection or a serialization framework that reflects over its own classes.",
+        "A compatibility shim that looks up a class that only exists on some platform versions."
+      ],
+      "remediation": "Check every reflective call site and confirm that the class or the member it resolves to is a constant and not a value that came from outside the application.",
+      "references": {
+        "masvs": [],
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_reflection_is_reported",
+        "worker/tests/test_static_engine.py::test_an_application_without_reflection_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-004",
+      "version": "1.0.0",
+      "title": "The application requests a broken or obsolete cipher algorithm",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Ljavax/crypto/Cipher;",
+          "name": "getInstance",
+          "constants": [
+            "DES",
+            "DESEDE",
+            "RC2",
+            "RC4",
+            "BLOWFISH",
+            "IDEA",
+            "SEED"
+          ]
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "DES and RC4 are broken: neither provides the security their use implies. The rule matches the *request* of such an algorithm, so the severity is medium: the algorithm is requested, and whether it protects sensitive data is for the analyst to establish."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the factory method was read from the bytecode, and the algorithm name is a constant in the instruction stream. The rule does not follow the data that is encrypted with it."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files. The transformation string that is passed to the cipher factory is read from the same instruction stream when it is a constant, so the algorithm name in the finding is the one the code actually requests.",
+      "false_positives": [
+        "A legacy algorithm that is only used to read an old, already-encrypted data format that is being migrated.",
+        "An algorithm that is requested by a bundled library and never used by the application itself."
+      ],
+      "remediation": "Replace the algorithm with a current one (AES-GCM or ChaCha20-Poly1305) and migrate the data that the old algorithm protected.",
+      "references": {
+        "cwe": [
+          "CWE-327"
+        ],
+        "masvs": [
+          "MASVS-CRYPTO-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0013"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_broken_cipher_is_reported",
+        "worker/tests/test_static_engine.py::test_a_current_cipher_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-005",
+      "version": "1.0.0",
+      "title": "The application requests an obsolete message digest",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Ljava/security/MessageDigest;",
+          "name": "getInstance",
+          "constants": [
+            "MD2",
+            "MD4",
+            "MD5",
+            "SHA1"
+          ]
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "MD5 and SHA-1 are still widely used for content addressing, for cache keys and for non-adversarial checksums, where they are not broken in a way that matters. They are broken as a collision-resistant primitive, so the finding asks for a review of the use rather than asserting a weakness."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the factory method was read from the bytecode and the algorithm name is a constant in the instruction stream. The rule does not claim that the digest is used where a collision-resistant digest is required."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files, and the algorithm name is read from the same stream when it is a constant.",
+      "false_positives": [
+        "A checksum over a downloaded file that is verified against a digest the server signs separately.",
+        "A cache key or a content-addressed identifier.",
+        "A digest that is used inside a bundled library for a purpose that does not need collision resistance."
+      ],
+      "remediation": "Use SHA-256 or stronger for every use that needs collision resistance, and keep the obsolete digests only where a non-adversarial checksum is meant.",
+      "references": {
+        "cwe": [
+          "CWE-327"
+        ],
+        "masvs": [
+          "MASVS-CRYPTO-1"
+        ],
+        "mastg": [
+          "MASTG-TEST-0061"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_an_obsolete_digest_is_reported",
+        "worker/tests/test_static_engine.py::test_a_current_digest_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-006",
+      "version": "1.0.0",
+      "title": "The application exposes a Java object to a WebView through a JavaScript interface",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Landroid/webkit/WebView;",
+          "name": "addJavascriptInterface"
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "A JavaScript interface gives JavaScript running in the WebView a handle on a Java object. On its own that is not an exposure: the object may expose nothing. The rule reports the registration and asks for a review, so the severity is low."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the method was read from the bytecode of the analysed DEX file. The rule does not resolve which object is registered and does not claim that the object exposes anything sensitive."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files, so the registration of the interface is an observation about the code.",
+      "false_positives": [
+        "An interface whose methods take no argument and return nothing.",
+        "A WebView that only ever loads content that the application itself ships."
+      ],
+      "remediation": "Expose the smallest possible interface, annotated with @JavascriptInterface, and never let it reach a method that can change the state of the application. Load the WebView content over HTTPS only.",
+      "references": {
+        "cwe": [
+          "CWE-749"
+        ],
+        "masvs": [
+          "MASVS-PLATFORM-2"
+        ],
+        "mastg": [
+          "MASTG-TEST-0033"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_javascript_interface_is_reported",
+        "worker/tests/test_static_engine.py::test_an_application_without_a_javascript_interface_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-007",
+      "version": "1.0.0",
+      "title": "The application enables JavaScript in a WebView and exposes a JavaScript interface",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference_combination",
+        "parameters": {
+          "scope": "artifact",
+          "references": [
+            {
+              "class": "Landroid/webkit/WebView;",
+              "name": "setJavaScriptEnabled"
+            },
+            {
+              "class": "Landroid/webkit/WebView;",
+              "name": "addJavascriptInterface"
+            }
+          ]
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "medium",
+        "rationale": "JavaScript execution and an exposed Java object together are the precondition of the common WebView exploitation pattern: script in the WebView reaches a Java method. Neither half is dangerous on its own, which is why the rule needs both signals, and the combination is why the severity is medium."
+      },
+      "confidence": {
+        "evidence_strength": "corroborated",
+        "rationale": "Two independent invocations were read from the bytecode of the analysed artifact. They are not necessarily in the same method or in the same WebView, so the observation is a combination within the artifact rather than a proven reachable path, and the finding says so."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The rule requires both signals to be present in the analysed artifact. It deliberately does not claim that the two calls are in the same method or that the WebView loads untrusted content: those are questions for the analyst and for the dynamic phases.",
+      "false_positives": [
+        "A WebView that only ever loads content that the application ships and that never contains untrusted input.",
+        "The two calls belong to two different features of the application and are never combined."
+      ],
+      "remediation": "Do not enable JavaScript in a WebView that loads content the application does not control. When it is unavoidable, keep the exposed interface minimal, do not expose privileged methods, and load the content over HTTPS.",
+      "references": {
+        "cwe": [
+          "CWE-749"
+        ],
+        "masvs": [
+          "MASVS-PLATFORM-2"
+        ],
+        "mastg": [
+          "MASTG-TEST-0031",
+          "MASTG-TEST-0033"
+        ]
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_javascript_enabled_together_with_an_interface_is_reported",
+        "worker/tests/test_static_engine.py::test_a_javascript_interface_without_javascript_enabled_is_not_reported"
+      ]
+    },
+    {
+      "id": "DT-API-008",
+      "version": "1.0.0",
+      "title": "The application reads a hardware identifier of the device",
+      "category": "bytecode",
+      "review_status": "stable",
+      "source": "droidtrace-first-party",
+      "detection": {
+        "detector": "api_reference",
+        "parameters": {
+          "class": "Landroid/telephony/TelephonyManager;",
+          "name": "getDeviceId"
+        }
+      },
+      "required_facts": [
+        "api_references"
+      ],
+      "severity": {
+        "normalized": "low",
+        "rationale": "A hardware identifier is a stable value that can link the installations of one person together, and reading it is restricted on recent platform versions. It is reported as review context; the severity is low because the rule does not establish that the value is transmitted anywhere."
+      },
+      "confidence": {
+        "evidence_strength": "single_source",
+        "rationale": "The invocation of the method was read from the bytecode of the analysed DEX file. The rule does not follow the value, so it does not claim that the identifier leaves the device."
+      },
+      "evidence_classification": "observed",
+      "rationale": "The invoked methods are read from the instruction stream of the analysed DEX files, so the read of the identifier is an observation about the code.",
+      "false_positives": [
+        "A fraud-detection or a device-binding feature that legitimately needs the identifier.",
+        "A library that reads the identifier for its own analytics and never gives it to the application."
+      ],
+      "remediation": "Prefer a resettable identifier that the user can control, such as the advertising identifier, and do not send a hardware identifier off the device unless the feature genuinely requires it.",
+      "references": {
+        "cwe": [
+          "CWE-200"
+        ],
+        "masvs": [
+          "MASVS-PRIVACY-1"
+        ],
+        "mastg": []
+      },
+      "evidence": {
+        "types": [
+          "dex"
+        ],
+        "location": "dex_method",
+        "requires_location": true
+      },
+      "tests": [
+        "worker/tests/test_static_engine.py::test_a_hardware_identifier_read_is_reported",
+        "worker/tests/test_static_engine.py::test_an_application_without_a_hardware_identifier_read_is_not_reported"
+      ]
+    }
+  ]
+}

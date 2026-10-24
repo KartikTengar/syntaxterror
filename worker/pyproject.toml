@@ -38,3 +38,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 droidtrace = ["py.typed"]
+droidtrace_static_rules = ["*.json"]

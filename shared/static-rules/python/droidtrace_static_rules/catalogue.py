@@ -25,9 +25,8 @@ Two properties matter and are enforced by the loader:
    reports and the UI read the presentation, the engine reads the detection.
 
 The catalogue is the source of truth in ``shared/static-rules``. It is
-published into the backend and the worker by
-``scripts/generate_static_rules.py``; the copies are generated and never
-hand-edited.
+published into the worker package by ``scripts/sync_static_rules.py``; the
+copies are generated and never hand-edited.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 

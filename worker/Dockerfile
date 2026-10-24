@@ -41,7 +41,9 @@ RUN mkdir -p /app/engines \
        > /app/engines/droidtrace-dynamic-trace \
     && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.yara_runner "$@"\n' \
        > /app/engines/droidtrace-yara \
-    && chmod 0555 /app/engines/droidtrace-harness /app/engines/droidtrace-androguard /app/engines/apkid /app/engines/droidtrace-dynamic-trace /app/engines/droidtrace-yara
+    && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.static_runner "$@"\n' \
+       > /app/engines/droidtrace-static \
+    && chmod 0555 /app/engines/droidtrace-harness /app/engines/droidtrace-androguard /app/engines/apkid /app/engines/droidtrace-dynamic-trace /app/engines/droidtrace-yara /app/engines/droidtrace-static
 
 # ---------------------------------------------------------------------------
 # Quark Engine runs in its own environment.

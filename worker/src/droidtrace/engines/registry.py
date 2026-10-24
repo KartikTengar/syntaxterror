@@ -47,6 +47,7 @@ from droidtrace.engines.adapters.apkid import ApkidAdapter
 from droidtrace.engines.adapters.dynamic_trace import DynamicTraceAdapter
 from droidtrace.engines.adapters.generic import GenericAdapter
 from droidtrace.engines.adapters.quark import QuarkAdapter
+from droidtrace.engines.adapters.static import StaticAdapter
 from droidtrace.engines.adapters.yara import YaraAdapter
 from droidtrace.engines.base import EngineAdapter
 from droidtrace.logging import get_logger
@@ -75,6 +76,9 @@ QUARK_PATH = ENGINE_BIN_DIR / "quark"
 
 #: The bounded YARA runner. The active rule pack is attached per task.
 YARA_PATH = ENGINE_BIN_DIR / "droidtrace-yara"
+
+#: The first-party static analysis runner (Phase 05).
+STATIC_PATH = ENGINE_BIN_DIR / "droidtrace-static"
 
 #: The rule set of Quark Engine, installed in the worker image.
 QUARK_RULES_DIR = Path(worker_settings.QUARK_RULES_DIR)
@@ -198,8 +202,18 @@ ENGINE_REGISTRY: dict[str, EngineSpec] = {
     "certificates": _declared("certificates", "1.0", "Signing certificate analysis"),
     "sca": _declared("sca", "1.0", "Dependency and known-vulnerability matching"),
     "evasion": _declared("evasion", "1.0", "Concealment and evasion heuristics"),
-    "droidtrace-static": _declared(
-        "droidtrace-static", "1.0", "Static manifest, resource, bytecode and security rules"
+    "droidtrace-static": EngineSpec(
+        name="droidtrace-static",
+        version="1.0.0",
+        integration="integrated",
+        executable=STATIC_PATH,
+        ruleset_version="droidtrace-static-rules-1.0.0",
+        description=(
+            "First-party static analysis: manifest, resource, DEX API-reference and "
+            "indicator rules from the versioned catalogue, run through a supervised "
+            "runner program."
+        ),
+        adapter=StaticAdapter(STATIC_PATH, version="1.0.0"),
     ),
     "zip_inventory": _declared(
         "zip_inventory", "1.0", "Safe ZIP inventory and anomaly analysis (Phase 07 Slice A)"

@@ -44,6 +44,7 @@ def test_the_real_engines_are_integrated_and_the_others_are_declared() -> None:
     assert registry.integrated_engines() == [
         "androguard",
         "apkid",
+        "droidtrace-static",
         "dynamic-trace",
         "harness",
         "quark",

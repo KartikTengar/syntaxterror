@@ -2,9 +2,9 @@
 
 This package is the **shared, validated** representation of the rule
 catalogue that the first-party static engine evaluates. It lives in
-``shared/static-rules/python`` and is published into the backend and the
-worker by ``scripts/generate_static_rules.py``; the copies are generated and
-never hand-edited (ADR-001).
+``shared/static-rules/python`` and is published into the worker package by
+``scripts/sync_static_rules.py``; the copies are generated and never
+hand-edited (ADR-001).
 
 The catalogue itself is a JSON document. Its digest is recorded in every raw
 report, so a finding can always be traced back to the exact rule set that

@@ -53,6 +53,7 @@ unfixable = ["N"]
 "scripts/validate_monitoring.py" = ["T201"]
 "scripts/verify_monitoring_live.py" = ["T201"]
 "scripts/worker_drain_drill.py" = ["T201"]
+"scripts/sync_static_rules.py" = ["T201"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -111,6 +112,10 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["backend/tests", "worker/tests"]
+# The cross-component quality tests import ``tests.quality.*``. Adding the
+# repository root to ``sys.path`` lets them be collected with plain
+# ``pytest tests/quality`` instead of requiring ``PYTHONPATH=.``.
+pythonpath = ["."]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
