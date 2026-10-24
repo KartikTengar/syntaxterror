@@ -134,6 +134,14 @@ jobs:
       - name: Test worker (pytest)
         run: uv run --project worker pytest worker/tests -v --tb=short
 
+      # The synthetic Phase 15 fixture bytes are deliberately gitignored. Generate
+      # them from the reviewed source before running the benchmark/security suite.
+      # They are never committed and contain no third-party APKs.
+      - name: Generate deterministic Phase 15 fixtures
+        run: |
+          PYTHONPATH="tests:worker/src:shared/evidence-contracts/python:shared/static-rules/python${PYTHONPATH:+:${PYTHONPATH}}" \
+            uv run --project worker python -c "from tests.quality.corpus import materialize_corpus; materialize_corpus()"
+
       # Phase 15's cross-component harness: fuzz, security, corpus and the
       # deterministic benchmark. It lives outside the component testpaths, so
       # it needs its own step to be enforced rather than merely available.
