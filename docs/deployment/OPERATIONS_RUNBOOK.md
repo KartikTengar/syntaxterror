@@ -11,10 +11,10 @@ a mode-600 local file.
 ## 1. Health and identity checks
 
 ```bash
-# API: liveness (GET, no auth) and dependency health (auth required)
+# API: liveness and dependency health. Both are public by design; the
+# dependency summary exposes state labels and the version, never case data.
 curl -fsS https://droidtrace-api.onrender.com/health/live
-curl -fsS -H "X-API-Key: $DROIDTRACE_API_KEY" \
-  https://droidtrace-api.onrender.com/api/v1/health
+curl -fsS https://droidtrace-api.onrender.com/api/v1/health
 
 # Worker: liveness and readiness (heartbeat file younger than 90 s)
 curl -fsS https://droidtrace-worker.onrender.com/health/live
@@ -33,6 +33,11 @@ Expected API dependency health:
 `artifact_store` is `healthy` when the bucket exists; the adapter creates it if
 the storage service came back with an empty volume. A healthy store does **not**
 mean earlier objects survived a restart (see the durability table).
+
+`/api/v1/health` requires no credential: it answers operator/UI readiness
+questions with state labels and the service version only. If a policy requires
+dependency states to be private, gate this path at the reverse proxy; keep
+`/health/live` reachable so the platform probe keeps working.
 
 ## 2. Analyst sign-in smoke test
 

@@ -48,8 +48,7 @@ describe("server-side sessions", () => {
     // one: the final character can encode only padding bits, so changing it
     // may decode to the same bytes and leave the ciphertext intact.
     const replacement = record.id[3] === "a" ? "b" : "a";
-    const changed =
-      record.id.slice(0, 3) + replacement + record.id.slice(4);
+    const changed = record.id.slice(0, 3) + replacement + record.id.slice(4);
     expect(getSession(changed)).toBeNull();
   });
 

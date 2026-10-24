@@ -26,7 +26,7 @@ Commands are reproducible from `docs/deployment/OPERATIONS_RUNBOOK.md`.
 
 | Check | Command | Observed result |
 |-------|---------|-----------------|
-| API dependency health | `GET /api/v1/health` with an analyst key | `{"status":"ok","services":{"database":"healthy","redis":"healthy","artifact_store":"healthy"}}` on commit `7d37bc4` |
+| API dependency health | `GET /api/v1/health` (public; state labels only) | `{"status":"ok","services":{"database":"healthy","redis":"healthy","artifact_store":"healthy"}}` on commit `7d37bc4` |
 | Worker liveness / readiness | `GET /health/live`, `/health/ready` | `200 {"status": "ok"}` / `200 {"status": "ready"}` |
 | Storage liveness | `GET /minio/health/live` | `200` |
 | Unauthenticated API | `GET /api/v1/cases` with no session | `401 unauthenticated` |
@@ -191,6 +191,13 @@ changed. `REDIS_TLS` is additive and defaults to the previous behaviour.
    message allowance are not sized for production evidence volumes.
 6. **Package signatures.** Package verification is SHA-256 content integrity
    only; `signed: false`. It does not establish who produced the package.
+7. **Hosted worker isolation is weaker than local.** The Render worker has
+   outbound network access to the managed Redis, API and object store, and
+   Render does not enforce a read-only root filesystem. It still runs non-root,
+   has no Docker socket and may only execute fixed engine programs. The local
+   Compose profile (`network_mode: none`, read-only rootfs) remains the stronger
+   configuration; the hosted deployment is a demo, not a production isolation
+   claim.
 
 ## 6. Security review of the changes
 
@@ -199,9 +206,13 @@ changed. `REDIS_TLS` is additive and defaults to the previous behaviour.
   files outside the repository.
 - The frontend has no API key; sessions remain httpOnly, SameSite=strict and
   encrypted with a 64-hex secret.
-- The worker still runs non-root with a read-only application tree; only
-  `/tmp/droidtrace-scratch` is writable. The health server adds no privileged
-  operation.
+- The worker runs as a non-root user and the application tree is root-owned;
+  the orchestrator's scratch directory is `/tmp/droidtrace-scratch`. Render does
+  **not** enforce a read-only root filesystem or block egress: the hosted worker
+  must reach managed Redis, the API and the object store. The local Compose
+  profile keeps `network_mode: none` and a read-only rootfs; the hosted topology
+  is weaker and is labelled a demo, not a production isolation claim. The worker
+  has no Docker socket.
 - `REDIS_TLS` strengthens transport security for the hosted queue and leaves
   local development unchanged.
 - The object-store retry policy retries only idempotent or content-addressed

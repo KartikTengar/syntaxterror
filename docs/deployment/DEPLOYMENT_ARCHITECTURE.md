@@ -52,6 +52,29 @@ Trust boundaries:
 - The API and worker talk to the artifact store over its public HTTPS endpoint.
   No Docker socket, no host network.
 
+### 2.1 Hosted isolation trade-off
+
+The local Compose profile runs the worker with `network_mode: "none"`, a
+read-only root filesystem and an in-network queue/store. That topology cannot be
+reproduced on Render's free tier: the worker must reach the managed Upstash
+Redis, the public API and the public RustFS endpoint, and Render does not expose
+a read-only-root-filesystem control.
+
+What still holds on the hosted worker:
+
+- it runs as the non-root `appuser`;
+- it has no Docker socket and cannot spawn containers;
+- every engine program comes from the fixed `/app/engines` directory (mode
+  `0555`), and a request names an engine, never a path;
+- the application tree is root-owned; only the scratch area and the user's home
+  are writable by the runtime user.
+
+What is weaker: outbound egress is not filtered, and the root filesystem is not
+mounted read-only. The hosted deployment is therefore a **demo environment**,
+not a production isolation claim. Restoring the local guarantees requires a
+private network with an allow-list and a platform that supports read-only
+rootfs.
+
 ## 3. Configuration contract
 
 Names only; values live in the provider dashboards and are never committed.
