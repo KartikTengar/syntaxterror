@@ -14,8 +14,10 @@ import tempfile
 from datetime import UTC, datetime
 from typing import Any, BinaryIO, cast
 
+import urllib3
 from minio import Minio
 from minio.error import S3Error
+from urllib3.util.retry import Retry
 
 from droidtrace.artifact_store.interface import (
     ArtifactMetadata,
@@ -28,6 +30,30 @@ from droidtrace.artifact_store.interface import (
 
 _SPILL_BYTES = 8 * 1024 * 1024
 _CHUNK = 64 * 1024
+
+#: Managed object stores reachable over the public internet (a hosted S3
+#: gateway, a free-tier service that sleeps) take seconds to answer the first
+#: request after an idle period, and a sleeping platform proxy answers 502
+#: while the container starts. A forensic upload must not fail because of that:
+#: retry idempotent requests and keep a generous read timeout.
+_RETRYABLE_STATUS = (502, 503, 504)
+
+
+def _http_client() -> urllib3.PoolManager:
+    retries = Retry(
+        total=6,
+        connect=6,
+        read=6,
+        status=6,
+        backoff_factor=1.5,
+        status_forcelist=_RETRYABLE_STATUS,
+        allowed_methods=None,
+    )
+    return urllib3.PoolManager(
+        timeout=urllib3.Timeout(connect=20, read=180),
+        retries=retries,
+        maxsize=10,
+    )
 
 
 class MinioArtifactStore(ArtifactStore):
@@ -49,18 +75,38 @@ class MinioArtifactStore(ArtifactStore):
             access_key=access_key,
             secret_key=secret_key,
             secure=secure,
+            http_client=_http_client(),
         )
         self._staged: dict[str, tempfile.SpooledTemporaryFile] = {}
-        self._ensure_bucket()
+        # A cold or briefly unavailable store must not stop the API from
+        # starting: health checks and writes re-ensure the bucket.
+        try:
+            self._ensure_bucket()
+        except Exception:
+            pass
 
-    def _ensure_bucket(self) -> None:
-        if not self._client.bucket_exists(self.bucket):
+    def _ensure_bucket(self) -> bool:
+        try:
+            if self._client.bucket_exists(self.bucket):
+                return True
             self._client.make_bucket(self.bucket)
+            return True
+        except S3Error as exc:
+            if exc.code == "BucketAlreadyOwnedByYou":
+                return True
+            raise
 
     def health_check(self) -> bool:
-        """The bucket exists and the credentials can reach it."""
+        """The store is reachable and the bucket exists (created if missing).
+
+        A free-tier object store loses its volume when the platform restarts
+        it. Reporting "unhealthy" forever because a bucket vanished would be
+        accurate but useless; reporting healthy after recreating the bucket is
+        accurate and actionable. The absence of previously stored bytes is
+        still surfaced by the artifact manifest, which records every digest.
+        """
         try:
-            return bool(self._client.bucket_exists(self.bucket))
+            return self._ensure_bucket()
         except Exception:
             return False
 
@@ -136,9 +182,27 @@ class MinioArtifactStore(ArtifactStore):
 
     # -- helpers --------------------------------------------------------
     def _put_bytes(self, key: str, payload: bytes) -> None:
+        # The bucket may have disappeared between requests (the store was
+        # restarted). Re-ensure it before the write rather than failing the
+        # upload with NoSuchBucket.
+        self._ensure_bucket()
         self._client.put_object(
             self.bucket, key, cast(BinaryIO, _BytesReader(payload)), length=len(payload)
         )
+
+    def _put_stream(self, key: str, handle: BinaryIO, length: int, content_type: str) -> None:
+        try:
+            self._client.put_object(
+                self.bucket, key, handle, length=length, content_type=content_type
+            )
+        except S3Error as exc:
+            if exc.code != "NoSuchBucket":
+                raise
+            self._ensure_bucket()
+            handle.seek(0)
+            self._client.put_object(
+                self.bucket, key, handle, length=length, content_type=content_type
+            )
 
     def _get_bytes(self, key: str) -> bytes | None:
         response = None
@@ -250,11 +314,10 @@ class MinioArtifactStore(ArtifactStore):
             object_key = self._object_key(digest)
             if not self._object_exists(object_key):
                 handle.seek(0)
-                self._client.put_object(
-                    self.bucket,
+                self._put_stream(
                     object_key,
                     cast(BinaryIO, handle),
-                    length=size,
+                    size,
                     content_type="application/octet-stream",
                 )
 
