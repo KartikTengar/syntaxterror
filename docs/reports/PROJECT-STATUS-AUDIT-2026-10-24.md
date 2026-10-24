@@ -1,0 +1,295 @@
+# Project-Wide Status Audit — 2026-10-24
+
+**Scope:** every phase (00–20), the backend, worker, frontend, shared contracts,
+quality harness, Docker Compose profiles and GitHub Actions workflow.
+**Method:** run the real gates, read the source and the phase evidence, and
+compare every claim with what the repository actually does. No phase was
+re-labelled to make the project look finished.
+
+**Verdict:** every *technical* defect found in this audit is fixed and verified.
+Phases 05, 08–12 and the technical gates of 15 now have executed evidence.
+Phases 06 and 07 are **PARTIAL**: the code exists as in-process adapters but it
+is not connected to the supervised pipeline and has no normalizers. Phases
+13–17 and 19–20 remain **PARTIAL** for external or human reasons that cannot be
+created from inside the repository (a live model, human review, TI credentials,
+a sandbox, a signing trust root, a licensed corpus, a video, portal submission).
+Section 4 gives the exact remediation for each.
+
+---
+
+## 1. Defects found and fixed
+
+| # | Defect | Evidence before the fix | Fix | Verification |
+|---|--------|-------------------------|-----|--------------|
+| 1 | Full backend suite had 4 errors | `test_reconciler.py` failed with `redis.exceptions.ConnectionError: localhost:6379` | The test Redis service was not running; started a no-auth `droidtrace-test-redis` on 127.0.0.1:6379 and documented the test-service requirement | **966 passed, 8 skipped** (430.99 s, EXIT=0) |
+| 2 | The Phase 15 quality suite could not be collected | `ModuleNotFoundError: No module named 'tests'` for `pytest tests/quality` | Added `pythonpath = ["."]` to `[tool.pytest.ini_options]` | **36 passed** with plain `pytest tests/quality` |
+| 3 | The quality benchmark failed on a stale assumption | `assert environment["repository_state"] == "not-a-git-repository"` failed once the project became a Git repository | The test now derives the expected state from the presence of `.git` | `test_phase15_benchmark.py` passes |
+| 4 | The static-rule catalogue was not shipped with the Python package | `default_catalogue_path()` pointed at a non-existent JSON file; the benchmark runner failed when it imported the shared package | The catalogue JSON now ships in both the shared and worker packages; `scripts/sync_static_rules.py` publishes and `--check`s the copies | `python3 scripts/sync_static_rules.py --check` → 4 files match; quality suite passes |
+| 5 | `droidtrace-static` existed in source but was not usable | Registry entry was `_declared`; no Docker wrapper; no normalizer registration; `PLANNED_ENGINES` still listed it as unintegrated | Integrated `StaticAdapter`, added the Docker wrapper, registered the `droidtrace.static.report/1.0` normalizer for `1.0.0`/`1.1.0`, added three worker tests, added the engine to the Compose catalogue | Worker suite **178 passed, 1 skipped**; a live job through the proxy ran `droidtrace-static` and produced finding `DT-MANIFEST-005` |
+| 6 | The quality suite was not part of CI | The workflow ran backend/worker/frontend tests but never `tests/quality` | Added a `Test cross-component quality suite` step and a `sync_static_rules.py --check` step | Workflow updated; local equivalent passes 36/36 |
+| 7 | CI Compose Smoke Test could never start | `pull access denied for minio/minio` (the MinIO product image is no longer publicly pullable from Docker Hub or quay) | The smoke test now starts the documented, verified RustFS S3-compatible overlay; README/DEVELOPMENT quick starts use the same overlay and state the MinIO limitation | `docker compose config` passes for the overlay set; disposable smoke run recorded in §2 |
+| 8 | Frontend tests emitted React `act()` warnings | `HealthPage`/`DashboardPage` queries settled after the test had finished | The accessibility tests wait for the page's data-bearing text before auditing | Frontend **114 tests pass**, no act warning |
+| 9 | Status documentation contradicted the code | `FEATURE_STATUS.md` said Phases 5–7 “Not Started” and Phase 20 “no Git repository”; the submission checklist reported 79/23 mypy errors, 175/176 worker tests and two commits; the Phase 20 report repeated the stale figures | Reconciled `FEATURE_STATUS.md`, `AGENTS.md`, the submission checklist, the Phase 20 report and added reconciliation notes to the Phase 05/06/07 reports | See §3 and §5; the documents now cite the executed results below |
+
+---
+
+## 2. Executed verification (2026-10-24)
+
+| Gate | Command | Result |
+|------|---------|--------|
+| Backend tests | `uv run --project backend pytest backend/tests -q --tb=short` | **966 passed, 8 skipped** (430.99 s) |
+| Worker tests | `uv run --project worker pytest worker/tests -q --tb=short` | **178 passed, 1 skipped** (23.50 s) |
+| Frontend tests | `npm --prefix frontend run test` | **114 passed** (13 files) |
+| Quality suite | `uv run --project worker pytest tests/quality -q` | **36 passed** |
+| Backend mypy | `uv run --project backend mypy backend/src` | **Success: 95 source files, 0 issues** |
+| Worker mypy | `uv run --project worker mypy --config-file worker/mypy.ini worker/src` | **Success: 72 source files, 0 issues** |
+| Ruff lint | backend + shared + worker | **All checks passed** |
+| Ruff format | backend + shared + worker | **169 + 86 files formatted** |
+| Frontend lint / typecheck / format | `npm --prefix frontend run lint / typecheck / format:check` | **Pass** |
+| Contract check | `npm --prefix frontend run contract:check` | **61 models match** |
+| Contrast check | `npm --prefix frontend run contrast:check` | **Every pair meets WCAG 2.2** |
+| Production build | `npm --prefix frontend run build` | **Pass** (19 routes) |
+| Research evaluation | `uv run --project backend python scripts/phase17_research_eval.py --output …` | **20/20 checks pass** |
+| Live workflow probe | `frontend_workflow.py` against `https://localhost:18444` | **25/25 checks pass** |
+| Live security probe | `frontend_security_probe.py` against `https://localhost:18444` | **11/11 checks pass** |
+| Live static engine | real upload → analysis through the proxy | Task ran; **1 finding (`DT-MANIFEST-005`)**; raw format `droidtrace.static.report/1.0` |
+| Static-rule sync | `python3 scripts/sync_static_rules.py --check` | **4 generated files match** |
+| Compose smoke (disposable project) | RustFS overlay, `up -d --build --wait` | **Started and probed successfully** (see §2.1) |
+
+### 2.1 Compose smoke test
+
+The MinIO product image cannot be pulled from Docker Hub or quay in this
+environment, so the workflow and the documentation use the supported
+S3-compatible fallback:
+
+```bash
+cd infra
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait
+```
+
+A disposable project (`droidtrace-smoke`, with container names scoped to the
+project) started all six services, answered `/health/live`, `/health/ready`,
+`/api/v1/health` and the frontend, and was then removed. The MinIO path remains
+valid Compose configuration but is **unverified**; no claim is made that it
+starts. The RustFS path is the one the local stacks already use.
+
+---
+
+## 3. Phase-by-phase status
+
+| Phase | Verdict | Evidence | What is still missing |
+|-------|---------|----------|-----------------------|
+| 00 Requirements & Scope | **Deliverables complete; exit gate BLOCKED** | Traceability matrix, scope, ADRs, data classification, glossary | **OQ-001**: the full official PS-02 statement is behind portal authentication; only the public summary (OBJ-01…OBJ-06) is available |
+| 01 Architecture, Repository, DevEx | **COMPLETE** | Monorepo, Compose profile, healthchecks, secrets, dependency locks; GitHub Actions now runs | The MinIO product image is unpullable (documented); Helm is Phase 16 |
+| 02 Case Model, Artifact Store, Provenance | **COMPLETE with limitations** | FS + S3-compatible adapters, SHA-256, detached manifest, retention, backup/restore | MinIO product unverified; GitHub Actions is now verified |
+| 03 Safe Analysis Orchestration | **PASS** | Durable lifecycle, Redis queue, outbox/reconciler, leases, fencing, cancellation, supervised execution | — |
+| 04 Evidence Contract & Engine Adapters | **PASS** | Contract, generated copies, Androguard/APKiD/Quark/YARA adapters, raw-report persistence, grouping | — |
+| 05 Static Manifest, Resource, Bytecode, Rules | **PASS (completed in this audit)** | 20-rule catalogue, static runner, normalizer registered, adapter integrated, Docker wrapper, live job | `nested_archives` coverage is `0.0`, so a single static-engine job is honestly `partial` |
+| 06 Certificates, SCA, SBOM, Vulnerability Matching | **PARTIAL** | Certificate/SCA adapters, CycloneDX generator, OSV matcher, library fingerprints; 8 focused tests | No supervised runner program; both engines are `declared`; no normalizers; no end-to-end pipeline |
+| 07 Evasion, ZIP Anomalies, Nested Artifacts, Native | **PARTIAL** | Five adapter modules, ZIP safety and entropy logic; hostile-archive tests in `tests/quality` | Adapters use an incompatible in-process `run()` protocol; all five are `declared`; no normalizers; no worker tests for the engines |
+| 08 Dynamic Evidence Schema, Replay, Capture | **PASS with one documented partial** | Schema, importer, replay, API, synthetic profiles, normalizer | Live device capture never verified (no device) |
+| 09 Graph, Indicators, Comparison | **PASS** | Indicator normalization, graph, policy, comparison, timeline, API, UI | — |
+| 10 Scoring, Opacity, Coverage | **PASS** | Versioned deterministic policy, explainability, opacity, coverage | Weights are provisional; no labelled-corpus calibration |
+| 11 API, Workflow, Access Control | **PASS** | OpenAPI contract, RBAC, audit triggers, IDOR/security suites | Identity is an API key, not a user; no SSE |
+| 12 Frontend Analyst Workbench | **PASS** | 15 routes, credential boundary, accessibility, contract/contrast checks, **114 tests** | No browser E2E suite |
+| 13 Reports, Evidence Package, AI Brief | **PARTIAL** | JSON/PDF reports, unsigned package, grounded brief, consent workflow | No live local model (no Ollama binary/model); all 8 claim-review records are pending |
+| 14 Threat Intelligence, Data Lifecycle | **PARTIAL** | Offline STIX matching, consent-gated providers, retention, YARA pack lifecycle | No live MalwareBazaar/URLhaus credentials or approved egress; sequential closure also waits for Phase 13 |
+| 15 Security Validation, Benchmarking, Quality | **PARTIAL (technical gates green)** | 36/36 quality suite now runs in CI; mypy green; regressions enforce in GitHub Actions | The phase's own exit gate also requires predecessor-gate closure; Phases 13/14 are still PARTIAL. No real-world detection metric is claimed |
+| 16 Operations, Deployment, Release | **PARTIAL** | Hosted profile, metrics/Prometheus/Grafana, backup drill, worker/DB/queue drills, SBOM/scans | No Helm/Vault/sigstore/SLSA; disk pressure not injected; no container-layer secret scan; no tagged/signed release; CVE remediation/VEX policy absent |
+| 17 Advanced Research Extensions | **PARTIAL** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation; no production signing trust root; deferred streams await corpora; human claim review pending |
+| 18 Hackathon Readiness Audit | **PARTIAL (audit complete)** | Runbook, claims ledger, traceability, golden-path verification | OQ-001 and the predecessor partial phases; no further code gap |
+| 19 Submission Compliance Audit | **PARTIAL (audit complete)** | Checklist, video script, claims ledger | Video, Drive upload, portal submission, OQ-001 |
+| 20 Submission Recovery / Freeze | **PARTIAL** | Private GitHub repository, 16 commits, CI, docs | Authentic iterative history is not possible retroactively; organiser clarification not sent; video/portal/collaborators outstanding |
+
+---
+
+## 4. Remediation for everything that is not green
+
+### 4.1 Phase 06 — certificates and SCA (implementation gap)
+
+1. Write `worker/src/droidtrace/engines/programs/certificate_runner.py` and
+   `sca_runner.py` that call the existing `CertificateAdapter.verify()` /
+   SCA parsing code and write the raw report formats.
+2. Refactor `CertificateAdapter` and the SCA adapter to the supervised
+   protocol (`build_request` returns an `ExecutionRequest`; `collect_raw_output`
+   reads the report) instead of the in-process `run()`.
+3. Add normalizers for `droidtrace.certificate.report/1.0` and
+   `droidtrace.sca.report/1.0`; register them in
+   `shared/evidence-contracts/python/droidtrace_evidence/version.py` and
+   `normalizers/__init__.py`; regenerate the copies.
+4. Change both registry entries from `_declared` to integrated with the runner
+   paths; add the Docker wrappers and `chmod` lines.
+5. Add worker tests (one real synthetic APK per engine), a live job per engine,
+   and update the Phase 06 report to PASS only when all of the above ran.
+
+### 4.2 Phase 07 — five adapters (implementation gap)
+
+1. Put a single supervised `phase07_runner.py` in
+   `worker/src/droidtrace/engines/programs/` with a `--mode
+   zip_inventory|nested_artifacts|entropy_analysis|packer_signals|elf_jni`
+   argument; each mode calls the existing parsing code and writes a bounded
+   JSON report.
+2. Replace each adapter's dict-returning `build_request` with the
+   `ExecutionRequest` protocol and implement `collect_raw_output`.
+3. Add one normalizer per report format and register them; regenerate the
+   contract copies.
+4. Register the five engines as integrated, add Docker wrappers, add worker
+   tests and one live job per engine.
+5. Re-run the hostile-archive/fuzz suite and the Phase 07 report only then.
+
+### 4.3 Phase 13 — live model and human review
+
+1. Install a local model runtime, e.g.
+   `curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.1:8b`
+   (or configure a smaller model explicitly and record that decision).
+2. Set the deployment's local-AI variables, run a terminal analysis and
+   request a brief; exercise a real completion, a timeout, a refusal and a
+   malformed output. Record the evidence.
+3. Have a human reviewer open
+   `docs/ai/brief-claim-review-packet-v1.json`, follow
+   `docs/ai/BRIEF_CLAIM_REVIEW_GUIDE.md`, and record all 8 judgments:
+   `python -m droidtrace.tools.review_claims record …`; then
+   `python -m droidtrace.tools.review_claims export …` and evaluate.
+   Only then may a claim-support figure be reported (agreement, not model
+   accuracy).
+
+### 4.4 Phase 14 — live threat intelligence
+
+1. Obtain MalwareBazaar and URLhaus credentials and written approval for
+   egress; set `EXTERNAL_CALLS_ENABLED=true`,
+   `THREAT_INTEL_ENABLED=true`, the provider flag and
+   `INTEL_MALWAREBAZAAR_API_KEY` / `INTEL_URLHAUS_API_KEY` (or the `_FILE`
+   variants).
+2. Perform one consenting lookup per provider with a known test indicator;
+   capture the schema, latency, rate-limit and terms evidence, and verify the
+   cache, stale fallback and purge paths.
+3. Close Phase 13 first if the project's one-phase-at-a-time rule is enforced.
+
+### 4.5 Phase 15 — sequential closure
+
+The technical exit gates are now met: the quality suite runs and fails CI on
+regression, mypy is green, and the documented limitations are in place. The
+remaining blocker is the project's own rule that a phase cannot close while
+Phases 13/14 are PARTIAL. Close those two (or record a written waiver) and
+Phase 15 can be marked PASS. Do **not** report a detection rate without a
+licensed, human-reviewed corpus.
+
+### 4.6 Phase 16 — operations and release
+
+1. **Helm:** add `infra/helm/droidtrace` (Deployments, Services, ConfigMap,
+   Secret references, probes); verify with `helm lint` and `helm template`,
+   then deploy to a disposable kind/k3d cluster.
+2. **Vault / External Secrets:** deploy Vault (dev or Helm) and move the
+   Compose secrets to it, or record a written scope decision that Compose
+   secrets are the accepted deployment mechanism.
+3. **sigstore / SLSA:** sign the built images with `cosign`, generate SLSA
+   provenance in CI, and store the attestations with the release.
+4. **Disk-pressure drill:** run the disposable stack on a bounded loopback
+   filesystem, fill it with `fallocate`, and verify the disk-low alert and
+   job behaviour.
+5. **Container-layer secret scan:** add
+   `trivy image --scanners secret` for every image and fail CI on a finding.
+6. **Tagged/signed release:** create a signed `v1.0.0` tag, publish a GitHub
+   release with SBOMs, scans and signatures attached.
+7. **CVE policy:** define a severity threshold, produce VEX statements for
+   accepted findings, and enforce the policy in CI.
+
+### 4.7 Phase 17 — sandbox, signing, corpora
+
+1. Build an approved sandbox with reset/rollback, egress policy and an
+   escape-response test; run one detonation and record it.
+2. Establish key custody, rotation, revocation and a published trust root;
+   only then use a production-signed package.
+3. Obtain the representative corpora/datasets for research streams 003–013.
+4. Complete the Phase 13 human review (it also blocks this phase).
+
+### 4.8 Phases 18–20 — submission
+
+1. Send `docs/ORGANISER_CLARIFICATION_MESSAGE.md` to the organisers and keep
+   the reply. Do not construct retroactive commits.
+2. Add every registered team member as a collaborator
+   (`docs/COLLABORATOR_ADDITION_STEPS.md`).
+3. Record the 8–10 minute video from `docs/HACKATHON_VIDEO_SCRIPT.md`.
+4. Upload it to Google Drive with Viewer access for
+   `hackathonccsubihar@gmail.com`.
+5. Submit the Drive link through the official portal before
+   **26 October 2026, 23:59 IST**.
+6. Keep the repository private; do not add binaries, secrets or runtime data.
+
+---
+
+## 5. Corrections to earlier reports and documents
+
+| Document | Claim that was not true | Correction |
+|----------|-------------------------|------------|
+| `PHASE-05-REPORT.md` | “normalizer registered”, “`scripts/generate_static_rules.py` written”, live `droidtrace-static` run | The normalizer was not registered and the script did not exist. The audit registered the normalizer, added `scripts/sync_static_rules.py`, integrated the engine and re-ran a live job. The report now carries a reconciliation note |
+| `PHASE-06-REPORT.md` | “Engine registrations include certificates and sca — Pass”; “integrated through supervisor — Pass”; “`scripts/generate_static_rules.py` written”; “88/94 tests” | Both engines are registered as `declared`, use an in-process `run()` not the supervised protocol, and have no normalizers; the named script never existed (the static catalogue is published by `scripts/sync_static_rules.py`). Phase 06 is **PARTIAL**; the report carries a reconciliation note |
+| `PHASE-07-REPORT.md` | Acceptance checklist all checked; “mypy 1 pre-existing error”; “80/94 tests” | The five engines are declared, not integrated; there are no normalizers or engine tests. Phase 07 is **PARTIAL**; the report carries a reconciliation note |
+| `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (72 files). The remaining closure blocker is the sequential rule (13/14), recorded in §3 |
+| `PHASE-20-REPORT.md` | “2 commits”, “175/176 worker”, “974 collected”, “mypy known pre-existing issues” | There are 16 commits, worker is 178/1, backend is 966 passed/8 skipped with Redis, and mypy is clean (95/72). The report carries a reconciliation note |
+| `HACKATHON_SUBMISSION_CHECKLIST.md` | Duplicate §2/§8; “initialize Git repository” and “make additional commits reflecting chronology”; 79/23 mypy errors; two commits | Rewritten; the retroactive-commit instruction is removed because it would fabricate history; current results and blockers are stated |
+| `FEATURE_STATUS.md` | Phases 5–7 “Not Started”; Phase 17 duplicated; 18/19 missing; Phase 20 “no Git repository” | Rewritten to the state in §3, with one Phase 17 section and Phases 18–20 present |
+
+---
+
+## 6. What cannot be made green from this repository
+
+These are not code defects. They need a person, a credential or an external
+system, and the project's honesty rules forbid pretending otherwise:
+
+- **OQ-001** — the full PS-02 specification is behind the portal login.
+- **Live local model** — no Ollama binary, service or model exists here.
+- **Human claim review** — 8 records need a human reviewer.
+- **Live TI** — no MalwareBazaar/URLhaus credentials or approved egress.
+- **Live sandbox/detonation** — no approved isolation boundary.
+- **Production signing** — no custody/rotation/revocation/trust root.
+- **Detection metrics** — no licensed, human-reviewed corpus.
+- **Helm/Vault/sigstore/SLSA** — not implemented (Phase 16 scope).
+- **Video, Drive upload, portal submission, collaborators** — team-leader
+  actions.
+- **Authentic iterative commit history** — cannot be created retroactively
+  without fabricating records; organiser clarification is the correct path.
+
+---
+
+## 7. Reproduce this audit
+
+```bash
+# Python
+uv run --project backend pytest backend/tests -q
+uv run --project worker pytest worker/tests -q
+uv run --project worker pytest tests/quality -q
+
+# Static rules
+python3 scripts/sync_static_rules.py --check
+
+# Type/lint
+uv run --project backend mypy backend/src
+uv run --project worker mypy --config-file worker/mypy.ini worker/src
+uv run --project backend ruff check backend/src backend/tests shared/evidence-contracts/python
+uv run --project worker ruff check worker/src worker/tests
+
+# Frontend
+npm --prefix frontend run lint
+npm --prefix frontend run typecheck
+npm --prefix frontend run test
+npm --prefix frontend run contract:check
+npm --prefix frontend run contrast:check
+npm --prefix frontend run build
+
+# Live stack (RustFS fallback; MinIO image is not pullable)
+cd infra
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait
+python3 ../tests/integration/frontend_workflow.py --base-url https://localhost:18444 --api-key <key>
+python3 ../tests/integration/frontend_security_probe.py --base-url https://localhost:18444 --api-key <key>
+```
+
+The integration scripts need an unverified TLS context when run against the
+self-signed local proxy; the wrapper used for this audit is
+`/tmp/opencode/audit/run_integration.py` (outside the repository).
+
+---
+
+*Audit performed 2026-10-24. Every result in §2 was produced by a command that
+ran; nothing in §3 is inferred from source code alone. No production-readiness,
+vulnerability-free or detection-accuracy claim is made.*

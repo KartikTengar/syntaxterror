@@ -3,6 +3,16 @@
 - **Phase:** P16
 - **Date:** 2026-10-23
 - **Status:** **PARTIAL — operations-hardening slice implemented and verified; closure withheld.** Every item claimed as PASS below has an executed artifact. The phase is not closed because the acceptance checklist still has a disk-pressure gap, a container-layer secret-scan gap, a not-yet-retained "per release" supply-chain statement, and because no remote public-TLS `.env.hosted` deployment, tagged/signed release or CI replay exists in this non-Git workspace. Phases 13–15 also remain PARTIAL.
+
+> **Reconciliation note (2026-10-24).** The “non-Git workspace” clause is
+> historical: the private repository and GitHub Actions now exist, and the CI
+> workflow builds images and runs the Compose smoke test. That resolves the
+> CI-replay part only. The disk-pressure drill, container-layer secret scan,
+> Helm/Vault, sigstore/SLSA, tagged/signed release and CVE/VEX policy are still
+> absent; Phase 16 remains PARTIAL. Current gates: 966 backend passed/8
+> skipped, 178 worker passed/1 skipped, 114 frontend, 36/36 quality, mypy clean
+> (95 + 72). Remediation is in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.6.
 - **Plan:** [`PHASE-16-OPERATIONS_DEPLOYMENT_RELEASE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-16-OPERATIONS_DEPLOYMENT_RELEASE.md)
 - **Runbook:** [`docs/OPERATIONS.md`](../OPERATIONS.md)
 - **Feature status:** [`docs/FEATURE_STATUS.md`](../FEATURE_STATUS.md)

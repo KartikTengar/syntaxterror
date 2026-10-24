@@ -3,6 +3,14 @@
 - **Phase:** P17
 - **Date:** 2026-10-23
 - **Status:** **PARTIAL — research extensions implemented and evaluated locally; closure withheld.** All 20 regression checks pass (STIX/YARA interoperability, detached signatures, reproducible eval), 966/966 backend tests, 175/176 worker tests, strict mypy clean (95+70 files), ruff lint+format clean (161+83 files), contract check, and Alembic verified. STIX export uses bounded `droidtrace-stix-2.1-subset/1.0` profile (ADR-022); detached Ed25519 signatures provide key-possession proof only (ADR-021). Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use (key custody/rotation/revocation/trust-root not established), deferred streams 003–013 minus 012/013 awaiting corpora/datasets, Phase 13 AI claim-support metric has 8 pending human-review records. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams.
+
+> **Reconciliation note (2026-10-24).** The “no Git repository” statements later
+> in the report are historical; the private repository and GitHub Actions now
+> exist. Current gates are 966 backend passed/8 skipped, 178 worker passed/1
+> skipped, 114 frontend, 36/36 quality, mypy clean in 95 + 72 files. The
+> research blockers listed in the status (live sandbox, production signing trust
+> root, deferred corpora, human claim review) are unchanged. Remediation is in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.7.
 - **Plan:** [`PHASE-17-ADVANCED_RESEARCH_EXTENSIONS.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-17-ADVANCED_RESEARCH_EXTENSIONS.md)
 - **Runbook:** [`docs/OPERATIONS.md`](../../OPERATIONS.md)
 - **Feature status:** [`docs/FEATURE_STATUS.md`](../../FEATURE_STATUS.md)

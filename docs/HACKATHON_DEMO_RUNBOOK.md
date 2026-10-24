@@ -3,7 +3,7 @@
 **Phase:** P18 — Hackathon Readiness, Requirements Traceability and Demo Reliability Audit  
 **Date:** 2026-10-23  
 **Environment:** Disposable Compose project; droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved untouched  
-**Test Baseline:** 25/25 integration tests pass; 966/966 backend tests; 175/176 worker tests; strict mypy clean; ruff lint+format clean; 20/20 research eval checks
+**Test Baseline:** 25/25 integration tests pass; 966 backend tests pass with 8 skips; 178/179 worker tests pass with 1 skip; 114 frontend tests; 36/36 quality tests; strict mypy clean (95 + 72 files); ruff lint+format clean; 20/20 research eval checks; contract 61 models; production build clean
 
 > **Important:** This runbook uses the project's existing test fixtures and verified endpoints. No uploaded APKs are executed in the API process. No live sandbox detonation is performed. No external intelligence provider calls are made.
 
@@ -223,7 +223,7 @@ This runs the 25-integration-test suite that verifies the golden path with a rea
 7. "I'll download the portable package — it's a ZIP with a manifest. The manifest records `signed=false` — integrity is digest-based, not authenticity. The offline verifier refuses tampering."
 
 **Closing (30 seconds):**
-> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 966 backend tests, 175 worker tests — and all limitations are explicitly documented. The platform remains PARTIAL per the one-phase-at-a-time rule: Phases 13–16 are partial; Phase 17 is partial (research extensions implemented and evaluated locally, with bounded boundaries). No detection accuracy, malware probability, or human-reviewed rate is claimed without a labelled corpus and human review."
+> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 966 backend tests with 8 skips, 178 worker tests with 1 skip, 36 quality tests — and all limitations are explicitly documented. The platform remains PARTIAL per the one-phase-at-a-time rule: Phases 06 and 07 are partial, and Phases 13–17 are partial (research extensions implemented and evaluated locally, with bounded boundaries). No detection accuracy, malware probability, or human-reviewed rate is claimed without a labelled corpus and human review."
 
 ---
 

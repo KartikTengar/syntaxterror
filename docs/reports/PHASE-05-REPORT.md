@@ -4,6 +4,20 @@
 **Date:** 2026-10-20
 **Outcome:** **PASS (complete)** — the static rule catalogue, the droidtrace-static engine, the shared evidence contract normalizer, and the end-to-end pipeline are implemented and verified, including a live end-to-end run against the running Compose stack.
 
+> **Reconciliation note (2026-10-24).** A project-wide audit found that this
+> report described work that was not actually connected at the time: the
+> `droidtrace.static.report/1.0` normalizer was **not** registered, the engine
+> was registered as `declared`, the Docker image had no static wrapper, the
+> rule catalogue was not packaged with the Python package, and
+> `scripts/generate_static_rules.py` did not exist. The audit fixed all five
+> gaps: the normalizer is registered for `1.0.0`/`1.1.0`, the adapter is
+> integrated, `/app/engines/droidtrace-static` is installed, the catalogue is
+> packaged, and `scripts/sync_static_rules.py` publishes and checks the copies
+> (wired into CI). Three worker tests and a new live job (finding
+> `DT-MANIFEST-005`, raw format `droidtrace.static.report/1.0`) verify the
+> result. The historical figures below are left as written; the current
+> evidence is in `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
+
 ---
 
 ## 1. Outcome
@@ -14,7 +28,7 @@
 | Local verification | **Pass** — 270 backend tests, 93 worker tests, ruff/ruff-format clean, mypy clean, live Compose stack exercised end to end |
 | Acceptance | **Pass** — all 14 acceptance criteria of the phase task verified below |
 | Blocking issues | Two items reported as `UNVERIFIED` in §8 (hosted GitHub Actions, MinIO image pull) |
-| Architectural change | **ADR-013** — the static rule catalogue lives in `shared/static-rules/`, published by `scripts/generate_static_rules.py` into `shared/`, `backend/`, and `worker/`; the engine program (`static_runner.py`) runs as a separate supervised process; the normalizer is pure and re-normalisation-capable; CWE/MASVS/MASTG references carried as tags to avoid a contract change |
+| Architectural change | **ADR-013** — the static rule catalogue lives in `shared/static-rules/`, published into the worker package by `scripts/sync_static_rules.py` (the script named in the original report did not exist); the engine program (`static_runner.py`) runs as a separate supervised process; the normalizer is pure and re-normalisation-capable; CWE/MASVS/MASTG references carried as tags to avoid a contract change |
 | Defect found and fixed | Cipher/digest algorithm filtering: the `api_reference` detector now requires the invoked constant to match `BROKEN_CIPHER_ALGORITHMS`/`OBSOLETE_DIGEST_ALGORITHMS` (normalised), preventing false positives for AES/SHA-256. The `BROKEN_CIPHER_ALGORITHMS` and `OBSOLETE_DIGEST_ALGORITHMS` canonical sets are documented in `worker/src/droidtrace/static/detectors.py` and declared in the catalogue JSON. |
 
 ---
@@ -70,7 +84,7 @@
 
 | File | Change |
 |---|---|
-| `scripts/generate_static_rules.py` | Generates the `droidtrace-static-rules.json` catalogue from the source-of-truth JSON; `--check` mode validates the catalogue against the Python models; publishes to `shared/` and `worker/` packages |
+| `scripts/sync_static_rules.py` | Publishes the source-of-truth catalogue into the worker package; `--check` fails when a generated copy drifts; wired into CI |
 
 ### Modified — fixtures (`tests/droidtrace_fixtures/`)
 

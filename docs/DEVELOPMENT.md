@@ -32,11 +32,14 @@ cd droidtrace
 scripts/generate-secrets.sh
 
 # 3. Launch stack
+#    The MinIO product image is not publicly pullable in this environment; the
+#    verified RustFS S3-compatible fallback is used instead (see §2.1).
 cd infra
-docker compose up -d --build --wait
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --build --wait
 
 # 4. Verify
-docker compose ps     # postgres, redis, minio, api, frontend => healthy; worker => running
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps
+# postgres, redis, minio (RustFS), api, frontend => healthy; worker => healthy
 curl http://localhost:8000/health/live          # {"status":"alive"}
 curl http://localhost:8000/health/ready         # {"status":"ready"}
 curl http://localhost:8000/api/v1/health        # {"status":"ok","services":{...}}
@@ -249,7 +252,7 @@ npm run dev
 Use Docker Compose for just the infrastructure:
 ```bash
 cd infra
-docker compose up -d postgres redis minio
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d postgres redis minio
 ```
 
 ### 4.5 Hosted profile (Caddy in front of the whole stack)
@@ -416,23 +419,23 @@ With the RustFS S3 fallback (`docker-compose.s3-fallback.yml`) the console is di
 ### 6.5 Restart Services
 ```bash
 cd infra
-docker compose restart api          # Restart single service
-docker compose up -d --build api    # Rebuild and restart
-docker compose down                 # Stop all (volumes persist)
-docker compose down -v              # Stop and REMOVE volumes (DATA LOSS!)
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml restart api          # Restart single service
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --build api    # Rebuild and restart
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml down                 # Stop all (volumes persist)
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml down -v              # Stop and REMOVE volumes (DATA LOSS!)
 ```
 
 ### 6.6 Air-Gap Bundle Creation
 ```bash
 cd infra
-docker compose build
-docker save $(docker compose images -q) -o droidtrace-images.tar
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml build
+docker save $(docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml images -q) -o droidtrace-images.tar
 tar czf droidtrace-bundle.tar.gz droidtrace-images.tar ../backend ../worker ../frontend ../docs ../infra
 # Transfer droidtrace-bundle.tar.gz to air-gapped machine
 # On air-gapped machine:
 tar xzf droidtrace-bundle.tar.gz
 docker load -i droidtrace-images.tar
-cd infra && docker compose up -d
+cd infra && docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d
 ```
 
 ---
@@ -628,7 +631,7 @@ override file.
 
 | Issue | Solution |
 |-------|----------|
-| `docker compose up` hangs | Check `docker compose logs <service>`; ensure ports 3000, 8000 free (5432/6379/9000 stay internal) |
+| `docker compose up` hangs | Check `docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml logs <service>`; ensure ports 3000, 8000 free (5432/6379/9000 stay internal) |
 | API exits with `database "/droidtrace" does not exist` | The Postgres DSN must contain a single slash before the database name. Verify `POSTGRES_DB` and that the API's `database_url` is built with `path=self.POSTGRES_DB` (no leading `/`). Regression test: `backend/tests/test_config.py` |
 | Postgres exits immediately with `No such file or directory` for `/run/secrets/postgres_password` | The service is missing `secrets: [postgres_password]` under it in `infra/docker-compose.yml` |
 | `redis-server` rejects `AUTH` | Redis is started with `--requirepass` from the docker secret; use `redis-cli -a "$(cat /run/secrets/redis_password)"` |

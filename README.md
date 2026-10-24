@@ -22,8 +22,15 @@ DroidTrace accepts Android application packages (APK), preserves originals immut
 cd infra
 cp .env.example .env          # adjust if needed
 # secrets are generated on first launch by Docker Compose secrets; see docs/DEVELOPMENT.md
-docker compose up -d --build
+# The MinIO product image is no longer publicly pullable, so use the verified
+# S3-compatible fallback for a local stack (see ADR-003 and the overlay header):
+docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --build
 ```
+
+> The production path in `docker-compose.yml` uses MinIO. Its product image
+> cannot be pulled from Docker Hub or quay in this environment, so that path
+> remains **unverified**; `docker-compose.s3-fallback.yml` uses the verified
+> RustFS S3-compatible server with the same API contract.
 
 - Frontend: http://localhost:3000
 - API health: http://localhost:8000/health

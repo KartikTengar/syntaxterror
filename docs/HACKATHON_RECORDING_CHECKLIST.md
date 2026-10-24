@@ -16,7 +16,7 @@ Before recording, verify:
 - [ ] **Backend API** starts cleanly and responds to health checks
 - [ ] **Worker** is running and reachable through Redis
 - [ ] **API contract models** match (61 models verified)
-- [ ] **Mypy** clean (95 backend + 70 worker files)
+- [ ] **Mypy** clean (95 backend + 72 worker files)
 - [ ] **Ruff lint+format** clean
 - [ ] **Alembic** has one migration head
 - [ ] **No `droidtrace-mon` or `droidtrace-p16` containers stopped/restarted** (preserve existing stacks)
@@ -96,7 +96,7 @@ If the live stack is temporarily unavailable:
 
 1. **Record the integration test output** instead of live UI
 2. **Label explicitly**: "Fallback recording — live stack temporarily unavailable"
-3. **Show test results**: `25 passed` integration tests; `175 passed, 1 skipped` worker tests
+3. **Show test results**: `25 passed` integration tests; `178 passed, 1 skipped` worker tests; `36 passed` quality tests
 4. **Do not imply** the fallback is a live run
 5. **Explain** what the test covers (case→upload→analysis→findings→graph→report→package)
 6. **Show mypy/ruff/clean output** as engineering credibility

@@ -3,6 +3,15 @@
 - **Phase:** P13
 - **Date:** 2026-10-22
 - **Status:** **PARTIAL** — all executable criteria pass, but no live local model was available and no human has reviewed the claim-support packet, so the required support metric cannot be reported. Closure decisions are ADR-016 (backward slicing deferred) and ADR-017 (packages explicitly unsigned).
+
+> **Reconciliation note (2026-10-24).** The two blockers in this report are
+> unchanged: there is still no live local model and all 8 claim-review records
+> are pending. The “no hosted CI / no Git repository” statements later in the
+> report are historical; GitHub Actions now exists and runs the quality suite.
+> Current gates are 966 backend passed/8 skipped, 178 worker passed/1 skipped,
+> 114 frontend tests, 36/36 quality tests, and 0 mypy issues in 95 + 72 files.
+> Phase 05 is now complete; Phases 06/07 are recorded as PARTIAL. Remediation
+> steps are in `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.3.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md)
 
 ---

@@ -118,13 +118,13 @@ own evidence.
 | Investigation Graph & Comparison | FR-07, NFR-02 | P09 | Implemented and verified |
 | Triage Scoring, Opacity, Coverage | FR-08, NFR-02, NFR-08 | P10 | Implemented; thresholds provisional (no labelled corpus) |
 | API, Workflow, Access Control | FR-12, NFR-05 | P11 | Implemented; the report records the outcome (two independent security reviews) |
-| Frontend analyst workbench | FR-13 | P12 | Implemented; the report records the outcome (91 frontend tests, 25 workflow checks, 11 security checks, 0 axe violations, 34 contrast pairs) |
+| Frontend analyst workbench | FR-13 | P12 | Implemented; the current evidence is 114 frontend tests, 25 workflow checks, 11 security checks, 0 axe violations, 34 contrast pairs (the report's 91 was the count at that time) |
 | Frontend Analyst Workbench | FR-13, NFR-07 | P12 | Implemented; the report records the outcome — 15 routes, a tokenised design system, a typed client checked against the published contract (61 models), 25 workflow checks and 11 security checks; 106 frontend tests now pass after the Phase 13 reports page and the Phase 14 Intelligence page |
 | Reporting & AI Brief | FR-09, FR-10, NFR-02 | P13 | Partial — reports, PDF, package/verifier, read-only brief and human-review workflow implemented and tested; ADR-016/017 settle scope; live model and human-reviewed metric remain blocked (8 packet records pending) |
 | Threat Intelligence & Data Lifecycle | FR-11, NFR-04, NFR-06 | P14 | Partial (implementation complete; closure withheld) — offline snapshots/matching, consented fixed-endpoint providers with encrypted case cache, YARA packs, retention/deletion/tombstones and export implemented; 31 Phase 14 backend tests and 10 YARA tests pass. Closure awaits the Phase 13 gate and a live provider call |
 | Security Validation & Benchmarking | NFR-02, NFR-03, NFR-08 | P15 | Partial (implementation and local rehearsal complete; closure withheld) — 18-entry synthetic corpus (16 generated, 2 unresolved), 48-run deterministic benchmark, 36 quality tests, recovery evidence, clean-room 36/36 and threat/residual-risk documentation. No real-world detection metric; no hosted CI. Worker mypy was red at Phase 15 closure but is clean after Phase 16 (70 files, 0 issues). See `docs/reports/PHASE-15-REPORT.md` |
 | Operations, Deployment, Release | NFR-09 | P16 | **Partial** (verified operations-hardening slice; closure withheld) — hosted Compose profile with TLS guidance, authenticated metrics + Prometheus/Grafana, backup/restore drill PASS 9/9 and scheduled runner 3/3, worker SIGTERM/SIGKILL, DB-interruption and queue-backlog drills PASS, bounded readiness (3 s), container SBOM/scans for five images. **Open:** Helm, Vault/sealed-secrets, sigstore/SLSA, disk-pressure injection, container-layer secret scan, remote public-TLS deployment, tagged/signed release and CI replay; Phase 13–15 remain PARTIAL. See `docs/reports/PHASE-16-REPORT.md` |
-| Advanced Research Extensions | Various | P17 | Partial — research extensions implemented and evaluated locally; 20/20 regression checks pass, all regression gates complete (966/966 backend, 175/176 worker, mypy, ruff, contract, Alembic). STIX export bounded profile, detached Ed25519 signatures. Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use, deferred streams awaiting corpora/datasets, Phase 13 AI claim-support metric 8 pending human-review records. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams. |
+| Advanced Research Extensions | Various | P17 | Partial — research extensions implemented and evaluated locally; 20/20 regression checks pass, all regression gates complete (966 backend passed/8 skipped, 178 worker passed/1 skipped, mypy, ruff, contract, Alembic). STIX export bounded profile, detached Ed25519 signatures. Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use, deferred streams awaiting corpora/datasets, Phase 13 AI claim-support metric 8 pending human-review records. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams. |
 
 ---
 
@@ -163,7 +163,7 @@ own evidence.
 
 **Verified from Official Summary (OBJ-01 through OBJ-06):**
 - ✅ OBJ-01: APK analysis — Platform accepts and analyzes APKs. Implemented:
-  966/966 backend tests include APK upload/analysis paths; ArtifactStore with
+  966 passing backend tests (8 skipped) include APK upload/analysis paths; ArtifactStore with
   SHA-256 integrity verification; upload endpoint with validation.
 - ✅ OBJ-02: Suspicious-functionality identification — Detected via static analysis
   engines (Androguard, Quark, APKiD) producing 21+ findings on synthetic corpus.
@@ -175,7 +175,7 @@ own evidence.
   opacity and coverage; versioned policy; 185 Phase 10 tests pass; thresholds
   provisional (no labelled corpus, no accuracy claim).
 - ✅ OBJ-06: Integrated forensic dashboard — 15 API routes over real backend state;
-  91 frontend tests; tokenised design system; 11 security checks that must fail;
+  114 frontend tests; tokenised design system; 11 security checks that must fail;
   credential boundary ADR-015 (browser holds no API key).
 
 **Implementation Evidence (not mapped to OBJ):**
@@ -189,8 +189,8 @@ own evidence.
 
 **Worker-Test Discrepancy Note:**
 - Phase 16 baseline: worker mypy had 34 errors in 17 files (pre-existing Phase 04–08 debt)
-- After Phase 16 worker-typing slice: 0 errors in 70 worker files
-- Worker tests: 175 passed, 1 skipped (YARA test) — consistent across verified runs
+- After Phase 16 worker-typing slice: 0 errors in 72 worker files
+- Worker tests: 178 passed, 1 skipped (YARA test) — consistent across verified runs on 2026-10-24
 - No regression failures introduced in Phase 17–18
 
 **Phase 13–16 Status Preservation:**
@@ -278,4 +278,4 @@ The hackathon demonstration should focus on the **end-to-end investigation workf
 The official PS-02 full specification remains OQ-001 UNRESOLVED; all mappings are to the six verified high-level objectives from the accessible summary page.
 
 ---
-*Phase 18 audit performed on 2026-10-23. Evidence from: 966/966 backend tests, 175/176 worker tests, 20/20 research eval, mypy clean, ruff clean, contract check. No prior phase statuses upgraded. OQ-001 blocker preserved honestly.*
+*Phase 18 audit performed on 2026-10-23. Evidence from: 966 backend tests passed/8 skipped, 178 worker tests passed/1 skipped, 20/20 research eval, mypy clean, ruff clean, contract check. No prior phase statuses upgraded. OQ-001 blocker preserved honestly.*

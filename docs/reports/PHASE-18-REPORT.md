@@ -3,13 +3,21 @@
 - **Phase:** P18
 - **Date:** 2026-10-23
 - **Status:** **PARTIAL — hackathon readiness audit completed with evidence; demo-capability identified and verified.** All regression gates pass (20/20 research eval, 966/966 backend, 175/176 worker, mypy clean, ruff clean, contract, Alembic). Golden-path end-to-end workflow verified by 25 integration tests with real persisted data. One distinctive capability selected and documented for hackathon demonstration. Traceability matrix grounded in actual implementation. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. Phases 13–16 remain PARTIAL per one-phase-at-a-time rule; Phase 17 remains PARTIAL. No production-readiness or vulnerability-free claim is made.
+
+> **Reconciliation note (2026-10-24).** The repository and CI did not exist when
+> this audit ran; they now do, so the “no Git repository” statements below are
+> historical. Current gates are 966 backend passed/8 skipped, 178 worker
+> passed/1 skipped, 114 frontend, 36/36 quality, mypy clean in 95 + 72 files.
+> Phase 05 is complete; Phases 06/07 are PARTIAL. The audit findings and
+> remaining blockers are otherwise unchanged. See
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
 - **Plan:** [not a separate plan phase — audit within P17 framework]
 - **Runbook:** [docs/HACKATHON_DEMO_RUNBOOK.md](../../HACKATHON_DEMO_RUNBOOK.md)
 - **Feature status:** [docs/FEATURE_STATUS.md](../../FEATURE_STATUS.md)
 - **Traceability:** [docs/requirements/PS02_TRACEABILITY.md](../../docs/requirements/PS02_TRACEABILITY.md)
 - **Claims ledger:** [docs/HACKATHON_CLAIMS_LEDGER.md](../../HACKATHON_CLAIMS_LEDGER.md)
 - **Evidence directory:** `/tmp/opencode/droidtrace-p17/` (outside the repository; quoted by filename throughout)
-- **Environment:** Kali Linux host; Docker Compose. All regression gates ran in the disposable project; droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved untouched. No Git repository; no commits or pushes. No production-readiness claim.
+- **Environment:** Kali Linux host; Docker Compose. All regression gates ran in the disposable project; droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved untouched. No Git repository at the time of this audit; the repository and CI were created later (see the reconciliation note). No production-readiness claim.
 
 ---
 

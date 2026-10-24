@@ -2,7 +2,7 @@
 
 - **Phase:** P15
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL (implementation and local rehearsal complete; closure withheld)** — every executable Phase 15 deliverable has evidence in this workspace, but the exit gate's "regressions fail CI" criterion cannot be evidenced without a Git repository/hosted CI, the full worker type-check gate is red, and the project's phase-order rule still has Phases 13 and 14 at PARTIAL.
+- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written were resolved on 2026-10-24: GitHub Actions runs the quality suite and fails the workflow on a regression, and worker mypy is clean (72 files, 0 issues). The remaining blocker is the project's phase-order rule: the exit gate also requires Phases 13 and 14 to close, and both are still PARTIAL. The 36/36 quality suite, 966/8 backend, 178/1 worker, 114 frontend, and 95+72 mypy results are recorded in `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md)
 - **Threat model:** [`docs/security/THREAT_MODEL.md`](../security/THREAT_MODEL.md)
 - **Residual risks:** [`docs/security/RESIDUAL_RISK_REGISTER.md`](../security/RESIDUAL_RISK_REGISTER.md)

@@ -4,6 +4,30 @@
 **Date:** 2026-10-20
 **Outcome:** **PASS (complete)** — certificate verification with trust-anchor findings, two-tier SCA (build-provenance Tier APK-inferred Tier B), CycloneDX 1.4 SBOM generation, and offline OSV vulnerability matching are implemented and verified, including a live end-to-end run against the running Compose stack.
 
+> **Reconciliation note (2026-10-24).** This outcome is **not supported by the
+> repository as it stood before the audit**. The certificate and SCA analysis
+> code and its focused unit tests exist, but:
+>
+> - both engines are registered with `_declared`, so the worker answers
+>   `unsupported_capability` and never runs them;
+> - there is no supervised runner program for either engine;
+> - neither raw format has a normalizer, so a raw report could not become
+>   findings;
+> - the acceptance checklist's “engine registrations include certificates and
+>   sca — Pass” and “integrated through supervisor — Pass” therefore describe
+>   registration, not integration;
+> - criterion 10's claim that `scripts/generate_static_rules.py` was written is
+>   also unsupported: that script never existed. The static catalogue is now
+>   published by `scripts/sync_static_rules.py` (Phase 05 note).
+>
+> **Current status: PARTIAL.** The remediation is in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.1: add
+> `certificate_runner.py` and `sca_runner.py`, port both adapters to the
+> supervised `ExecutionRequest` protocol, add and register both normalizers,
+> change the registry entries to integrated, add Docker wrappers and worker
+> tests, then run one live job per engine. The historical test figures below
+> are retained; they do not change the integration verdict.
+
 ---
 
 ## 1. Outcome

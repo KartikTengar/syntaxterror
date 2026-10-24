@@ -73,9 +73,9 @@
 **Narration:**
 > "All of this rests on actual executed tests, not roadmap ambition."
 
-> "Twenty of twenty research evaluation checks pass with a fresh timestamp, confirming reproducibility. Nine hundred sixty-six of nine hundred sixty-six backend tests pass, including the upload/analysis/report/package pipeline. One hundred seventy-five of one seventy-six worker tests pass. Strict mypy is clean across 95 backend and 70 worker files. Ruff lint and formatting are clean. Twenty-five of twenty-five integration tests pass with a real PostgreSQL and Redis stack — the golden-path workflow."
+> "Twenty of twenty research evaluation checks pass with a fresh timestamp, confirming reproducibility. Nine hundred sixty-six backend tests pass and eight are skipped, including the upload/analysis/report/package pipeline. One hundred seventy-eight of one seventy-nine worker tests pass, with one skipped YARA test. Strict mypy is clean across 95 backend and 72 worker files. Ruff lint and formatting are clean. Thirty-six of thirty-six cross-component quality tests pass. Twenty-five of twenty-five integration tests pass with a real PostgreSQL and Redis stack — the golden-path workflow."
 
-> "The worker-test story: Phase 16 had 34 mypy errors in 17 worker files (pre-existing Phase 04–08 debt). After the worker-typing slice: zero errors in 70 worker files. The 175/176 worker test count includes one skipped YARA test. No regression failures were introduced in Phase 17 or 18."
+> "The worker-test story: Phase 16 had 34 mypy errors in 17 worker files (pre-existing Phase 04–08 debt). After the worker-typing slice: zero errors in 72 worker files. The 178/179 worker test count includes one skipped YARA test. No regression failures were introduced in Phase 17 or 18."
 
 > "All claims in this video are grounded in executed tests. Unknown or provisional outcomes are explicitly labelled."
 
@@ -105,7 +105,7 @@
 ## 8:45–9:00 — Closing Summary
 
 **Narration:**
-> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 966 backend tests, 175 worker tests — and all limitations are explicitly documented."
+> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 966 backend tests with 8 skips, 178 worker tests with 1 skip, and 36 quality tests — and all limitations are explicitly documented."
 
 > "The official PS-02 full specification remains OQ-001 unresolved — the accessible summary confirms six high-level objectives, but the detailed specification requiring portal authentication is not available. All mappings are to the six verified objectives from the accessible summary page."
 

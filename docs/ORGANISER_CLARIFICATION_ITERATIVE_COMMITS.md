@@ -16,15 +16,14 @@ Our team has been developing DroidTrace (PS-02: Android Application Security & F
 | Metric | Value |
 |--------|-------|
 | Repository created | 2026-10-23 (this week) |
-| Commits in repository | 2 |
-| Commit 1 (`b53e3ae`) | Initial reviewed source import (590 files) |
-| Commit 2 (`af97d9b`) | Remove test fixture APK + gitignore fix |
+| Commit history | A genuine commit series created during submission preparation (initial reviewed import, CI repairs, encrypted stateless session support, static-engine integration, documentation/audit reconciliation) |
+| Commit dates | All on or after repository creation; none backdated |
 | Repository URL | `https://github.com/KartikTengar/droidtrace` (PRIVATE) |
 | All development work | Completed before repository initialization |
 
 ## Question
 
-**Does a Git repository initialized at submission time (with only 2 commits: initial import + one fix) satisfy the hackathon's "iterative commit history spanning the development window" requirement?**
+**Does a Git repository initialized at submission time, containing a genuine commit series created after initialization (no backdated commits), satisfy the hackathon's "iterative commit history spanning the development window" requirement?**
 
 ### Specific Clarifications Needed:
 
@@ -37,20 +36,20 @@ Our team has been developing DroidTrace (PS-02: Android Application Security & F
 4. **Alternative evidence accepted?** If the iterative commit requirement cannot be met due to late initialization, would the following be accepted as evidence of genuine iterative development:
    - Phase reports documenting work per phase (Phases 00–20)
    - ADRs recording architectural decisions with timestamps
-   - Test evidence showing progressive test addition (974 backend tests, 176 worker tests, 25 integration tests)
+   - Test evidence: 966 backend tests passed (8 skipped), 178 worker tests passed (1 skipped), 114 frontend tests, 36 quality/fuzz/security tests and 25 integration tests
    - Container stacks preserved from each development phase (`droidtrace-mon`, `droidtrace-p16`)
    - Research evaluation cards with timestamps
 
 ## Our Position
 
 - **We will not fabricate history.** No backdated commits, no synthetic commit sequences, no history rewriting.
-- **We have genuine development evidence.** 21 phases of documented work, 1,175+ passing tests, preserved container stacks from each phase, ADR trail.
+- **We have genuine development evidence.** 21 phases of documented work, 1,300+ executed checks (966 backend, 178 worker, 114 frontend, 36 quality, 25 integration), preserved container stacks, and an ADR trail.
 - **We seek organiser guidance.** We want to comply with the spirit of the rule (demonstrate genuine iterative development) while being honest about the late Git initialization.
 
 ## Request
 
 Please confirm:
-1. Whether late repository initialization with 2 truthful commits satisfies the requirement
+1. Whether late repository initialization with a genuine post-initialization commit series satisfies the requirement
 2. If not, what remediation is acceptable (without fabrication)
 3. Deadline for any required remediation
 

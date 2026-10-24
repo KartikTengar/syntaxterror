@@ -1,176 +1,200 @@
 # DroidTrace Hackathon Submission Checklist
 
-**Phase:** P20 — Submission Recovery, Genuine Version Control, Video Readiness and Final Freeze  
-**Deadline:** 26 October 2026, 11:59 PM IST  
-**Status:** ⚠️ **PARTIAL PROGRESS** — Private GitHub repository created and pushed; video/portal remain
+**Phase:** 20 — Submission Recovery, Genuine Version Control, Video Readiness and Final Freeze
+**Deadline:** 26 October 2026, 11:59 PM IST
+**Repository:** <https://github.com/KartikTengar/droidtrace> (PRIVATE, `main`)
+**Status:** ⚠️ **PARTIAL** — the repository, engineering evidence and CI are in
+place. Video recording, Drive upload, portal submission, collaborator access and
+the organiser clarification are human actions that are **not done**.
+
+> This checklist records what actually happened. It does not instruct anyone to
+> create retroactive commits or to claim evidence that was not produced.
 
 ---
 
-## 1. Registration and Team Eligibility
+## 1. What is already done
 
-- [ ] **Team registration confirmed** on the official hackathon portal (`https://cyberhackathon.bihar.gov.in`)
-- [ ] **Team leader credentials** verified and associated with the registered team
-- [ ] **Team member profiles** complete and matching portal accounts
-- [ ] **Eligibility criteria** met (higher education students, no professional practitioners, etc.)
-- [ ] **Confirmation checkbox** accepted during case confirmation (as seen on the problems page: "I confirm that every member profile, document, and team detail is correct")
+### 1.1 Repository and source control
 
----
+- [x] Private GitHub repository named after the registered team
+      (`KartikTengar/droidtrace`).
+- [x] Default branch `main`; real commits with conventional messages.
+- [x] No APKs, databases, generated corpora, `.env` files, secrets or runtime
+      artifacts are tracked (`.gitignore` covers them; the audit re-checked the
+      tree).
+- [x] CI workflow committed: lint/typecheck, backend/worker/frontend tests,
+      cross-component quality suite, dependency audit, licence check, image
+      build and Compose smoke test.
+- [x] The smoke test uses the verified RustFS S3-compatible overlay because the
+      MinIO product image is no longer publicly pullable.
 
-## 2. Private GitHub Repository
+### 1.2 Engineering evidence
 
-- [x] **Private repository created** named after the team (`KartikTengar/droidtrace`)
-- [ ] **Team leader adds all registered members** as collaborators using their verified GitHub usernames saved on the portal
-- [x] Repository name does **not** expose sensitive internal details
-- [ ] **Read-only access** for judges/auditors if required (separate from collaborator access)
-- [ ] **Current state:** ✅ **VERIFIED** — Private repository created at `https://github.com/KartikTengar/droidtrace` (visibility: PRIVATE). Pushed commit `af97d9b` (2 commits: initial import `b53e3ae` + fix `af97d9b`, 590 files). Independently verified via `gh repo view` and `git ls-remote`.
-
-  **Required action:** Team leader adds registered team members as collaborators.
-
----
-
-## 2. Iterative Commit History
-
-- [ ] **Iterative commits** during the development window (required by the rules)
-- [ ] **Single final code dump is prohibited** — commits must span the development period
-- [ ] **All commits** are by authorized team members
-- [ ] **Commit messages** are meaningful and follow conventional commit style where possible
-- [ ] **Current state:** ⚠️ **PARTIAL** — Private repository has 2 commits: initial import `b53e3ae` (590 files) + fix `af97d9b` (removed test fixture APK). No authentic iterative commit history exists from earlier phases (no prior Git repository). The two commits do not satisfy the iterative-commit requirement.
-
-  **Required action:** Team leader must seek organiser clarification on whether late repository initialization satisfies the iterative-commit rule. Do not fabricate historical commits or squash history.
-
----
-
-## 3. Source-Code Commit Deadline
-
-- [x] **All source-code commits completed by 26 October 2026** (deadline)
-- [x] **Commits do not occur after the deadline** (snapshotting before cutoff)
-- [ ] **Current state:** ✅ **VERIFIED** — Two commits pushed to private repository before deadline: `b53e3ae` (initial import) and `af97d9b` (test fixture removal). No commits after deadline.
-
----
-
-## 4. Video Submission
-
-- [ ] **8–10 minute solution video** produced and uploaded
-- [ ] **Video content** covers:
-  - [ ] Problem statement and investigator problem
-  - [ ] DroidTrace architecture and technology stack
-  - [ ] Complete case-to-report workflow demonstration
-  - [ ] Evidence provenance, investigation graph and package verification
-  - [ ] Actual engineering and testing evidence
-  - [ ] Differentiation, impact and honest limitations
-  - [ ] Closing summary
-- [ ] **Video duration** strictly 8–10 minutes (no longer than 10 minutes)
-- [ ] **Viewer-accessible Google Drive link** submitted through the official portal
-- [ ] **Current state:** ⚠️ **PARTIAL** — `docs/HACKATHON_VIDEO_SCRIPT.md` exists and targets ~9 minutes. No video has been recorded yet. No Google Drive upload. No portal submission.
-
-  **Required action:** 
-  1. Record the 8–10 minute video following `docs/HACKATHON_VIDEO_SCRIPT.md`
-  2. Upload to Google Drive with Viewer access for `hackathonccsubihar@gmail.com`
-  3. Submit the link through the official hackathon portal
-
----
-
-## 5. Video Script
-
-- [ ] **`docs/HACKATHON_VIDEO_SCRIPT.md`** exists and targets ~9 minutes
-- [ ] **Script structure:**
-  - [ ] 0:00–0:45 — Problem statement and investigator problem
-  - [ ] 0:45–1:45 — DroidTrace architecture and technology stack
-  - [ ] 1:45–5:45 — Live or real-run demonstration of the complete case-to-report workflow
-  - [ ] 5:45–7:00 — Evidence provenance, investigation graph and package verification
-  - [ ] 7:00–8:00 — Actual engineering and testing evidence
-  - [ ] 8:00–8:45 — Differentiation, impact and honest limitations
-  - [ ] 8:45–9:00 — Closing summary
-- [ ] **Verified test outputs only** — No claims of live sandbox/execution if unverified
-- [ ] **Fallback recordings clearly labeled** as recordings; do not imply live run
-- [x] **Current state:** ✅ **VERIFIED** — `docs/HACKATHON_VIDEO_SCRIPT.md` exists and targets ~9 minutes. Script covers all 7 required sections with verified test outputs only.
-
-  **Required action:** Create the script using verified test outputs only. Label any fallback recordings explicitly.
-
----
-
-## 6. Portal Submission
-
-- [ ] **Google Drive video link** submitted through the official portal (`https://cyberhackathon.bihar.gov.in`)
-- [ ] **Submission before 26 October 2026 deadline**
-- [ ] **All preceding checklist items completed** before submission
-- [ ] **Current state:** ❌ **NOT STARTED** — No portal submission has been made.
-
-  **Required action:** Submit the Google Drive video link through the official hackathon portal by the deadline.
-
----
-
-## 7. Critical Blockers and Remediation
-
-| Blocker | Severity | Remediation |
-|---------|----------|-------------|
-| **No Git repository** | 🟢 Resolved | Local repo initialized, private GitHub repo created at `https://github.com/KartikTengar/droidtrace`, pushed commit `af97d9b` |
-| **No iterative commit history** | 🔴 Critical | Team leader seeks organiser clarification on whether late repository initialization satisfies the iterative-commit rule |
-| **No video recording** | 🔴 Critical | Team records 8–10 minute video following the video script; uploads to Google Drive; submits portal link |
-| **No portal submission** | 🔴 Critical | Team submits Google Drive link through official portal by 26 October 2026 |
-
----
-
-## 8. Summary Status
-
-| Item | Status |
+| Gate | Result |
 |------|--------|
-| Team registration | ✅ Assumed complete (based on problem confirmation) |
-| Private GitHub repository | ✅ **VERIFIED** — `https://github.com/KartikTengar/droidtrace` (PRIVATE) |
-| Iterative commit history | 🔴 **BLOCKED** — No authentic iterative history; organiser clarification needed |
-| Source-code commits by 26 Oct 2026 | ✅ **VERIFIED** — Commits `b53e3ae`, `af97d9b` pushed before deadline |
-| Video script | ✅ **VERIFIED** — `docs/HACKATHON_VIDEO_SCRIPT.md` exists (~9 min) |
-| Video (8-10 min) | 🔴 **BLOCKED** — Not recorded |
-| Google Drive upload | 🔴 **BLOCKED** — Not uploaded |
-| Portal submission | 🔴 **BLOCKED** — Not submitted |
-| Final code freeze | ✅ **PASS** — No new changes introduced in Phase 19 |
-| Integration tests | ✅ **VERIFIED** — 25/25 pass (frontend workflow + security probe) |
-| Worker tests | ✅ **VERIFIED** — 175/176 pass (1 skipped YARA) |
-| Backend tests | ✅ **VERIFIED** — 974 tests collected |
-| Mypy (backend) | ⚠️ **KNOWN** — 79 pre-existing errors (missing 3rd-party stubs) |
-| Mypy (worker) | ⚠️ **KNOWN** — 23 pre-existing errors (missing 3rd-party stubs) |
-| Ruff (backend+worker) | ✅ **VERIFIED** — Clean |
+| Backend tests | **966 passed, 8 skipped** in 430.99 s |
+| Worker tests | **178 passed, 1 skipped** in 23.50 s |
+| Frontend tests | **114 passed** (13 files), no `act()` warnings |
+| Cross-component quality suite | **36 passed** |
+| Backend mypy | **95 source files, 0 issues** |
+| Worker mypy | **72 source files, 0 issues** |
+| Ruff lint / format | clean (169 backend/shared + 86 worker files) |
+| Frontend lint / typecheck / format | clean |
+| Contract check | **61 models** match the published OpenAPI |
+| Contrast check | every tested pair meets WCAG 2.2 |
+| Production build | pass (19 routes) |
+| Research evaluation | **20/20** checks |
+| Live workflow probe | **25/25** checks |
+| Live security probe | **11/11** checks |
+| Live static-engine job | finding `DT-MANIFEST-005`; raw format `droidtrace.static.report/1.0` |
+| Disposable Compose smoke | all six services healthy; `/health/live`, `/health/ready`, `/api/v1/health` and `/` answered |
+
+The full evidence index and per-phase verdicts are in
+[`docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`](reports/PROJECT-STATUS-AUDIT-2026-10-24.md).
+
+### 1.3 Documentation
+
+- [x] `README.md` — overview, verified quick start (RustFS overlay), phase index.
+- [x] `docs/DEVELOPMENT.md` — development, testing, troubleshooting, air-gap
+      bundle.
+- [x] `docs/FEATURE_STATUS.md` — reconciled phase/feature status.
+- [x] `docs/reports/PHASE-01..20` — phase evidence, with reconciliation notes
+      where an earlier report overstated completion.
+- [x] `docs/HACKATHON_VIDEO_SCRIPT.md` — ~9-minute recording script.
+- [x] `docs/HACKATHON_RECORDING_CHECKLIST.md` — capture checklist.
+- [x] `docs/ORGANISER_CLARIFICATION_MESSAGE.md` — drafted clarification about
+      the development-window commit requirement.
+- [x] `docs/COLLABORATOR_ADDITION_STEPS.md` — exact collaborator steps.
 
 ---
 
-## 8. Remediation Plan
+## 2. Registration and team eligibility (team leader)
 
-### Immediate Actions (Team Leader):
+These require the portal account and cannot be verified from the repository.
 
-1. **Initialize Git repository:**
-   ```bash
-   cd /run/media/ma1nduck/College\ & Tools/droidtrace-project
-   git init
-   # Add legitimate project files (excluding secrets, large binaries, generated outputs)
-   git add .
-   git commit -m "Initial: Phase 17-18 implementation baseline"
-   # Make additional legitimate commits reflecting development chronology
-   git commit -m "Phase 17: STIX/YARA interoperability and detached signatures"
-   git commit -m "Phase 18: Hackathon readiness audit and traceability matrix"
-   # etc.
-   ```
-
-2. **Create private GitHub repository:**
-   - Go to GitHub → New Repository → Set as private
-   - Name: `droidtrace-hack` (or team name)
-   - Follow the "…or push an existing repository from the command line" instructions
-   - Add team members as collaborators
-
-3. **Push repository:**
-   ```bash
-   git remote add origin git@github.com:team-username/droidtrace-hack.git
-   git push -u origin main
-   ```
-
-4. **Create video script and recording** (see below)
-
-5. **Submit portal** with Google Drive video link before 26 October 2026
-
-### Ongoing:
-
-- Preserve the `droidtrace-mon` and `droidtrace-p16` containers untouched
-- No new features that aren't already implemented and tested
-- Document all changes in the Phase 19 report
+- [ ] Team registration confirmed on the official portal.
+- [ ] Team leader credentials verified and associated with the registered team.
+- [ ] Every member profile complete and matching its portal account.
+- [ ] Eligibility criteria confirmed (higher-education students; no
+      professional practitioners, if that is the stated rule).
+- [ ] The case-confirmation checkbox accepted on the problems page.
 
 ---
-*Submission Checklist version 1.0 — 2026-10-23. Critical blockers documented honestly. No fabrication of git history or commit records.*
+
+## 3. Repository access (team leader)
+
+- [x] Repository is private.
+- [x] Repository is named after the registered team.
+- [ ] Every registered member added as a collaborator
+      (`docs/COLLABORATOR_ADDITION_STEPS.md`).
+- [ ] At least one non-leader collaborator has accepted the invitation and can
+      open the repository.
+- [ ] The repository URL recorded in the submission form.
+
+---
+
+## 4. Development-window commit history (organisers)
+
+The project was developed locally and imported into GitHub near the deadline.
+The repository therefore contains real commits but **not** a commit for every
+day of the development window. Creating back-dated commits would fabricate
+history, so that has not been done.
+
+- [ ] Send `docs/ORGANISER_CLARIFICATION_MESSAGE.md` to the organisers.
+- [ ] Keep the written reply with the submission records.
+- [ ] If the organisers require a different artefact (for example a development
+      log or dated evidence bundle), provide it; do not rewrite Git history.
+
+---
+
+## 5. Video (team leader)
+
+- [ ] Record the 8–10 minute demo using `docs/HACKATHON_VIDEO_SCRIPT.md`.
+- [ ] Show: sign-in, case creation, APK upload, analysis, findings with evidence,
+      coverage/opacity, report generation, PDF download, portable package and
+      verifier, AI brief with citations (or an honest “AI disabled” state), and
+      the limitations slide.
+- [ ] Keep the recording free of secrets, API keys, personal data and real
+      malware.
+- [ ] Upload to Google Drive.
+- [ ] Set sharing to **Viewer** for `hackathonccsubihar@gmail.com`.
+- [ ] Verify the link opens in a private browser window.
+- [ ] Record the link in the submission form.
+
+---
+
+## 6. Portal submission (team leader)
+
+- [ ] Open the official portal before the deadline.
+- [ ] Fill in team, repository, video and project-description fields.
+- [ ] Paste the Google Drive link (not a local path).
+- [ ] Confirm the repository is private and accessible to the organisers if they
+      request access.
+- [ ] Submit before **26 October 2026, 23:59 IST**.
+- [ ] Save the submission confirmation (screenshot or PDF).
+
+---
+
+## 7. Claims that must not be made
+
+The evidence does **not** support these statements, and the submission must not
+make them:
+
+- ❌ “Vulnerability-free”, “100% detection”, “zero false positives” or any
+  calibrated malware probability.
+- ❌ “Fully integrated certificate/SCA/evasion engines” — Phases 06 and 07 are
+  PARTIAL: the code exists in-process but is not wired into the supervised
+  pipeline.
+- ❌ “Live AI inference verified” — no local model exists in this environment;
+  the AI brief is tested with fakes and is disabled by default.
+- ❌ “Live threat-intelligence lookups verified” — no provider credentials or
+  approved egress were available.
+- ❌ “Production-grade sandbox/detonation” — not implemented.
+- ❌ “Phases 13–17 complete” — they are PARTIAL for the reasons in the audit.
+- ❌ “Daily commit history” — the repository does not contain one.
+- ❌ “MinIO path verified” — the MinIO product image is unpullable; the verified
+  store is the RustFS S3-compatible fallback.
+
+---
+
+## 8. Pre-submission verification (run these, then submit)
+
+```bash
+cd "/run/media/ma1nduck/College & Tools/droidtrace-project"
+
+# 1. Working tree is clean and pushed
+git status --short
+git log --oneline -10
+git push origin main
+
+# 2. CI is green on the pushed commit
+gh run list --limit 1 --json headSha,status,conclusion,url
+
+# 3. Core gates (expected: 966/8, 178/1, 114, 36, 0 mypy issues)
+uv run --project backend pytest backend/tests -q
+uv run --project worker pytest worker/tests -q
+uv run --project worker pytest tests/quality -q
+npm --prefix frontend run test
+uv run --project backend mypy backend/src
+uv run --project worker mypy --config-file worker/mypy.ini worker/src
+
+# 4. Static catalogue is in sync
+python3 scripts/sync_static_rules.py --check
+
+# 5. No secrets or binaries are tracked
+git ls-files | grep -Ei '\.(apk|db|sqlite3|env)$|(^|/)secrets/' || true
+```
+
+Then complete sections 3–6 and submit.
+
+---
+
+## 9. Final gate
+
+- [ ] CI green on the final commit.
+- [ ] Repository private; collaborators added.
+- [ ] Video recorded, uploaded and link-verified.
+- [ ] Portal submitted before the deadline with the confirmation saved.
+- [ ] Organiser clarification sent (or a written decision recorded not to send
+      it).
+- [ ] No claim from section 7 appears in the submission text.

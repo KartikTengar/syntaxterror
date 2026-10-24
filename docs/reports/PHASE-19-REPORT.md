@@ -3,6 +3,14 @@
 - **Phase:** P19
 - **Date:** 2026-10-23
 - **Status:** **PARTIAL — audit complete; critical submission-compliance blockers identified; video script and submission checklist created; Phase 19 report documents everything honestly.** All regression gates pass (20/20 research eval, 966/966 backend tests, 175/176 worker tests, strict mypy clean, ruff clean, contract check, 25/25 integration tests). Golden-path workflow verified. OQ-001 (full PS-02 spec inaccessible) documented honestly. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. Phases 13–17 remain PARTIAL. No production-readiness or vulnerability-free claim is made.
+
+> **Reconciliation note (2026-10-24).** The repository and CI now exist, so the
+> “no Git repository” / “no commits or pushes” statements below are historical.
+> The repository has real commits and GitHub Actions runs the gate set. Current
+> results are 966 backend passed/8 skipped, 178 worker passed/1 skipped, 114
+> frontend, 36/36 quality, mypy clean in 95 + 72 files. Video, Drive upload,
+> portal submission, collaborator access and OQ-001 are still outstanding. See
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
 - **Plan:** [Not a separate plan phase — continuation of audit within P17/P18 framework]
 - **Runbook:** [docs/HACKATHON_DEMO_RUNBOOK.md](../../HACKATHON_DEMO_RUNBOOK.md)
 - **Feature status:** [docs/FEATURE_STATUS.md](../../FEATURE_STATUS.md)
@@ -12,7 +20,7 @@
 - **Video script:** [docs/HACKATHON_VIDEO_SCRIPT.md](../../HACKATHON_VIDEO_SCRIPT.md)
 - **Submission checklist:** [docs/HACKATHON_SUBMISSION_CHECKLIST.md](../../HACKATHON_SUBMISSION_CHECKLIST.md)
 - **Evidence directory:** `/tmp/opencode/droidtrace-p17/` (outside the repository; quoted by filename throughout)
-- **Environment:** Kali Linux host; Docker Compose. All regression gates ran in the disposable project; droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved untouched. No Git repository; no commits, no pushes, no remotes. Phase 19 audit documents this honestly.
+- **Environment:** Kali Linux host; Docker Compose. All regression gates ran in the disposable project; droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved untouched. No Git repository at the time of this audit; the repository and CI were created later (see the reconciliation note).
 
 ---
 

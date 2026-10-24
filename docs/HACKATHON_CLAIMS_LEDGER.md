@@ -35,8 +35,9 @@
 - **Claim:** DroidTrace supports a complete end-to-end investigation workflow from case creation to verified evidence package.
 - **Evidence (source paths + test references):**
   - 25 integration tests pass with real PostgreSQL/Redis stack (`backend/tests/test_integration.py`)
-  - 966/966 backend tests pass (`pytest backend/tests -q`; includes upload/analysis/report/package paths)
-  - 175/176 worker tests pass (`worker/tests/`; includes supervisor/engine/pipeline)
+  - 966 backend tests pass and 8 skip (`pytest backend/tests -q`; includes upload/analysis/report/package paths)
+  - 178/179 worker tests pass with 1 skip (`worker/tests/`; includes supervisor/engine/pipeline)
+  - 36/36 cross-component quality tests pass (`pytest tests/quality -q`)
   - 20/20 Phase 17 research eval checks pass (`/tmp/opencode/droidtrace-p17/phase17-research-eval.json`)
   - Full pipeline: create case → upload APK → dispatch analysis → worker execution → persisted findings → investigation graph → report generation → portable package → offline verification
 - **Scope:** Full workflow: create case → upload APK → dispatch analysis job → worker execution → persisted findings → graph → report → portable package → offline verification.

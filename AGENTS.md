@@ -96,10 +96,11 @@ This file contains immutable instructions for OpenCode agents working on the Dro
 - Deliverables: Traceability matrix, product scope, ADRs, data classification, glossary.
 - **Blocker**: OQ-001 (official PS-02 full statement) — UNRESOLVED.
 
-### Phase 01: Architecture, Repository, DevEx 🔄 IN PROGRESS
+### Phase 01: Architecture, Repository, DevEx ✅ COMPLETE
 - **Goal**: Reproducible dev environment with monorepo, Docker Compose, CI.
 - **Do not**: Implement analysis engines, AI features, full frontend.
-- **Verify**: `docker compose up` → all services healthy; CI passes.
+- **Verify**: `cd infra && docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait` → all services healthy; GitHub Actions passes.
+- **Note**: The MinIO product image (`minio/minio`) is no longer publicly pullable, so the verified local and CI path is the RustFS S3-compatible overlay (`docker-compose.s3-fallback.yml`). The MinIO path remains valid configuration but unverified.
 
 ### Phase 02: Case Model, Artifact Store, Provenance
 - **Dependencies**: Phase 01 accepted.
@@ -117,6 +118,11 @@ This file contains immutable instructions for OpenCode agents working on the Dro
 - Follow dependency order per `README.md` phase index.
 - **Never skip prerequisites**.
 - **One phase at a time**: Complete and verify before next phase.
+- **Current status (2026-10-24)**: Phase 05 is COMPLETE. Phases 06 and 07 are
+  PARTIAL (adapters exist in-process but are not integrated and have no
+  normalizers). Phases 13–17 are PARTIAL for external evidence. Phase 15's
+  technical gates are green, but its own exit gate requires Phases 13/14 to
+  close first. See `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
 
 ---
 

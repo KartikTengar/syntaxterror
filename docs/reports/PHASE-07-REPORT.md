@@ -4,6 +4,25 @@
 
 Phase 07 implements safe ZIP archive analysis capabilities across six slices (A-F), adding comprehensive static analysis of APK/ZIP archives without execution, network egress, or rule claims. All analysis operates on read-only metadata, preserving the content-addressed immutable store paradigm established in Phase 02.
 
+> **Reconciliation note (2026-10-24).** A project-wide audit found that the
+> five adapters (`zip_inventory`, `nested_artifacts`, `entropy_analysis`,
+> `packer_signals`, `elf_jni`) are **not integrated**:
+>
+> - each is registered as `_declared`, so the worker refuses it as
+>   `unsupported_capability`;
+> - their `build_request` returns a plain dict, not the supervised
+>   `ExecutionRequest`, so the supervisor cannot run them;
+> - none has a raw-report normalizer;
+> - none has a worker-level engine test (the ZIP safety logic is exercised by
+>   the cross-component quality/fuzz suite, which is not the same gate).
+>
+> **Current status: PARTIAL.** The remediation is in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.2: add one mode-driven
+> supervised runner, port all five adapters, add and register five normalizers,
+> register the engines, add Docker wrappers and worker tests, and run one live
+> job per engine. The code and design descriptions below are accurate; the
+> “complete” framing is not.
+
 ## New Capabilities
 
 ### Slice A: Safe ZIP Inventory and Anomaly Analysis (`zip_inventory` adapter)

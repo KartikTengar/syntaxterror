@@ -3,6 +3,13 @@
 - **Phase:** P14
 - **Date:** 2026-10-23
 - **Status:** **PARTIAL (closure withheld)** — the Phase 14 implementation is complete and all applicable acceptance criteria pass; the conditional full-binary item is N/A because no such capability exists, but the project's phase-order rule still has Phase 13 at PARTIAL, and no live provider credential/call was available. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
+
+> **Reconciliation note (2026-10-24).** The live-provider and Phase 13 blockers
+> are unchanged. The “no hosted CI / no Git repository” statements later in the
+> report are historical; GitHub Actions now runs. Current gates: 966 backend
+> passed/8 skipped, 178 worker passed/1 skipped, 114 frontend, 36/36 quality,
+> mypy clean (95 + 72 files). Remediation is in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.4.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md)
 - **Decisions:** [ADR-018](../decisions/ADR-018-offline-first-threat-intelligence.md), [ADR-019](../decisions/ADR-019-yara-pack-lifecycle.md)
 

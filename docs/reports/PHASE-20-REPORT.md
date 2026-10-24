@@ -2,10 +2,39 @@
 
 - **Phase:** P20
 - **Date:** 2026-10-24
-- **Status:** **PARTIAL — GitHub repository created and pushed; video/portal submission remain.** Engineering baseline verified (worker tests 175 passed/1 skipped; backend tests 974 collected; mypy known pre-existing issues; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository created at `https://github.com/KartikTengar/droidtrace` (PRIVATE). 2 commits pushed: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal). Video script exists but no recording yet. Submission checklist documents blockers honestly. Phases 13–19 remain PARTIAL.
+- **Status at time of writing:** **PARTIAL — GitHub repository created and pushed; video/portal submission remain.** Engineering baseline verified (worker tests 175 passed/1 skipped; backend tests 974 collected; mypy known pre-existing issues; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository created at `https://github.com/KartikTengar/droidtrace` (PRIVATE). 2 commits pushed: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal). Video script exists but no recording yet. Submission checklist documents blockers honestly. Phases 13–19 remain PARTIAL. **Superseded by the reconciliation note below.**
 - **Workspace:** `/run/media/ma1nduck/College & Tools/droidtrace-project/`
 - **Environment:** Kali Linux host; Docker Compose (droidtrace-mon: 9 containers preserved; droidtrace-p16: 7 containers preserved)
 - **Deliverables:** `docs/reports/PHASE-20-REPOSITORY-AUDIT.md`, `docs/HACKATHON_RECORDING_CHECKLIST.md`, `docs/reports/GITHUB-UPLOAD-REPORT.md`, `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`, `docs/reports/PHASE-20-REPORT.md`
+
+> **Reconciliation note (2026-10-24, after the project-wide audit).** The
+> status bullet and §1–§2 below are the state at the time this report was
+> written. Current verified state:
+>
+> - **Commits:** 16 real commits (the original 2 plus CI, documentation,
+>   session-encryption and audit commits); not 2.
+> - **Backend tests:** **966 passed, 8 skipped** with the test Redis running
+>   (the 974 was a collection count, not a pass count).
+> - **Worker tests:** **178 passed, 1 skipped** (not 175/176).
+> - **Mypy:** **95 backend + 72 worker files, 0 issues** — the “known
+>   pre-existing issues” note is obsolete.
+> - **Frontend:** **114 tests**, production build, lint, typecheck, format,
+>   contract (61 models) and contrast all pass.
+> - **Quality suite:** **36/36**, now enforced in CI.
+> - **Static engine:** `droidtrace-static` is integrated and was run live
+>   (finding `DT-MANIFEST-005`); Phase 05 is COMPLETE.
+> - **CI:** GitHub Actions exists and runs the full gate set, including the
+>   cross-component quality suite; the Compose smoke test uses the verified
+>   RustFS overlay because the MinIO image is unpullable.
+> - **Phase 06/07:** these are **PARTIAL**, not part of a completed baseline;
+>   their adapters are declared/in-process and unnormalized.
+> - **Submission checklist:** rewritten to remove duplicate sections and the
+>   instruction to create retroactive commits.
+>
+> The current evidence index is
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`. The historical tables in
+> this report are retained as the record of that moment; they are superseded by
+> this note where they differ.
 
 ---
 
