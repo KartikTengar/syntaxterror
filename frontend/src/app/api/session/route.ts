@@ -163,7 +163,16 @@ export async function POST(request: NextRequest) {
     return jsonError(502, "service_unavailable", detail);
   }
 
-  const record = createSession(apiKey.trim());
+  let record;
+  try {
+    record = createSession(apiKey.trim());
+  } catch {
+    return jsonError(
+      503,
+      "session_configuration_error",
+      "The deployment's secure session configuration is unavailable.",
+    );
+  }
   const response = NextResponse.json(body, { status: 200 });
   response.cookies.set(SESSION_COOKIE, record.id, {
     ...COOKIE_OPTIONS,
