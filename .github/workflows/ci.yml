@@ -58,6 +58,9 @@ jobs:
       - name: Sync worker dependencies (locked)
         run: uv sync --project worker --frozen --all-groups
 
+      - name: Check generated static-rule copies
+        run: python3 scripts/sync_static_rules.py --check
+
       - name: Lint Python (ruff)
         run: npm run lint:python
 
@@ -131,6 +134,12 @@ jobs:
       - name: Test worker (pytest)
         run: uv run --project worker pytest worker/tests -v --tb=short
 
+      # Phase 15's cross-component harness: fuzz, security, corpus and the
+      # deterministic benchmark. It lives outside the component testpaths, so
+      # it needs its own step to be enforced rather than merely available.
+      - name: Test cross-component quality suite
+        run: uv run --project worker pytest tests/quality -v --tb=short
+
       # Coverage is measured with concurrency=greenlet: SQLAlchemy's asyncio
       # engine runs the driver in a greenlet, and without this setting coverage
       # loses the trace at the first `await db...` and reports route handlers
@@ -173,11 +182,16 @@ jobs:
 
       - name: Start services
         working-directory: infra
-        run: docker compose up -d --wait --wait-timeout 180
+        # The MinIO product image is no longer publicly pullable (Docker Hub and
+        # quay both refuse it), so the smoke test starts the documented and
+        # verified S3-compatible fallback. The MinIO path remains valid Compose
+        # configuration but is unverified in this environment; see
+        # docs/DEVELOPMENT.md and infra/docker-compose.s3-fallback.yml.
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait --wait-timeout 180
 
       - name: Service status
         working-directory: infra
-        run: docker compose ps
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps
 
       - name: Verify service logs contain no errors
         working-directory: infra
@@ -186,8 +200,8 @@ jobs:
           # previous local run cannot poison CI (or mask a real regression after a fix).
           for svc in api worker frontend postgres redis minio; do
             echo "--- $svc ---"
-            since=$(docker inspect --format '{{.State.StartedAt}}' "$(docker compose ps -q "$svc")")
-            if docker compose logs --no-color --since "$since" "$svc" 2>&1 | grep -iE "traceback|uncaught|fatal"; then
+            since=$(docker inspect --format '{{.State.StartedAt}}' "$(docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps -q "$svc")")
+            if docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml logs --no-color --since "$since" "$svc" 2>&1 | grep -iE "traceback|uncaught|fatal"; then
               echo "Fatal error detected in $svc logs."
               exit 1
             fi
@@ -222,7 +236,7 @@ jobs:
             else
               echo "OK: $svc (state=$state health=${health:-n/a})"
             fi
-          done <<< "$(docker compose ps --format '{{.Service}}|{{.State}}|{{.Health}}')"
+          done <<< "$(docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps --format '{{.Service}}|{{.State}}|{{.Health}}')"
           if [ "$failed" -ne 0 ]; then
             echo "Service state check FAILED."
             exit 1
@@ -232,7 +246,7 @@ jobs:
       - name: Shutdown
         if: always()
         working-directory: infra
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml down -v
 
   dependency-audit:
     name: Dependency Audit

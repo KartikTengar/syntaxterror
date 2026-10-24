@@ -7,7 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from tests.quality.benchmark import PROBES, _subset_matches, run_benchmark
+from tests.quality.benchmark import (
+    PROBES,
+    REPOSITORY_ROOT,
+    _subset_matches,
+    run_benchmark,
+)
 from tests.quality.corpus import load_manifest
 
 
@@ -45,7 +50,10 @@ def test_the_benchmark_repeats_the_same_answers(tmp_path: Path) -> None:
     environment = json.loads((output / "environment.json").read_text(encoding="utf-8"))
     assert environment["hostname_recorded"] is False
     assert environment["network_egress_attempted"] is False
-    assert environment["repository_state"] == "not-a-git-repository"
+    expected_repository_state = (
+        "git-repository" if (REPOSITORY_ROOT / ".git").exists() else "not-a-git-repository"
+    )
+    assert environment["repository_state"] == expected_repository_state
 
     manifest = load_manifest()
     assert summary["corpus_digest"] == manifest["corpus_digest"]
