@@ -73,152 +73,156 @@ export default function TracesPage({ params }: { params: { caseId: string } }) {
 
   return (
     <PageBody>
-      <div className="rounded border border-border bg-surface-raised p-3">
-        <SectionHeading>The timeline</SectionHeading>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span>Ordered by {data.ordering_rule}</span>
-          <span>·</span>
-          <span>{data.entries.length} events</span>
-          {origins.length > 0 ? (
-            <>
-              <span>·</span>
-              <span className="flex items-center gap-1">
-                {origins.map((origin) => (
-                  <ProvenanceBadge
-                    key={origin}
-                    provenance={origin}
-                    label={humanise(origin)}
-                  />
+      <section aria-labelledby="timeline-header" className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SectionHeading id="timeline-header">The timeline</SectionHeading>
+        </div>
+        <div className="rounded border border-border bg-surface-raised p-3">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span>Ordered by {data.ordering_rule}</span>
+            <span>·</span>
+            <span>{data.entries.length} events</span>
+            {origins.length > 0 ? (
+              <>
+                <span>·</span>
+                <span className="flex items-center gap-1">
+                  {origins.map((origin) => (
+                    <ProvenanceBadge
+                      key={origin}
+                      provenance={origin}
+                      label={humanise(origin)}
+                    />
+                  ))}
+                </span>
+              </>
+            ) : null}
+          </div>
+          {data.limitations.length > 0 ? (
+            <Callout className="mt-2" title="Limitations of this timeline">
+              <ul className="list-disc space-y-0.5 pl-4">
+                {data.limitations.map((limitation) => (
+                  <li key={limitation}>{limitation}</li>
                 ))}
-              </span>
-            </>
+              </ul>
+            </Callout>
+          ) : null}
+          {Object.keys(data.coverage).length > 0 ? (
+            <Callout className="mt-2" title="What the capture covers">
+              <pre className="dt-mono whitespace-pre-wrap break-all text-2xs">
+                {JSON.stringify(data.coverage, null, 2)}
+              </pre>
+            </Callout>
           ) : null}
         </div>
-        {data.limitations.length > 0 ? (
-          <Callout className="mt-2" title="Limitations of this timeline">
-            <ul className="list-disc space-y-0.5 pl-4">
-              {data.limitations.map((limitation) => (
-                <li key={limitation}>{limitation}</li>
-              ))}
-            </ul>
-          </Callout>
-        ) : null}
-        {Object.keys(data.coverage).length > 0 ? (
-          <Callout className="mt-2" title="What the capture covers">
-            <pre className="dt-mono whitespace-pre-wrap break-all text-2xs">
-              {JSON.stringify(data.coverage, null, 2)}
-            </pre>
-          </Callout>
-        ) : null}
-      </div>
 
-      {data.entries.length === 0 ? (
-        <StatePanel
-          kind="empty"
-          title="The timeline holds no event."
-          description="No dynamic trace has been imported or captured for this case. That is not a statement about the application's behaviour at runtime."
-        />
-      ) : (
-        <div className="rounded border border-border bg-surface-raised">
-          <Table>
-            <caption className="sr-only">
-              The dynamic events of the case, in the order the API returned
-              them.
-            </caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Event</TableHead>
-                <TableHead>Origin</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Order</TableHead>
-                <TableHead>Package</TableHead>
-                <TableHead>Limitations</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.entries.map((entry) => (
-                <TableRow key={entry.entry_id}>
-                  <TableCell>
-                    <span className="dt-mono text-xs">{entry.event_type}</span>
-                    {entry.event_id ? (
-                      <span className="mt-0.5 block text-2xs text-muted-foreground">
-                        {entry.event_id}
-                      </span>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>
-                    <ProvenanceBadge
-                      provenance={entry.origin}
-                      label={humanise(entry.origin)}
-                    />
-                    <span className="mt-0.5 block text-2xs text-muted-foreground">
-                      {humanise(entry.classification)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    {entry.timestamp ? (
-                      <>
-                        <span className="dt-mono text-2xs">
-                          {entry.timestamp}
-                        </span>
-                        <span className="mt-0.5 block text-2xs text-muted-foreground">
-                          {humanise(entry.timestamp_basis)} ·{" "}
-                          {humanise(entry.time_quality)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        No timestamp recorded
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {entry.sequence_number !== null ? (
-                      <span className="text-xs tabular-nums">
-                        {entry.sequence_number}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        Not sequenced
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {entry.package_name ? (
-                      <span className="dt-mono text-2xs">
-                        {entry.package_name}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        Not recorded
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-2xs text-muted-foreground">
-                    {entry.limitations.length > 0 ? (
-                      <ul className="list-disc pl-4">
-                        {entry.limitations.map((limitation) => (
-                          <li key={limitation}>{limitation}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span>None recorded</span>
-                    )}
-                    {entry.source_artifact_sha256 ? (
-                      <div className="mt-1">
-                        <HashValue
-                          value={entry.source_artifact_sha256}
-                          label="source artifact SHA-256"
-                        />
-                      </div>
-                    ) : null}
-                  </TableCell>
+        {data.entries.length === 0 ? (
+          <StatePanel
+            kind="empty"
+            title="The timeline holds no event."
+            description="No dynamic trace has been imported or captured for this case. That is not a statement about the application's behaviour at runtime."
+          />
+        ) : (
+          <div className="rounded border border-border bg-surface-raised">
+            <Table>
+              <caption className="sr-only">
+                The dynamic events of the case, in the order the API returned
+                them.
+              </caption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Event</TableHead>
+                  <TableHead>Origin</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Order</TableHead>
+                  <TableHead>Package</TableHead>
+                  <TableHead>Limitations</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+              </TableHeader>
+              <TableBody>
+                {data.entries.map((entry) => (
+                  <TableRow key={entry.entry_id}>
+                    <TableCell>
+                      <span className="dt-mono text-xs">{entry.event_type}</span>
+                      {entry.event_id ? (
+                        <span className="mt-0.5 block text-2xs text-muted-foreground">
+                          {entry.event_id}
+                        </span>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      <ProvenanceBadge
+                        provenance={entry.origin}
+                        label={humanise(entry.origin)}
+                      />
+                      <span className="mt-0.5 block text-2xs text-muted-foreground">
+                        {humanise(entry.classification)}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      {entry.timestamp ? (
+                        <>
+                          <span className="dt-mono text-2xs">
+                            {entry.timestamp}
+                          </span>
+                          <span className="mt-0.5 block text-2xs text-muted-foreground">
+                            {humanise(entry.timestamp_basis)} ·{" "}
+                            {humanise(entry.time_quality)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          No timestamp recorded
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {entry.sequence_number !== null ? (
+                        <span className="text-xs tabular-nums">
+                          {entry.sequence_number}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          Not sequenced
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {entry.package_name ? (
+                        <span className="dt-mono text-2xs">
+                          {entry.package_name}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          Not recorded
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-2xs text-muted-foreground">
+                      {entry.limitations.length > 0 ? (
+                        <ul className="list-disc pl-4">
+                          {entry.limitations.map((limitation) => (
+                            <li key={limitation}>{limitation}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span>None recorded</span>
+                      )}
+                      {entry.source_artifact_sha256 ? (
+                        <div className="mt-1">
+                          <HashValue
+                            value={entry.source_artifact_sha256}
+                            label="source artifact SHA-256"
+                          />
+                        </div>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </section>
 
       <Callout title="What a runtime event is">
         A URL that was extracted from the APK is a static string, not a runtime

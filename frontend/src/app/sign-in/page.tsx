@@ -29,6 +29,27 @@ export default function SignInPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
 
+  // Track theme for logo
+  const [theme, setTheme] = React.useState<"light" | "dark">("light");
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setTheme(mediaQuery.matches ? "dark" : "light");
+    const handler = (e: MediaQueryListEvent) => setTheme(e.matches ? "dark" : "light");
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
+  React.useEffect(() => {
+    const updateTheme = () => {
+      setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    };
+    updateTheme();
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
   React.useEffect(() => {
     if (session.status === "authenticated") {
       router.replace("/");
@@ -77,13 +98,20 @@ export default function SignInPage() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center gap-6 px-4 py-10">
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
-        <p className="text-sm text-muted-foreground">
-          DroidTrace identifies a caller by an API key. The key is checked
-          against the deployment and kept on the server; the browser holds only
-          an opaque session.
-        </p>
+      <header className="space-y-4 text-center">
+        <img
+          src={`/brand/droidtrace-logo-${theme}.png`}
+          alt="DroidTrace"
+          className="mx-auto h-10 max-w-full"
+        />
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
+          <p className="text-sm text-muted-foreground">
+            DroidTrace identifies a caller by an API key. The key is checked
+            against the deployment and kept on the server; the browser holds only
+            an opaque session.
+          </p>
+        </div>
       </header>
 
       {session.status === "error" ? (
@@ -118,7 +146,7 @@ export default function SignInPage() {
           )}
         </Field>
 
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting} className="w-full">
           <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
           {submitting ? "Checking the key…" : "Sign in"}
         </Button>

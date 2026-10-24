@@ -186,6 +186,7 @@ const config: Config = {
         DEFAULT: "var(--dt-radius)",
         md: "var(--dt-radius)",
         lg: "var(--dt-radius-lg)",
+        xl: "var(--dt-radius-xl)",
       },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
@@ -194,10 +195,14 @@ const config: Config = {
         row: "var(--dt-row-height)",
         "row-comfortable": "var(--dt-row-height-comfortable)",
         sidebar: "var(--dt-sidebar-width)",
+        "sidebar-collapsed": "var(--dt-sidebar-collapsed)",
         header: "var(--dt-header-height)",
       },
       boxShadow: {
         overlay: "var(--dt-shadow-overlay)",
+        sm: "var(--dt-shadow-sm)",
+        DEFAULT: "var(--dt-shadow)",
+        lg: "var(--dt-shadow-lg)",
       },
       transitionDuration: {
         DEFAULT: "120ms",

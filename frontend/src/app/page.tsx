@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -81,8 +80,8 @@ export default function DashboardPage() {
           </StatePanel>
         ) : null}
 
-        <section aria-labelledby="dashboard-cases" className="space-y-2">
-          <SectionHeading id="dashboard-cases">Cases and work</SectionHeading>
+        <section aria-labelledby="dashboard-metrics" className="space-y-2">
+          <SectionHeading id="dashboard-metrics">Cases and work</SectionHeading>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <MetricTile
               label="Cases you can reach"
@@ -149,54 +148,50 @@ export default function DashboardPage() {
         </section>
 
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent analysis runs</CardTitle>
+          <section aria-labelledby="recent-runs" className="space-y-2 rounded border border-border bg-surface-raised">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
+              <h2 id="recent-runs" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Recent analysis runs
+              </h2>
               <Button asChild size="sm" variant="ghost">
                 <Link href="/cases">
                   All cases
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>
-            </CardHeader>
-            <CardContent className="p-0">
+            </div>
+            <div className="p-3">
               {jobs.isPending ? (
-                <div className="p-3">
-                  <StatePanel kind="loading" title="Loading the recent runs…" />
-                </div>
+                <StatePanel kind="loading" title="Loading the recent runs…" />
               ) : jobs.error ? (
-                <div className="p-3">
-                  <StatePanel
-                    kind={
-                      jobs.error instanceof ApiError &&
-                      jobs.error.isUnauthenticated
-                        ? "unauthorized"
-                        : "error"
-                    }
-                    title={
-                      jobs.error instanceof ApiError
-                        ? jobs.error.displayMessage
-                        : "The runs could not be loaded."
-                    }
-                    action={
-                      jobs.error instanceof ApiError &&
-                      jobs.error.isWorthRetrying
-                        ? {
-                            label: "Try again",
-                            onClick: () => void jobs.refetch(),
-                          }
-                        : undefined
-                    }
-                  />
-                </div>
+                <StatePanel
+                  kind={
+                    jobs.error instanceof ApiError &&
+                    jobs.error.isUnauthenticated
+                      ? "unauthorized"
+                      : "error"
+                  }
+                  title={
+                    jobs.error instanceof ApiError
+                      ? jobs.error.displayMessage
+                      : "The runs could not be loaded."
+                  }
+                  action={
+                    jobs.error instanceof ApiError &&
+                    jobs.error.isWorthRetrying
+                      ? {
+                          label: "Try again",
+                          onClick: () => void jobs.refetch(),
+                        }
+                      : undefined
+                  }
+                />
               ) : jobs.data.items.length === 0 ? (
-                <div className="p-3">
-                  <StatePanel
-                    kind="empty"
-                    title="No analysis has been submitted."
-                    description="Nothing has run yet. That is not the same as a run that found nothing."
-                  />
-                </div>
+                <StatePanel
+                  kind="empty"
+                  title="No analysis has been submitted."
+                  description="Nothing has run yet. That is not the same as a run that found nothing."
+                />
               ) : (
                 <Table>
                   <TableHeader>
@@ -252,16 +247,18 @@ export default function DashboardPage() {
                   </TableBody>
                 </Table>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           <div className="space-y-4">
             <ServiceHealthCard health={health} />
-            <Card>
-              <CardHeader>
-                <CardTitle>Outcome vocabulary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+            <section aria-labelledby="outcome-vocab" className="space-y-2 rounded border border-border bg-surface-raised">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
+                <h2 id="outcome-vocab" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Outcome vocabulary
+                </h2>
+              </div>
+              <div className="p-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
                 <p>
                   An engine that <strong>ran and reported nothing</strong> is
                   not an engine that failed. The interface keeps the two apart,
@@ -285,8 +282,8 @@ export default function DashboardPage() {
                     completed.
                   </li>
                 </ul>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           </div>
         </div>
       </PageBody>
@@ -308,14 +305,16 @@ function ServiceHealthCard({
 }) {
   const services = health.data?.services ?? null;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Service health</CardTitle>
+    <section aria-labelledby="service-health" className="space-y-2 rounded border border-border bg-surface-raised">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
+        <h2 id="service-health" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Service health
+        </h2>
         <Button asChild size="sm" variant="ghost">
           <Link href="/health">Details</Link>
         </Button>
-      </CardHeader>
-      <CardContent className="space-y-2">
+      </div>
+      <div className="p-3 space-y-2">
         {health.isPending ? (
           <StatePanel kind="loading" title="Checking the services…" />
         ) : health.error ? (
@@ -367,7 +366,7 @@ function ServiceHealthCard({
             </ul>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

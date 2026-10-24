@@ -9,7 +9,7 @@ import { FolderPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { PageBody, PageHeader } from "@/components/forensic/page-header";
+import { PageBody, PageHeader, SectionHeading } from "@/components/forensic/page-header";
 import { StatePanel } from "@/components/forensic/state-panel";
 import { Identifier } from "@/components/forensic/identifiers";
 import { createCase } from "@/lib/api/endpoints";
@@ -112,7 +112,7 @@ export default function NewCasePage() {
           title="Case created"
           description="The case is persisted. Its identifier is below, and it is the identifier every other screen of this case uses."
         />
-        <PageBody>
+        <PageBody className="max-w-2xl">
           <StatePanel
             kind="empty"
             title={`The case “${created.name}” exists.`}
@@ -146,92 +146,100 @@ export default function NewCasePage() {
         description="A case is the unit of ownership: the evidence of one investigation, and the boundary every authorization decision is made against."
       />
       <PageBody className="max-w-2xl">
-        <form onSubmit={submit} className="space-y-4" noValidate>
+        <form onSubmit={submit} className="space-y-6" noValidate>
           {formError ? <StatePanel kind="error" title={formError} /> : null}
 
-          <Field
-            id="case-name"
-            label="Name"
-            required
-            error={fieldErrors["name"]}
-            description="What the investigation is called. It is shown in the case list."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Suspicious installer — March"
-                maxLength={255}
-              />
-            )}
-          </Field>
+          <section className="space-y-4">
+            <SectionHeading>Basic information</SectionHeading>
 
-          <Field
-            id="case-description"
-            label="Description"
-            error={fieldErrors["description"]}
-            description="What the question is. Optional, and it is never analysed."
-          >
-            {(props) => (
-              <Textarea
-                {...props}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                rows={4}
-              />
-            )}
-          </Field>
+            <Field
+              id="case-name"
+              label="Name"
+              required
+              error={fieldErrors["name"]}
+              description="What the investigation is called. It is shown in the case list."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Suspicious installer — March"
+                  maxLength={255}
+                />
+              )}
+            </Field>
 
-          <Field
-            id="case-tags"
-            label="Tags"
-            error={fieldErrors["tags"]}
-            description="Comma separated. They are labels for the analyst, and nothing else."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={tags}
-                onChange={(event) => setTags(event.target.value)}
-                placeholder="phishing, sideload"
-              />
-            )}
-          </Field>
+            <Field
+              id="case-description"
+              label="Description"
+              error={fieldErrors["description"]}
+              description="What the question is. Optional, and it is never analysed."
+            >
+              {(props) => (
+                <Textarea
+                  {...props}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  rows={4}
+                />
+              )}
+            </Field>
+          </section>
 
-          <Field
-            id="case-retention"
-            label="Retention policy"
-            error={fieldErrors["retention_policy"]}
-            description="How long the evidence is kept. Optional."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={retentionPolicy}
-                onChange={(event) => setRetentionPolicy(event.target.value)}
-                placeholder="default"
-              />
-            )}
-          </Field>
+          <section className="space-y-4">
+            <SectionHeading>Classification</SectionHeading>
 
-          <label className="flex items-start gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
-              checked={legalHold}
-              onChange={(event) => setLegalHold(event.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 rounded border-border dt-focus-ring"
-            />
-            <span>
-              Legal hold
-              <span className="block text-xs text-muted-foreground">
-                The retention workflow will not remove this case while the hold
-                stands.
+            <Field
+              id="case-tags"
+              label="Tags"
+              error={fieldErrors["tags"]}
+              description="Comma separated. They are labels for the analyst, and nothing else."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={tags}
+                  onChange={(event) => setTags(event.target.value)}
+                  placeholder="phishing, sideload"
+                />
+              )}
+            </Field>
+
+            <Field
+              id="case-retention"
+              label="Retention policy"
+              error={fieldErrors["retention_policy"]}
+              description="How long the evidence is kept. Optional."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={retentionPolicy}
+                  onChange={(event) => setRetentionPolicy(event.target.value)}
+                  placeholder="default"
+                />
+              )}
+            </Field>
+
+            <label className="flex items-start gap-2 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={legalHold}
+                onChange={(event) => setLegalHold(event.target.checked)}
+                className="mt-0.5 h-3.5 w-3.5 rounded border-border dt-focus-ring"
+              />
+              <span>
+                Legal hold
+                <span className="block text-xs text-muted-foreground">
+                  The retention workflow will not remove this case while the hold
+                  stands.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          </section>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2 pt-4 border-t border-border">
             <Button type="submit" disabled={mutation.isPending}>
               <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
               {mutation.isPending ? "Creating…" : "Create the case"}

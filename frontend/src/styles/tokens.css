@@ -16,6 +16,8 @@
  *
  * The values are HSL triplets so that Tailwind can apply opacity
  * modifiers to them (`bg-surface-muted/60`).
+ *
+ * Inspired by Linear's design language: restrained, precise, dense.
  */
 
 :root {
@@ -33,41 +35,41 @@
   /* ------------------------------------------------------------------
      * Text
      * ---------------------------------------------------------------- */
-  --dt-foreground: 222 24% 13%;
-  --dt-foreground-muted: 215 13% 38%;
-  --dt-foreground-subtle: 215 12% 46%;
+  --dt-foreground: 222 24% 10%;
+  --dt-foreground-muted: 215 13% 35%;
+  --dt-foreground-subtle: 215 12% 45%;
   --dt-foreground-inverted: 210 20% 97%;
 
   /* ------------------------------------------------------------------
      * Navigation: the restrained charcoal rail
      * ---------------------------------------------------------------- */
-  --dt-nav: 222 21% 14%;
-  --dt-nav-raised: 222 20% 18%;
+  --dt-nav: 222 21% 12%;
+  --dt-nav-raised: 222 20% 16%;
   --dt-nav-foreground: 210 16% 88%;
-  --dt-nav-foreground-muted: 214 12% 62%;
-  --dt-nav-border: 222 18% 24%;
+  --dt-nav-foreground-muted: 214 12% 60%;
+  --dt-nav-border: 222 18% 22%;
 
   /* ------------------------------------------------------------------
      * Lines
      * ---------------------------------------------------------------- */
-  --dt-border: 214 18% 89%;
-  --dt-border-strong: 213 18% 52%;
-  --dt-border-subtle: 214 20% 94%;
+  --dt-border: 214 18% 88%;
+  --dt-border-strong: 213 18% 50%;
+  --dt-border-subtle: 214 20% 93%;
 
   /* ------------------------------------------------------------------
-     * Interactive
+     * Interactive (Accent) - Teal/cyan inspired by the logo
      * ---------------------------------------------------------------- */
-  --dt-accent: 213 68% 38%;
-  --dt-accent-hover: 213 70% 32%;
+  --dt-accent: 188 70% 35%;
+  --dt-accent-hover: 188 75% 30%;
   --dt-accent-foreground: 210 40% 98%;
-  --dt-accent-subtle: 213 70% 97%;
-  --dt-focus: 213 88% 42%;
-  --dt-focus-ring: 213 88% 42%;
+  --dt-accent-subtle: 188 70% 96%;
+  --dt-focus: 188 85% 45%;
+  --dt-focus-ring: 188 85% 45%;
 
   /* ------------------------------------------------------------------
      * Destructive
      * ---------------------------------------------------------------- */
-  --dt-destructive: 0 70% 42%;
+  --dt-destructive: 0 68% 42%;
   --dt-destructive-foreground: 0 0% 100%;
   --dt-destructive-subtle: 0 72% 96%;
 
@@ -77,61 +79,61 @@
      * The badge pairs a tinted background with a dark foreground of the
      * same hue, so the label keeps a contrast ratio above 4.5:1.
      * ---------------------------------------------------------------- */
-  --dt-severity-critical-fg: 0 68% 34%;
-  --dt-severity-critical-bg: 0 76% 95%;
-  --dt-severity-high-fg: 16 76% 34%;
-  --dt-severity-high-bg: 20 80% 95%;
-  --dt-severity-medium-fg: 32 80% 28%;
-  --dt-severity-medium-bg: 36 84% 94%;
-  --dt-severity-low-fg: 202 70% 30%;
-  --dt-severity-low-bg: 202 76% 95%;
-  --dt-severity-info-fg: 215 66% 34%;
-  --dt-severity-info-bg: 214 76% 95%;
-  --dt-severity-none-fg: 215 12% 38%;
-  --dt-severity-none-bg: 214 18% 94%;
+  --dt-severity-critical-fg: 0 68% 32%;
+  --dt-severity-critical-bg: 0 76% 94%;
+  --dt-severity-high-fg: 16 76% 32%;
+  --dt-severity-high-bg: 20 80% 94%;
+  --dt-severity-medium-fg: 32 80% 26%;
+  --dt-severity-medium-bg: 36 84% 93%;
+  --dt-severity-low-fg: 202 70% 28%;
+  --dt-severity-low-bg: 202 76% 94%;
+  --dt-severity-info-fg: 215 66% 32%;
+  --dt-severity-info-bg: 214 76% 94%;
+  --dt-severity-none-fg: 215 12% 35%;
+  --dt-severity-none-bg: 214 18% 93%;
 
   /* ------------------------------------------------------------------
      * Engine and job status
      * ---------------------------------------------------------------- */
-  --dt-status-succeeded-fg: 148 62% 22%;
-  --dt-status-succeeded-bg: 146 52% 94%;
-  --dt-status-partial-fg: 32 80% 28%;
-  --dt-status-partial-bg: 36 84% 94%;
-  --dt-status-failed-fg: 0 68% 34%;
-  --dt-status-failed-bg: 0 76% 95%;
-  --dt-status-running-fg: 213 70% 32%;
-  --dt-status-running-bg: 213 76% 95%;
-  --dt-status-pending-fg: 215 12% 36%;
-  --dt-status-pending-bg: 214 18% 94%;
-  --dt-status-skipped-fg: 215 12% 38%;
-  --dt-status-skipped-bg: 214 18% 94%;
-  --dt-status-unknown-fg: 215 12% 38%;
-  --dt-status-unknown-bg: 214 18% 94%;
-  --dt-status-timeout-fg: 16 76% 34%;
-  --dt-status-timeout-bg: 20 80% 95%;
+  --dt-status-succeeded-fg: 148 62% 20%;
+  --dt-status-succeeded-bg: 146 52% 93%;
+  --dt-status-partial-fg: 32 80% 26%;
+  --dt-status-partial-bg: 36 84% 93%;
+  --dt-status-failed-fg: 0 68% 32%;
+  --dt-status-failed-bg: 0 76% 94%;
+  --dt-status-running-fg: 188 70% 30%;
+  --dt-status-running-bg: 188 76% 94%;
+  --dt-status-pending-fg: 215 12% 34%;
+  --dt-status-pending-bg: 214 18% 93%;
+  --dt-status-skipped-fg: 215 12% 35%;
+  --dt-status-skipped-bg: 214 18% 93%;
+  --dt-status-unknown-fg: 215 12% 35%;
+  --dt-status-unknown-bg: 214 18% 93%;
+  --dt-status-timeout-fg: 16 76% 32%;
+  --dt-status-timeout-bg: 20 80% 94%;
 
   /* ------------------------------------------------------------------
      * Provenance: how a piece of evidence came to exist
      * ---------------------------------------------------------------- */
-  --dt-provenance-observed-fg: 148 62% 22%;
-  --dt-provenance-observed-bg: 146 52% 94%;
-  --dt-provenance-inferred-fg: 265 52% 38%;
-  --dt-provenance-inferred-bg: 265 60% 96%;
-  --dt-provenance-imported-fg: 202 70% 30%;
-  --dt-provenance-imported-bg: 202 76% 95%;
-  --dt-provenance-synthetic-fg: 20 76% 34%;
-  --dt-provenance-synthetic-bg: 22 84% 95%;
-  --dt-provenance-heuristic-fg: 32 80% 28%;
-  --dt-provenance-heuristic-bg: 36 84% 94%;
+  --dt-provenance-observed-fg: 148 62% 20%;
+  --dt-provenance-observed-bg: 146 52% 93%;
+  --dt-provenance-inferred-fg: 265 52% 36%;
+  --dt-provenance-inferred-bg: 265 60% 95%;
+  --dt-provenance-imported-fg: 202 70% 28%;
+  --dt-provenance-imported-bg: 202 76% 94%;
+  --dt-provenance-synthetic-fg: 20 76% 32%;
+  --dt-provenance-synthetic-bg: 22 84% 94%;
+  --dt-provenance-heuristic-fg: 32 80% 26%;
+  --dt-provenance-heuristic-bg: 36 84% 93%;
 
   /* ------------------------------------------------------------------
      * Code and evidence panels
      * ---------------------------------------------------------------- */
-  --dt-code-fg: 220 30% 24%;
-  --dt-code-bg: 210 26% 97%;
-  --dt-code-border: 214 20% 91%;
-  --dt-evidence-fg: 220 26% 26%;
-  --dt-evidence-bg: 210 24% 97.5%;
+  --dt-code-fg: 220 30% 22%;
+  --dt-code-bg: 210 26% 96.5%;
+  --dt-code-border: 214 20% 90%;
+  --dt-evidence-fg: 220 26% 24%;
+  --dt-evidence-bg: 210 24% 97%;
 
   /* ------------------------------------------------------------------
      * Geometry, density and motion
@@ -139,12 +141,18 @@
   --dt-radius-sm: 2px;
   --dt-radius: 3px;
   --dt-radius-lg: 4px;
+  --dt-radius-xl: 6px;
   --dt-row-height: 30px;
   --dt-row-height-comfortable: 38px;
   --dt-sidebar-width: 232px;
+  --dt-sidebar-collapsed: 56px;
   --dt-header-height: 52px;
   --dt-shadow-overlay: 0 10px 30px -12px hsl(222 30% 20% / 0.35);
+  --dt-shadow-sm: 0 1px 2px 0 hsl(222 30% 20% / 0.05);
+  --dt-shadow: 0 1px 3px 0 hsl(222 30% 20% / 0.1), 0 1px 2px -1px hsl(222 30% 20% / 0.1);
+  --dt-shadow-lg: 0 10px 15px -3px hsl(222 30% 20% / 0.1), 0 4px 6px -4px hsl(222 30% 20% / 0.1);
   --dt-transition: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --dt-transition-fast: 80ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /*
@@ -154,84 +162,84 @@
    * is a severity in both.
    */
 .dark {
-  --dt-background: 222 24% 9%;
-  --dt-surface: 222 22% 12%;
-  --dt-surface-raised: 222 20% 15%;
-  --dt-surface-sunken: 222 26% 7%;
-  --dt-surface-muted: 222 20% 16%;
-  --dt-surface-hover: 222 19% 19%;
-  --dt-surface-selected: 213 40% 20%;
+  --dt-background: 222 24% 8%;
+  --dt-surface: 222 22% 11%;
+  --dt-surface-raised: 222 20% 14%;
+  --dt-surface-sunken: 222 26% 6%;
+  --dt-surface-muted: 222 20% 15%;
+  --dt-surface-hover: 222 19% 18%;
+  --dt-surface-selected: 188 40% 18%;
 
-  --dt-foreground: 210 18% 92%;
-  --dt-foreground-muted: 214 12% 66%;
-  --dt-foreground-subtle: 214 11% 56%;
-  --dt-foreground-inverted: 222 24% 10%;
+  --dt-foreground: 210 18% 93%;
+  --dt-foreground-muted: 214 12% 64%;
+  --dt-foreground-subtle: 214 11% 54%;
+  --dt-foreground-inverted: 222 24% 9%;
 
-  --dt-nav: 222 26% 7%;
-  --dt-nav-raised: 222 24% 11%;
+  --dt-nav: 222 26% 6%;
+  --dt-nav-raised: 222 24% 10%;
   --dt-nav-foreground: 210 16% 88%;
-  --dt-nav-foreground-muted: 214 12% 60%;
-  --dt-nav-border: 222 20% 18%;
+  --dt-nav-foreground-muted: 214 12% 58%;
+  --dt-nav-border: 222 20% 17%;
 
-  --dt-border: 222 16% 24%;
-  --dt-border-strong: 222 12% 42%;
-  --dt-border-subtle: 222 18% 19%;
+  --dt-border: 222 16% 23%;
+  --dt-border-strong: 222 12% 40%;
+  --dt-border-subtle: 222 18% 18%;
 
-  --dt-accent: 213 72% 62%;
-  --dt-accent-hover: 213 76% 70%;
-  --dt-accent-foreground: 222 30% 9%;
-  --dt-accent-subtle: 213 40% 16%;
-  --dt-focus: 213 90% 66%;
-  --dt-focus-ring: 213 90% 66%;
+  --dt-accent: 188 75% 60%;
+  --dt-accent-hover: 188 80% 68%;
+  --dt-accent-foreground: 222 30% 8%;
+  --dt-accent-subtle: 188 40% 14%;
+  --dt-focus: 188 90% 64%;
+  --dt-focus-ring: 188 90% 64%;
 
   --dt-destructive: 0 62% 58%;
   --dt-destructive-foreground: 222 40% 6%;
-  --dt-destructive-subtle: 0 30% 20%;
+  --dt-destructive-subtle: 0 30% 18%;
 
-  --dt-severity-critical-fg: 0 76% 74%;
-  --dt-severity-critical-bg: 0 32% 20%;
-  --dt-severity-high-fg: 22 82% 68%;
-  --dt-severity-high-bg: 20 34% 20%;
-  --dt-severity-medium-fg: 38 84% 68%;
-  --dt-severity-medium-bg: 36 34% 20%;
-  --dt-severity-low-fg: 202 74% 72%;
-  --dt-severity-low-bg: 202 34% 20%;
-  --dt-severity-info-fg: 213 80% 78%;
-  --dt-severity-info-bg: 213 36% 22%;
-  --dt-severity-none-fg: 214 12% 66%;
-  --dt-severity-none-bg: 222 18% 22%;
+  --dt-severity-critical-fg: 0 76% 72%;
+  --dt-severity-critical-bg: 0 32% 18%;
+  --dt-severity-high-fg: 22 82% 66%;
+  --dt-severity-high-bg: 20 34% 18%;
+  --dt-severity-medium-fg: 38 84% 66%;
+  --dt-severity-medium-bg: 36 34% 18%;
+  --dt-severity-low-fg: 202 74% 70%;
+  --dt-severity-low-bg: 202 34% 18%;
+  --dt-severity-info-fg: 213 80% 76%;
+  --dt-severity-info-bg: 213 36% 20%;
+  --dt-severity-none-fg: 214 12% 64%;
+  --dt-severity-none-bg: 222 18% 20%;
 
-  --dt-status-succeeded-fg: 146 56% 68%;
-  --dt-status-succeeded-bg: 146 30% 18%;
-  --dt-status-partial-fg: 38 84% 68%;
-  --dt-status-partial-bg: 36 34% 20%;
-  --dt-status-failed-fg: 0 76% 72%;
-  --dt-status-failed-bg: 0 32% 20%;
-  --dt-status-running-fg: 213 80% 76%;
-  --dt-status-running-bg: 213 36% 22%;
-  --dt-status-pending-fg: 214 12% 66%;
-  --dt-status-pending-bg: 222 18% 22%;
-  --dt-status-skipped-fg: 214 12% 66%;
-  --dt-status-skipped-bg: 222 18% 22%;
-  --dt-status-unknown-fg: 214 12% 66%;
-  --dt-status-unknown-bg: 222 18% 22%;
-  --dt-status-timeout-fg: 22 82% 68%;
-  --dt-status-timeout-bg: 20 34% 20%;
+  --dt-status-succeeded-fg: 146 56% 66%;
+  --dt-status-succeeded-bg: 146 30% 16%;
+  --dt-status-partial-fg: 38 84% 66%;
+  --dt-status-partial-bg: 36 34% 18%;
+  --dt-status-failed-fg: 0 76% 70%;
+  --dt-status-failed-bg: 0 32% 18%;
+  --dt-status-running-fg: 188 80% 74%;
+  --dt-status-running-bg: 188 36% 20%;
+  --dt-status-pending-fg: 214 12% 64%;
+  --dt-status-pending-bg: 222 18% 20%;
+  --dt-status-skipped-fg: 214 12% 64%;
+  --dt-status-skipped-bg: 222 18% 20%;
+  --dt-status-unknown-fg: 214 12% 64%;
+  --dt-status-unknown-bg: 222 18% 20%;
+  --dt-status-timeout-fg: 22 82% 66%;
+  --dt-status-timeout-bg: 20 34% 18%;
 
-  --dt-provenance-observed-fg: 146 56% 68%;
-  --dt-provenance-observed-bg: 146 30% 18%;
-  --dt-provenance-inferred-fg: 265 70% 78%;
-  --dt-provenance-inferred-bg: 265 30% 22%;
-  --dt-provenance-imported-fg: 202 74% 72%;
-  --dt-provenance-imported-bg: 202 34% 20%;
-  --dt-provenance-synthetic-fg: 22 82% 68%;
-  --dt-provenance-synthetic-bg: 20 34% 20%;
-  --dt-provenance-heuristic-fg: 38 84% 68%;
-  --dt-provenance-heuristic-bg: 36 34% 20%;
+  --dt-provenance-observed-fg: 146 56% 66%;
+  --dt-provenance-observed-bg: 146 30% 16%;
+  --dt-provenance-inferred-fg: 265 70% 76%;
+  --dt-provenance-inferred-bg: 265 30% 20%;
+  --dt-provenance-imported-fg: 202 74% 70%;
+  --dt-provenance-imported-bg: 202 34% 18%;
+  --dt-provenance-synthetic-fg: 22 82% 66%;
+  --dt-provenance-synthetic-bg: 20 34% 18%;
+  --dt-provenance-heuristic-fg: 38 84% 66%;
+  --dt-provenance-heuristic-bg: 36 34% 18%;
 
-  --dt-code-fg: 210 22% 86%;
-  --dt-code-bg: 222 22% 15%;
-  --dt-code-border: 222 18% 24%;
-  --dt-evidence-fg: 210 20% 84%;
-  --dt-evidence-bg: 222 22% 13%;
+  --dt-code-fg: 210 22% 87%;
+  --dt-code-bg: 222 22% 14%;
+  --dt-code-border: 222 18% 23%;
+  --dt-evidence-fg: 210 20% 85%;
+  --dt-evidence-bg: 222 22% 12%;
 }

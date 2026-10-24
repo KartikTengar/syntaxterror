@@ -1,11 +1,13 @@
 # DroidTrace Feature Status
 
-**Version:** 3.0
+**Version:** 3.1
 **Date:** 2026-10-24
 **Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08 and 13–20 PARTIAL; Phase 05 completed on 2026-10-24)
 **Status:** Living document — reconciled against executed evidence. The full
 evidence and the remediation for every open item are in
 [`docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`](reports/PROJECT-STATUS-AUDIT-2026-10-24.md).
+
+**2026-10-24 evening update:** droidtrace-static NSC numeric ID resolution fixed (Phase 05); Coverage "Compute analysis surface" and Graph "Build graph" buttons added (Phases 10, 12); YARA "DroidTrace Baseline" pack activated with 4 real rules (Phase 14); findings detail crash fixed; Compare 307 redirect fixed; Vercel deployment `droidtrace-kht35sh9a` promoted to production; Playwright audit 33/33 pages clean; live E2E `scripts/live_e2e.py` → PASS with DVBA APK.
 
 > **Rule:** No feature is marked complete without acceptance evidence (tests,
 > docs, demo). “Code generated” ≠ complete. No phase is upgraded to make the
@@ -171,16 +173,19 @@ source but was not connected: the registry entry was `declared`, the Docker
 image had no wrapper, the rule catalogue was not packaged, and the normalizer
 was not registered. All four gaps were fixed and verified.
 
+**2026-10-24 update:** The NSC numeric resource ID resolution (`@7F130000` → `res/xml/network_security_config.xml` via `resources.arsc`) is now implemented and verified. The `droidtrace-static` task coverage for `network_security_config` is now `1.0` (was `0.0`), `resources` coverage is `1.0` (was `0.0`), `xml_resources` coverage is `1.0` (was `0.9`), and the NSC skipped reason is removed. The task remains `partial` only due to the design-time `nested_archives: 0.0` gap. Live job `1b495bf7-ac3e-4976-bf34-9e1460d163bb` demonstrates the fix.
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Versioned rule catalogue | 🟢 Complete | `shared/static-rules/droidtrace-static-rules.json`; 20 rules, 4 categories |
 | Static runner | 🟢 Complete | `worker/src/droidtrace/engines/programs/static_runner.py`; supervised subprocess |
-| Manifest/resource/DEX/indicator analysis | 🟢 Complete | `worker/src/droidtrace/static/` |
+| Manifest/resource/DEX/indicator analysis | 🟢 Complete | `worker/src/droidtrace/static/`; `resources.py` resolves numeric IDs via `ARSCParser` |
 | Normalizer | 🟢 Complete | `droidtrace.static.report/1.0` registered for `1.0.0` and `1.1.0` |
 | Registry + image | 🟢 Complete | `StaticAdapter` integrated; `/app/engines/droidtrace-static` wrapper; Compose catalogue `droidtrace-static=1.0.0` |
 | Generated catalogue copies | 🟢 Complete | `scripts/sync_static_rules.py`; `--check` in CI |
 | Tests | 🟢 Complete | `worker/tests/test_static_engine.py` (3) + quality/fuzz/security suites |
-| Live job | 🟢 Complete | Real upload → analysis → finding `DT-MANIFEST-005`; raw format `droidtrace.static.report/1.0`; task `partial` because the engine reports `nested_archives` coverage `0.0` |
+| Live job (pre-fix) | 🟢 Complete | Real upload → analysis → finding `DT-MANIFEST-005`; raw format `droidtrace.static.report/1.0`; task `partial` because the engine reports `nested_archives` coverage `0.0` |
+| Live job (post-fix) | 🟢 Complete | Job `1b495bf7-ac3e-4976-bf34-9e1460d163bb`: `network_security_config` coverage `1.0`, `resources` coverage `1.0`, `skipped_reasons` empty |
 | False-positive documentation | 🟢 Complete | Catalogue records evidence strength, confidence and limitations per rule; no human-labelled corpus, so no false-positive rate is claimed |
 
 ---
@@ -280,12 +285,18 @@ current gate is 72 worker files, 0 issues.*
 grouped findings. The weights and bands are provisional; no accuracy or malware
 probability is claimed.
 
+**2026-10-24 update:** The Coverage page now has a "Compute analysis surface" button (POST `/scoring/cases/{case_id}/compute`) and the Graph page has a "Build graph" button (POST `/graph/cases/{case_id}/build`), allowing analysts to compute the surface and build the graph on demand. Live scoring for case `0cf8eded-5e24-4ca6-9393-5cb22a35e6e5` (job `d561205f-cee7-4a06-9651-d4072626f595`) produced score `100` (immediate), opacity `50` (limited, concealment from 7 anti_analysis findings), coverage `90%` (droidtrace-static partial due to `nested_archives=0.0`). Live graph build for the same case produced 88 nodes and 56 edges (observed_in, supported_by relationships).
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Deterministic triage score | 🟢 Complete | Shared policy, stored immutably; `test_scoring_policy.py`, `test_scoring_service.py` |
 | Opacity | 🟢 Complete | Concealment and analysis-limit parts kept separate; unmeasurable dimensions named |
 | Coverage map | 🟢 Complete | Intended vs executed modules; gaps listed, not counted as covered |
 | Explainability | 🟢 Complete | Every contribution names rule, findings, weights, factors, caps, suppression |
+| Compute surface action | 🟢 Complete | Coverage page button → POST `/scoring/cases/{case_id}/compute` |
+| Build graph action | 🟢 Complete | Graph page button → POST `/graph/cases/{case_id}/build` |
+| Live scoring | 🟢 Complete | Case `0cf8eded-…`: score 100 (immediate), opacity 50, coverage 90% |
+| Live graph build | 🟢 Complete | Case `0cf8eded-…`: 88 nodes, 56 edges |
 
 ---
 
@@ -310,27 +321,31 @@ rate limits are process-local.
 
 ## Phase 12 — Frontend Analyst Workbench
 
-**Outcome: PASS.** 15 routes over real backend state; **114 frontend tests**
-(13 files); production build, lint, typecheck, format, contract (61 models) and
+**Outcome: PASS.** 15 routes over real backend state; **123 frontend tests**
+(16 files); production build, lint, typecheck, format, contract (61 models) and
 contrast all clean; the live workflow probe passes 25/25 and the security probe
 11/11.
+
+**2026-10-24 update:** The Coverage page now has a "Compute analysis surface" button that calls POST `/scoring/cases/{case_id}/compute` and the Graph page has a "Build graph" button that calls POST `/graph/cases/{case_id}/build`. Both buttons use TanStack Query mutations with proper cache invalidation. The findings detail panel crash (React error #31) was fixed by treating `evidence.location` as a structured `SourceLocation`. The Compare 307 redirect was fixed by using the case-scoped route `/comparisons/cases/{case_id}`.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Case dashboard | 🟢 Complete | Cases, jobs, outcomes, service health; unavailable counts say “Unavailable” |
 | Artifact detail | 🟢 Complete | Upload progress, API digest, integrity verification, download |
 | Findings table | 🟢 Complete | Server filters/pagination, detail panel, evidence, caveats, disposition history |
-| Graph view | 🟢 Complete | Accessible table of relationships with a detail panel |
+| Graph view | 🟢 Complete | Accessible table of relationships with a detail panel; "Build graph" button |
 | Report builder | 🟢 Complete | Terminal-run-only generation, saved reports, PDF download |
 | Accessibility | 🟢 Complete | axe-core in tests; contrast from tokens; audit document |
 | Case list/create | 🟢 Complete | Server listing, pagination, archived cases |
 | Analysis lifecycle | 🟢 Complete | Submit against catalogue, persisted state, cancel, retry |
-| Coverage/opacity/score | 🟢 Complete | Three separate panels; “Not computed” is explicit |
-| Comparison | 🟢 Complete | API delta states; missing value is “Not compared” |
+| Coverage/opacity/score | 🟢 Complete | Three separate panels; “Not computed” is explicit; "Compute analysis surface" button |
+| Comparison | 🟢 Complete | API delta states; missing value is “Not compared”; case-scoped route avoids 307 |
 | Dynamic trace viewer | 🟢 Complete | Every event keeps origin and limitations; no false live badge |
 | Provenance/integrity | 🟢 Complete | Lineage, server verification, history |
 | Design system | 🟢 Complete | 12 token groups, primitives, forensic components, twelve rules |
 | Credential boundary | 🟢 Complete | Server proxy + httpOnly cookie; encrypted stateless session for hosted deployment; bundle scan finds no key |
+| Findings detail crash fix | 🟢 Complete | `frontend/src/lib/location.ts` formats structured `SourceLocation` |
+| Playwright audit | 🟢 Complete | 33 pages (3 cases × 11 tabs) all HTTP 200, no error boundaries |
 
 ---
 
@@ -359,6 +374,8 @@ review with `python -m droidtrace.tools.review_claims`).
 **Outcome: PARTIAL.** Offline matching, consent gating, retention and the YARA
 pack lifecycle have evidence; no live provider call was possible.
 
+**2026-10-24 update:** A real YARA rule pack "DroidTrace Baseline" (pack `yara_ce462be3ab0c272e2a9e42b8`, 4 rules: `embedded_apk`, `dex_file`, `private_key_marker`, `cleartext_http`) has been created and activated. The YARA engine now scans and reports matches (e.g., cleartext HTTP URLs found in DVBA: `http://www.iec.ch`, `http://ns.adobe.com`, `http://www.w3.org`, `https://plus.google.com/`, `https://www.xe.com/`, `https://damn-vulnerable-bank.firebaseio.com`). The pack uses first-party rules under MIT license.
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Offline STIX matching | 🟢 Complete | Bounded STIX 2.1 subset, one active snapshot, case-scoped matching |
@@ -367,6 +384,7 @@ pack lifecycle have evidence; no live provider call was possible.
 | Secure deletion | 🟢 Complete | Tombstones, shared bytes preserved, backup restore refused |
 | Data export | 🟡 Complete, bounded | Intelligence JSON + Phase 13 package; no user accounts |
 | YARA pack lifecycle | 🟢 Complete | Admin publish/activate, worker fetch + digest verification, supervised compile |
+| Active YARA pack | 🟢 Complete | "DroidTrace Baseline" v1.0.0 (4 rules, MIT); live matches on DVBA |
 
 **Remediation:** audit §4.4 (credentials, egress approval, one live lookup per
 provider, cache/stale/purge verification; close Phase 13 first under the
@@ -484,6 +502,8 @@ environment, not a production claim; see
 `docs/deployment/DEPLOYMENT_ARCHITECTURE.md` for the topology and durability
 table.
 
+**2026-10-24 update:** Vercel deployment `droidtrace-kht35sh9a-kartiktengars-projects.vercel.app` (aliased to `https://droidtrace.vercel.app`) includes the Coverage "Compute analysis surface" button, Graph "Build graph" button, findings detail crash fix, and Compare 307 fix. The Render worker has the droidtrace-static NSC numeric ID resolution fix deployed (verified via live job `1b495bf7-ac3e-4976-bf34-9e1460d163bb`). YARA pack "DroidTrace Baseline" is active.
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Authenticated frontend | 🟢 Complete | Unauthenticated proxy → 401; API-key sign-in → 200 `drill-analyst`; no API key in the browser bundle |
@@ -494,11 +514,17 @@ table.
 | Durable artifact bytes | 🔴 Not provided | Render free tier has no persistent disk; a restart/redeploy wipes RustFS `/data`. Bucket is recreated and loss is surfaced, but bytes do not survive |
 | Keep-alive | 🟢 Complete | Three QStash GET schedules every 10 min (API, worker, storage) |
 | AI / threat intel / dynamic capture | ⚪ Not deployed | No provider credentials, no external egress, no device attached — pre-existing phase limitations |
+| Vercel deployment | 🟢 Complete | `droidtrace-kht35sh9a-kartiktengars-projects.vercel.app` → `https://droidtrace.vercel.app` (production) |
+| Playwright audit (post-deploy) | 🟢 Complete | 33 pages (3 cases × 11 tabs) all HTTP 200, no error boundaries |
 
 The passing live run: case `540135d4-…`, artifact
 `ddef9a07a95048474cf18cbb7e201ba57e3d78e677d5def9c22525d7de50fd64`,
 job `04d2a345-…`, report `6920dfee…`, package digest
 `2907a543318fd91ff480376ae0f8bdd8888073985a8800e95f765c1292e5a011`.
+
+Latest E2E run: case `d4dc1b60-9a86-4701-ae68-be86a4492aee`, artifact
+`28be2a51-7590-408a-a201-e902fcf85d9d`, job `1b495bf7-ac3e-4976-bf34-9e1460d163bb`,
+report `ee4e4e60f4ac48499a081c449d8457a9`, package verified `true`.
 
 ---
 

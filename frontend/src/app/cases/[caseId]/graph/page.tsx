@@ -131,202 +131,202 @@ function GraphView({ caseId }: { caseId: string }) {
 
   return (
     <PageBody>
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <section aria-labelledby="graph-heading">
+      <section aria-labelledby="graph-heading" className="space-y-2">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <SectionHeading id="graph-heading">Evidence graph</SectionHeading>
-        </section>
-        {!snapshot && !buildGraph.isPending && !graph.isPending && (
-          <Button onClick={handleBuild} disabled={buildGraph.isPending} size="sm">
-            {buildGraph.isPending ? "Building…" : "Build graph"}
-          </Button>
-        )}
-      </div>
-
-      {snapshot ? (
-        <div className="rounded border border-border bg-surface-raised p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Network
-              className="h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              The graph snapshot
-            </h2>
-            <Badge variant="neutral">
-              schema {snapshot.graph_schema_version}
-            </Badge>
-            <Badge variant="neutral">
-              normalizer {snapshot.indicator_normalizer_version}
-            </Badge>
-          </div>
-          <DetailList
-            className="mt-2"
-            items={[
-              { term: "Nodes", value: snapshot.node_count },
-              { term: "Edges", value: snapshot.edge_count },
-              {
-                term: "Input digest",
-                value: (
-                  <HashValue
-                    value={snapshot.input_digest}
-                    label="input digest"
-                  />
-                ),
-              },
-              {
-                term: "Policy digest",
-                value: (
-                  <HashValue
-                    value={snapshot.policy_digest}
-                    label="policy digest"
-                  />
-                ),
-              },
-            ]}
-          />
-          {snapshot.warnings.length > 0 ? (
-            <Callout
-              className="mt-2"
-              tone="warning"
-              title="Warnings from the builder"
-            >
-              <ul className="list-disc space-y-0.5 pl-4">
-                {snapshot.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            </Callout>
-          ) : null}
+          {!snapshot && !buildGraph.isPending && !graph.isPending && (
+            <Button onClick={handleBuild} disabled={buildGraph.isPending} size="sm">
+              {buildGraph.isPending ? "Building…" : "Build graph"}
+            </Button>
+          )}
         </div>
-      ) : (
-        <StatePanel
-          kind="unavailable"
-          title="No graph has been built for this case."
-          description="The graph is built from the findings of the case's analyses. There is none yet."
-        />
-      )}
 
-      {graph.data.edges.total > 0 ? (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-          <section aria-labelledby="graph-edges" className="space-y-2">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <SectionHeading id="graph-edges">
-                Relationships ({graph.data.edges.total})
-              </SectionHeading>
-              <div className="min-w-[200px] space-y-1">
-                <label
-                  htmlFor="graph-edge-type"
-                  className="text-xs font-medium"
-                >
-                  Relationship type
-                </label>
-                <Select value={edgeType} onValueChange={setEdgeType}>
-                  <SelectTrigger id="graph-edge-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Every relationship</SelectItem>
-                    {edgeTypes.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+        {snapshot ? (
+          <div className="rounded border border-border bg-surface-raised p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Network
+                className="h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                The graph snapshot
+              </h2>
+              <Badge variant="neutral">
+                schema {snapshot.graph_schema_version}
+              </Badge>
+              <Badge variant="neutral">
+                normalizer {snapshot.indicator_normalizer_version}
+              </Badge>
             </div>
+            <DetailList
+              className="mt-2"
+              items={[
+                { term: "Nodes", value: snapshot.node_count },
+                { term: "Edges", value: snapshot.edge_count },
+                {
+                  term: "Input digest",
+                  value: (
+                    <HashValue
+                      value={snapshot.input_digest}
+                      label="input digest"
+                    />
+                  ),
+                },
+                {
+                  term: "Policy digest",
+                  value: (
+                    <HashValue
+                      value={snapshot.policy_digest}
+                      label="policy digest"
+                    />
+                  ),
+                },
+              ]}
+            />
+            {snapshot.warnings.length > 0 ? (
+              <Callout
+                className="mt-2"
+                tone="warning"
+                title="Warnings from the builder"
+              >
+                <ul className="list-disc space-y-0.5 pl-4">
+                  {snapshot.warnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              </Callout>
+            ) : null}
+          </div>
+        ) : (
+          <StatePanel
+            kind="unavailable"
+            title="No graph has been built for this case."
+            description="The graph is built from the findings of the case's analyses. There is none yet."
+          />
+        )}
 
-            <div className="rounded border border-border bg-surface-raised">
-              <Table>
-                <caption className="sr-only">
-                  The relationships of the graph, with the method that matched
-                  them.
-                </caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Relationship</TableHead>
-                    <TableHead>Class</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead className="text-right">Findings</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {edges.length === 0 ? (
+        {graph.data.edges.total > 0 ? (
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+            <section aria-labelledby="graph-edges" className="space-y-2">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <SectionHeading id="graph-edges">
+                  Relationships ({graph.data.edges.total})
+                </SectionHeading>
+                <div className="min-w-[200px] space-y-1">
+                  <label
+                    htmlFor="graph-edge-type"
+                    className="text-xs font-medium"
+                  >
+                    Relationship type
+                  </label>
+                  <Select value={edgeType} onValueChange={setEdgeType}>
+                    <SelectTrigger id="graph-edge-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Every relationship</SelectItem>
+                      {edgeTypes.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="rounded border border-border bg-surface-raised">
+                <Table>
+                  <caption className="sr-only">
+                    The relationships of the graph, with the method that matched
+                    them.
+                  </caption>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell
-                        colSpan={4}
-                        className="px-3 py-6 text-center text-xs text-muted-foreground"
-                      >
-                        No relationship of that type is in this page.
-                      </TableCell>
+                      <TableHead>Relationship</TableHead>
+                      <TableHead>Class</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead className="text-right">Findings</TableHead>
                     </TableRow>
-                  ) : (
-                    edges.map((edge) => (
-                      <TableRow
-                        key={edge.id}
-                        data-selected={edge.id === selectedEdgeId}
-                      >
-                        <TableCell>
-                          <button
-                            type="button"
-                            className="text-left dt-focus-ring rounded"
-                            aria-pressed={edge.id === selectedEdgeId}
-                            onClick={() => selectEdge(edge.id)}
-                          >
-                            <span className="block text-sm font-medium text-foreground">
-                              {edge.edge_type}
-                            </span>
-                            <span className="dt-mono block text-2xs text-muted-foreground">
-                              {edge.source_node_key} → {edge.target_node_key}
-                            </span>
-                          </button>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="neutral">
-                            {edge.relationship_class}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <span className="dt-mono text-2xs">
-                            {edge.match_method}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right text-xs tabular-nums">
-                          {edge.supporting_finding_ids.length}
+                  </TableHeader>
+                  <TableBody>
+                    {edges.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={4}
+                          className="px-3 py-6 text-center text-xs text-muted-foreground"
+                        >
+                          No relationship of that type is in this page.
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                    ) : (
+                      edges.map((edge) => (
+                        <TableRow
+                          key={edge.id}
+                          data-selected={edge.id === selectedEdgeId}
+                        >
+                          <TableCell>
+                            <button
+                              type="button"
+                              className="text-left dt-focus-ring rounded"
+                              aria-pressed={edge.id === selectedEdgeId}
+                              onClick={() => selectEdge(edge.id)}
+                            >
+                              <span className="block text-sm font-medium text-foreground">
+                                {edge.edge_type}
+                              </span>
+                              <span className="dt-mono block text-2xs text-muted-foreground">
+                                {edge.source_node_key} → {edge.target_node_key}
+                              </span>
+                            </button>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="neutral">
+                              {edge.relationship_class}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <span className="dt-mono text-2xs">
+                              {edge.match_method}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right text-xs tabular-nums">
+                            {edge.supporting_finding_ids.length}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
 
-            <Pagination
-              total={graph.data.edges.total}
-              offset={offset}
-              limit={limit}
-              onOffsetChange={setOffset}
-              itemLabel="relationships"
-            />
-          </section>
+              <Pagination
+                total={graph.data.edges.total}
+                offset={offset}
+                limit={limit}
+                onOffsetChange={setOffset}
+                itemLabel="relationships"
+              />
+            </section>
 
-          <aside aria-label="Relationship detail" className="min-w-0">
-            {selectedEdgeId ? (
-              <EdgePanel
-                caseId={caseId}
-                edgeId={selectedEdgeId}
-                onClose={() => selectEdge(null)}
-              />
-            ) : (
-              <StatePanel
-                kind="empty"
-                title="No relationship is selected."
-                description="Choose a relationship to see what it connects, how it was matched, and what it does not establish."
-              />
-            )}
-          </aside>
-        </div>
-      ) : null}
+            <aside aria-label="Relationship detail" className="min-w-0">
+              {selectedEdgeId ? (
+                <EdgePanel
+                  caseId={caseId}
+                  edgeId={selectedEdgeId}
+                  onClose={() => selectEdge(null)}
+                />
+              ) : (
+                <StatePanel
+                  kind="empty"
+                  title="No relationship is selected."
+                  description="Choose a relationship to see what it connects, how it was matched, and what it does not establish."
+                />
+              )}
+            </aside>
+          </div>
+        ) : null}
+      </section>
 
       <p className="text-xs text-muted-foreground">
         <Link

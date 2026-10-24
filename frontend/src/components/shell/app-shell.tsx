@@ -9,7 +9,8 @@ import {
   KeyRound,
   LogOut,
   ServerCog,
-  ShieldCheck,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -40,8 +41,96 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/health", label: "System health", icon: ServerCog },
 ];
 
+/**
+ * Theme toggle button.
+ * Toggles between light and dark mode, persisting to localStorage.
+ */
+function ThemeToggle() {
+  const [theme, setTheme] = React.useState<"light" | "dark">("light");
+
+  React.useEffect(() => {
+    const stored = localStorage.getItem("droidtrace-theme") as "light" | "dark" | null;
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initial = stored ?? (prefersDark ? "dark" : "light");
+    setTheme(initial);
+    document.documentElement.classList.toggle("dark", initial === "dark");
+  }, []);
+
+  const toggle = () => {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    localStorage.setItem("droidtrace-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+  };
+
+  return (
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      onClick={toggle}
+      aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+      title={theme === "light" ? "Dark mode" : "Light mode"}
+      className="text-muted-foreground hover:text-foreground"
+    >
+      {theme === "light" ? (
+        <Moon className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Sun className="h-4 w-4" aria-hidden="true" />
+      )}
+    </Button>
+  );
+}
+
+/**
+ * The DroidTrace logo component.
+ * Uses the correct brand asset for the current theme and sidebar state.
+ */
+function Logo({ collapsed }: { collapsed?: boolean }) {
+  const [theme, setTheme] = React.useState<"light" | "dark">("light");
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setTheme(mediaQuery.matches ? "dark" : "light");
+    const handler = (e: MediaQueryListEvent) => setTheme(e.matches ? "dark" : "light");
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
+  // Also check for explicit theme class on document
+  React.useEffect(() => {
+    const updateTheme = () => {
+      setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    };
+    updateTheme();
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  if (collapsed) {
+    return (
+      <img
+        src={`/brand/droidtrace-node-${theme}.png`}
+        alt="DroidTrace"
+        className="h-6 w-6"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return (
+    <img
+      src={`/brand/droidtrace-logo-${theme}.png`}
+      alt="DroidTrace"
+      className="h-5 max-w-full"
+      aria-hidden="true"
+    />
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   return (
     <div className="flex min-h-screen bg-background">
       <a
@@ -52,16 +141,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <nav
         aria-label="Primary"
-        className="hidden w-sidebar shrink-0 flex-col border-r border-nav-border bg-nav text-nav-foreground md:flex"
+        className={cn(
+          "hidden shrink-0 flex-col border-r border-nav-border bg-nav text-nav-foreground md:flex transition-all duration-200",
+          sidebarCollapsed ? "w-16" : "w-sidebar"
+        )}
       >
-        <div className="flex h-header items-center gap-2 border-b border-nav-border px-4">
-          <ShieldCheck
-            className="h-4 w-4 text-nav-foreground"
-            aria-hidden="true"
-          />
-          <span className="text-sm font-semibold tracking-tight">
-            DroidTrace
-          </span>
+        <div className="flex h-header items-center justify-between gap-2 border-b border-nav-border px-3">
+          <Logo collapsed={sidebarCollapsed} />
+          {!sidebarCollapsed && (
+            <span className="text-sm font-semibold tracking-tight truncate">
+              DroidTrace
+            </span>
+          )}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="text-nav-muted hover:text-nav-foreground"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+          >
+            <svg
+              className={cn("h-4 w-4 transition-transform duration-200", sidebarCollapsed && "rotate-180")}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </Button>
         </div>
         <ul className="flex-1 space-y-0.5 p-2">
           {NAV_ITEMS.map((item) => {
@@ -79,10 +189,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     current
                       ? "bg-nav-raised font-medium text-nav-foreground"
                       : "text-nav-muted hover:bg-nav-raised hover:text-nav-foreground",
+                    sidebarCollapsed && "justify-center px-2"
                   )}
+                  title={sidebarCollapsed ? item.label : undefined}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {item.label}
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               </li>
             );
@@ -96,10 +208,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Breadcrumb" className="min-w-0">
             <Breadcrumbs pathname={pathname} />
           </nav>
-          <div className="flex items-center gap-2 md:hidden">
-            <Link href="/cases" className="text-sm text-muted-foreground">
-              Cases
-            </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <div className="flex items-center gap-2 md:hidden">
+              <Link href="/cases" className="text-sm text-muted-foreground">
+                Cases
+              </Link>
+            </div>
           </div>
         </header>
         <main id="main-content" className="min-w-0 flex-1">

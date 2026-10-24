@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PageBody } from "@/components/forensic/page-header";
+import { PageBody, SectionHeading } from "@/components/forensic/page-header";
 import { StatePanel } from "@/components/forensic/state-panel";
 import { Identifier } from "@/components/forensic/identifiers";
 import { AnalysisSurfaceView } from "@/components/forensic/analysis-surface";
@@ -42,40 +42,38 @@ export default function CaseOverviewPage({
 
   return (
     <PageBody>
-      {surface.isPending ? (
-        <StatePanel kind="loading" title="Loading the analysis surface…" />
-      ) : surface.error ? (
-        <StatePanel
-          kind={
-            surface.error instanceof ApiError &&
-            (surface.error.isUnauthenticated || surface.error.isForbidden)
-              ? "unauthorized"
-              : "error"
-          }
-          title={
-            surface.error instanceof ApiError
-              ? surface.error.displayMessage
-              : "The analysis surface could not be loaded."
-          }
-          action={
-            surface.error instanceof ApiError && surface.error.isWorthRetrying
-              ? { label: "Try again", onClick: () => void surface.refetch() }
-              : undefined
-          }
-        />
-      ) : (
-        <AnalysisSurfaceView surface={surface.data} caseId={caseId} />
-      )}
+      <section aria-labelledby="analysis-surface" className="space-y-2">
+        <SectionHeading id="analysis-surface">Analysis surface</SectionHeading>
+        {surface.isPending ? (
+          <StatePanel kind="loading" title="Loading the analysis surface…" />
+        ) : surface.error ? (
+          <StatePanel
+            kind={
+              surface.error instanceof ApiError &&
+              (surface.error.isUnauthenticated || surface.error.isForbidden)
+                ? "unauthorized"
+                : "error"
+            }
+            title={
+              surface.error instanceof ApiError
+                ? surface.error.displayMessage
+                : "The analysis surface could not be loaded."
+            }
+            action={
+              surface.error instanceof ApiError && surface.error.isWorthRetrying
+                ? { label: "Try again", onClick: () => void surface.refetch() }
+                : undefined
+            }
+          />
+        ) : (
+          <AnalysisSurfaceView surface={surface.data} caseId={caseId} />
+        )}
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section aria-labelledby="case-artifacts" className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h2
-              id="case-artifacts"
-              className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              Artifacts
-            </h2>
+            <SectionHeading id="case-artifacts">Artifacts</SectionHeading>
             <Button asChild size="sm" variant="ghost">
               <Link href={`/cases/${encodeURIComponent(caseId)}/artifacts`}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
@@ -157,12 +155,7 @@ export default function CaseOverviewPage({
 
         <section aria-labelledby="case-runs" className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h2
-              id="case-runs"
-              className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              Analysis runs
-            </h2>
+            <SectionHeading id="case-runs">Analysis runs</SectionHeading>
             <Button asChild size="sm" variant="ghost">
               <Link href={`/cases/${encodeURIComponent(caseId)}/analysis`}>
                 Manage

@@ -49,41 +49,41 @@ export default function CoveragePage({
 
   return (
     <PageBody>
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <section aria-labelledby="coverage-heading">
+      <section aria-labelledby="coverage-heading" className="space-y-2">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <SectionHeading id="coverage-heading">Analysis surface</SectionHeading>
-        </section>
-        {latestJob && !surface.data?.triage_score && !computeSurface.isPending && (
-          <Button onClick={handleCompute} disabled={computeSurface.isPending} size="sm">
-            {computeSurface.isPending ? "Computing…" : "Compute analysis surface"}
-          </Button>
-        )}
-      </div>
+          {latestJob && !surface.data?.triage_score && !computeSurface.isPending && (
+            <Button onClick={handleCompute} disabled={computeSurface.isPending} size="sm">
+              {computeSurface.isPending ? "Computing…" : "Compute analysis surface"}
+            </Button>
+          )}
+        </div>
 
-      {surface.isPending ? (
-        <StatePanel kind="loading" title="Loading the analysis surface…" />
-      ) : surface.error ? (
-        <StatePanel
-          kind={
-            surface.error instanceof ApiError &&
-            (surface.error.isUnauthenticated || surface.error.isForbidden)
-              ? "unauthorized"
-              : "error"
-          }
-          title={
-            surface.error instanceof ApiError
-              ? surface.error.displayMessage
-              : "The analysis surface could not be loaded."
-          }
-          action={
-            surface.error instanceof ApiError && surface.error.isWorthRetrying
-              ? { label: "Try again", onClick: () => void surface.refetch() }
-              : undefined
-          }
-        />
-      ) : (
-        <AnalysisSurfaceView surface={surface.data} caseId={caseId} />
-      )}
+        {surface.isPending ? (
+          <StatePanel kind="loading" title="Loading the analysis surface…" />
+        ) : surface.error ? (
+          <StatePanel
+            kind={
+              surface.error instanceof ApiError &&
+              (surface.error.isUnauthenticated || surface.error.isForbidden)
+                ? "unauthorized"
+                : "error"
+            }
+            title={
+              surface.error instanceof ApiError
+                ? surface.error.displayMessage
+                : "The analysis surface could not be loaded."
+            }
+            action={
+              surface.error instanceof ApiError && surface.error.isWorthRetrying
+                ? { label: "Try again", onClick: () => void surface.refetch() }
+                : undefined
+            }
+          />
+        ) : (
+          <AnalysisSurfaceView surface={surface.data} caseId={caseId} />
+        )}
+      </section>
 
       {surface.data?.coverage ? (
         <section aria-labelledby="coverage-matrix" className="space-y-2">
