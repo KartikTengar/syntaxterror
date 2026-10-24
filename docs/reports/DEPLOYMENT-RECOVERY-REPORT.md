@@ -32,6 +32,7 @@ Commands are reproducible from `docs/deployment/OPERATIONS_RUNBOOK.md`.
 | Unauthenticated API | `GET /api/v1/cases` with no session | `401 unauthenticated` |
 | Frontend sign-in | `POST /api/session` with an analyst key | `200`, identity `drill-analyst`, roles `["admin"]` |
 | Authenticated proxy | `GET /api/v1/cases` with the session cookie | `200` |
+| Keep-alive | QStash delivery log for the three 10-minute GET schedules | `DELIVERED`, HTTP `200` from API (2.3 s), worker (2.3 s) and storage (0.3 s) |
 | Full workflow | `python scripts/live_e2e.py --base-url https://droidtrace.vercel.app ...` | `E2E RESULT: PASS` |
 
 End-to-end identifiers from the passing run:
