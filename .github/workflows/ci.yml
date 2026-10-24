@@ -173,11 +173,11 @@ jobs:
 
       - name: Start services
         working-directory: infra
-        run: docker compose up -d --wait --wait-timeout 180
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait --wait-timeout 180
 
       - name: Service status
         working-directory: infra
-        run: docker compose ps
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps
 
       - name: Verify service logs contain no errors
         working-directory: infra
@@ -186,8 +186,8 @@ jobs:
           # previous local run cannot poison CI (or mask a real regression after a fix).
           for svc in api worker frontend postgres redis minio; do
             echo "--- $svc ---"
-            since=$(docker inspect --format '{{.State.StartedAt}}' "$(docker compose ps -q "$svc")")
-            if docker compose logs --no-color --since "$since" "$svc" 2>&1 | grep -iE "traceback|uncaught|fatal"; then
+            since=$(docker inspect --format '{{.State.StartedAt}}' "$(docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps -q "$svc")")
+            if docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml logs --no-color --since "$since" "$svc" 2>&1 | grep -iE "traceback|uncaught|fatal"; then
               echo "Fatal error detected in $svc logs."
               exit 1
             fi
@@ -222,7 +222,7 @@ jobs:
             else
               echo "OK: $svc (state=$state health=${health:-n/a})"
             fi
-          done <<< "$(docker compose ps --format '{{.Service}}|{{.State}}|{{.Health}}')"
+          done <<< "$(docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps --format '{{.Service}}|{{.State}}|{{.Health}}')"
           if [ "$failed" -ne 0 ]; then
             echo "Service state check FAILED."
             exit 1
@@ -232,7 +232,7 @@ jobs:
       - name: Shutdown
         if: always()
         working-directory: infra
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml down -v
 
   dependency-audit:
     name: Dependency Audit
