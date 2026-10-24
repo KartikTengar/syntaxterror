@@ -44,8 +44,12 @@ describe("server-side sessions", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("DROIDTRACE_SESSION_SECRET", "cd".repeat(32));
     const record = createSession("test-api-key-value");
+    // Flip a character at the start of the base64url payload, not the last
+    // one: the final character can encode only padding bits, so changing it
+    // may decode to the same bytes and leave the ciphertext intact.
+    const replacement = record.id[3] === "a" ? "b" : "a";
     const changed =
-      record.id.slice(0, -1) + (record.id.endsWith("a") ? "b" : "a");
+      record.id.slice(0, 3) + replacement + record.id.slice(4);
     expect(getSession(changed)).toBeNull();
   });
 
