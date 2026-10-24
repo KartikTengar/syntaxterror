@@ -87,7 +87,8 @@ function openSession(
   now: number,
 ): SessionRecord | null {
   if (token.length > MAX_SESSION_COOKIE_LENGTH) return null;
-  const [version, ivText, authTagText, ciphertextText, extra] = token.split(".");
+  const [version, ivText, authTagText, ciphertextText, extra] =
+    token.split(".");
   if (
     version !== "v1" ||
     !ivText ||
@@ -192,7 +193,9 @@ export function createSession(apiKey: string): SessionRecord {
   return record;
 }
 
-export function getSession(id: string | undefined | null): SessionRecord | null {
+export function getSession(
+  id: string | undefined | null,
+): SessionRecord | null {
   if (!id || id.length > MAX_SESSION_COOKIE_LENGTH) return null;
 
   const key = configuredSecret();
