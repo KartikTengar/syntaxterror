@@ -169,7 +169,7 @@ jobs:
 
       # infra/secrets/ is gitignored, so CI must generate its own secrets first.
       - name: Generate secrets
-        run: scripts/generate-secrets.sh
+        run: bash scripts/generate-secrets.sh
 
       - name: Start services
         working-directory: infra
