@@ -87,13 +87,21 @@ function openSession(
   now: number,
 ): SessionRecord | null {
   if (token.length > MAX_SESSION_COOKIE_LENGTH) return null;
-  const parts = token.split(".");
-  if (parts.length !== 4 || parts[0] !== "v1") return null;
+  const [version, ivText, authTagText, ciphertextText, extra] = token.split(".");
+  if (
+    version !== "v1" ||
+    !ivText ||
+    !authTagText ||
+    !ciphertextText ||
+    extra !== undefined
+  ) {
+    return null;
+  }
 
   try {
-    const iv = Buffer.from(parts[1], "base64url");
-    const authTag = Buffer.from(parts[2], "base64url");
-    const ciphertext = Buffer.from(parts[3], "base64url");
+    const iv = Buffer.from(ivText, "base64url");
+    const authTag = Buffer.from(authTagText, "base64url");
+    const ciphertext = Buffer.from(ciphertextText, "base64url");
     if (iv.length !== 12 || authTag.length !== 16 || ciphertext.length > 3072) {
       return null;
     }
