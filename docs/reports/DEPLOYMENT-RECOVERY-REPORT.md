@@ -140,6 +140,16 @@ the QStash REST API with `Upstash-Method: GET`; the first attempt through the
 MCP helper used POST, which the health endpoints reject (`405`/`501`), and the
 first REST attempt URL-encoded the destination, which QStash rejected.
 
+### D7. An intermittent frontend test made CI red
+
+The `rejects a modified encrypted cookie` test flipped the **last** base64url
+character of the session token. That character can encode only unused padding
+bits, so the decoded ciphertext was sometimes unchanged and a correctly rejected
+session looked accepted. The test now flips the first payload character, which
+always changes a ciphertext byte. Full frontend suite: 114/114 passing
+(commit `1752ddc`). No production code changed; the test now exercises the
+behaviour it claims to.
+
 ## 4. Files and contracts changed
 
 | File | Change |
@@ -152,6 +162,7 @@ first REST attempt URL-encoded the destination, which QStash rejected.
 | `worker/Dockerfile` | wrapper created before `USER appuser` |
 | `scripts/live_e2e.py` | live workflow harness (API key via argument; never committed) |
 | `frontend/.gitignore` | ignores `.vercel` and `.env*` created by `vercel link` |
+| `frontend/src/lib/server/session.test.ts` | tamper with a significant ciphertext byte, not base64 padding |
 | `docs/deployment/*`, this report | architecture, runbook, evidence |
 
 No API schema, evidence-contract schema, database migration or worker outcome
