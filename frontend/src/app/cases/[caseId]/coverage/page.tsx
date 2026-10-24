@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { PageBody, SectionHeading } from "@/components/forensic/page-header";
 import { StatePanel, Callout } from "@/components/forensic/state-panel";
+import { Button } from "@/components/ui/button";
 import {
   AnalysisSurfaceView,
   CoverageMatrix,
@@ -14,6 +15,7 @@ import {
   useAnalysisSurface,
   useJobs,
   useScoreContributions,
+  useComputeAnalysisSurface,
 } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
@@ -34,12 +36,30 @@ export default function CoveragePage({
   const caseId = useCaseId(params);
   const surface = useAnalysisSurface(caseId);
   const jobs = useJobs({ case_id: caseId, limit: 10 });
+  const computeSurface = useComputeAnalysisSurface(caseId);
 
   const latestJob = jobs.data?.items[0] ?? null;
   const scoreId = surface.data?.triage_score?.id ?? null;
 
+  const handleCompute = async () => {
+    if (!latestJob?.id) return;
+    await computeSurface.mutateAsync(latestJob.id);
+    surface.refetch();
+  };
+
   return (
     <PageBody>
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <section aria-labelledby="coverage-heading">
+          <SectionHeading id="coverage-heading">Analysis surface</SectionHeading>
+        </section>
+        {latestJob && !surface.data?.triage_score && !computeSurface.isPending && (
+          <Button onClick={handleCompute} disabled={computeSurface.isPending} size="sm">
+            {computeSurface.isPending ? "Computing…" : "Compute analysis surface"}
+          </Button>
+        )}
+      </div>
+
       {surface.isPending ? (
         <StatePanel kind="loading" title="Loading the analysis surface…" />
       ) : surface.error ? (

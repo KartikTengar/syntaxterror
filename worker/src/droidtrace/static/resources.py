@@ -26,7 +26,9 @@ archive cannot escape anywhere.
 
 from __future__ import annotations
 
+import re
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +52,94 @@ XML_DIRECTORY = "res/xml/"
 
 #: The root element of a network security configuration.
 NETWORK_SECURITY_CONFIG_ROOT = "network-security-config"
+
+#: A numeric Android resource reference, with or without the ``0x`` prefix.
+_NUMERIC_REFERENCE = re.compile(r"^(?:0[xX])?([0-9a-fA-F]{8})$")
+
+
+@dataclass(frozen=True)
+class ResourceTableFacts:
+    """The result of reading and parsing ``resources.arsc``.
+
+    The parser object is kept so the network security configuration can
+    resolve a numeric manifest reference without reading the table twice.
+    It is excluded from comparison and repr so the facts stay value-like.
+    """
+
+    parser: Any | None = field(default=None, repr=False, compare=False)
+    values: tuple[str, ...] = ()
+    parsed: bool = False
+    error: str | None = None
+
+
+def read_resource_table(archive: zipfile.ZipFile) -> ResourceTableFacts:
+    """Read and parse the resource table, respecting the member bounds.
+
+    A missing table is not an error: an APK without resources has no string
+    resources. A table that is present but cannot be read or parsed is
+    reported as an error so coverage never claims it was analysed.
+    """
+    if "resources.arsc" not in archive.namelist():
+        return ResourceTableFacts(
+            parsed=False,
+            error="the artifact has no resource table (resources.arsc)",
+        )
+
+    try:
+        with archive.open("resources.arsc") as handle:
+            raw = handle.read(MAX_MEMBER_BYTES + 1)
+    except (KeyError, OSError, zipfile.BadZipFile, RuntimeError):
+        return ResourceTableFacts(
+            parsed=False,
+            error="the resource table could not be read",
+        )
+    if len(raw) > MAX_MEMBER_BYTES:
+        return ResourceTableFacts(
+            parsed=False,
+            error=f"the resource table is larger than {MAX_MEMBER_BYTES} bytes",
+        )
+
+    try:
+        from androguard.core.bytecodes.axml import ARSCParser
+    except ImportError:  # pragma: no cover - the parser ships with androguard
+        return ResourceTableFacts(
+            parsed=False,
+            error="the resource table parser is not available",
+        )
+
+    try:
+        parser = ARSCParser(raw)
+        # Force the package index to be read now, so a malformed table is
+        # reported here instead of surfacing later as an unexplained gap.
+        parser.get_packages_names()
+        resolved = parser.get_resolved_strings()
+    except Exception:  # noqa: BLE001 - a table that cannot be parsed is a gap
+        return ResourceTableFacts(
+            parsed=False,
+            error="the resource table could not be parsed",
+        )
+
+    values: list[str] = []
+    try:
+        for package in resolved.values():
+            for locale in package.values():
+                for value in locale.values():
+                    if isinstance(value, str) and value:
+                        values.append(value)
+                    if len(values) >= MAX_STRING_RESOURCES:
+                        return ResourceTableFacts(
+                            parser=parser,
+                            values=tuple(values),
+                            parsed=True,
+                        )
+    except Exception:  # noqa: BLE001 - the table parsed, the strings did not
+        return ResourceTableFacts(
+            parser=parser,
+            values=(),
+            parsed=True,
+            error="the string resources could not be read",
+        )
+    return ResourceTableFacts(parser=parser, values=tuple(values), parsed=True)
 
 
 def _safe_members(archive: zipfile.ZipFile) -> list[str]:
@@ -218,28 +308,8 @@ def _trust_sources(element: Any) -> list[str]:
     return sources
 
 
-def _resolve_declared_member(
-    archive: zipfile.ZipFile,
-    reference: str | None,
-) -> str | None:
-    """Resolve the member a manifest reference points at.
-
-    A name reference (``@xml/network_security_config``) is resolved by name,
-    because that is how the member is stored in the archive. A numeric
-    reference cannot be resolved without the resource table, so it is
-    reported as unresolved rather than guessed.
-    """
-    if not reference:
-        return None
-    if not reference.startswith("@"):
-        return None
-    body = reference[1:]
-    if "/" not in body:
-        return None
-    kind, _, name = body.partition("/")
-    if kind != "xml" or not name:
-        return None
-    candidate = f"{XML_DIRECTORY}{name}.xml"
+def _existing_member(archive: zipfile.ZipFile, candidate: str) -> str | None:
+    """The candidate member, when the archive really contains it."""
     try:
         archive.getinfo(candidate)
     except KeyError:
@@ -247,17 +317,106 @@ def _resolve_declared_member(
     return candidate
 
 
+def _xml_candidate(value: str) -> str | None:
+    """Map a resource-table value to an XML member under ``res/xml``."""
+    name = value.strip()
+    if not name:
+        return None
+    if name.startswith("/") or ".." in name.replace("\\", "/").split("/"):
+        return None
+    if name.startswith(XML_DIRECTORY):
+        return name if name.endswith(".xml") else f"{name}.xml"
+    if name.startswith("res/xml-") and name.endswith(".xml"):
+        return name
+    if name.startswith("res/"):
+        # An XML resource outside res/xml is not a network security
+        # configuration. Refuse it rather than reading an unrelated member.
+        return None
+    if name.endswith(".xml"):
+        return f"{XML_DIRECTORY}{Path(name).name}"
+    return f"{XML_DIRECTORY}{name}.xml"
+
+
+def _resolve_numeric_reference(
+    archive: zipfile.ZipFile,
+    body: str,
+    resource_table: ResourceTableFacts,
+) -> str | None:
+    """Resolve a numeric resource reference through ``resources.arsc``."""
+    match = _NUMERIC_REFERENCE.match(body)
+    if match is None or resource_table.parser is None:
+        return None
+    try:
+        resource_id = int(match.group(1), 16)
+        configurations = resource_table.parser.get_res_configs(resource_id)
+    except Exception:  # noqa: BLE001 - an unreadable reference stays unresolved
+        return None
+
+    for item in configurations or ():
+        try:
+            _, entry = item
+            if entry.is_complex():
+                continue
+            value = entry.get_value()
+        except Exception:  # noqa: BLE001 - one bad entry does not hide another
+            continue
+        if not isinstance(value, str):
+            continue
+        candidate = _xml_candidate(value)
+        if candidate is None:
+            continue
+        resolved = _existing_member(archive, candidate)
+        if resolved is not None:
+            return resolved
+    return None
+
+
+def _resolve_declared_member(
+    archive: zipfile.ZipFile,
+    reference: str | None,
+    resource_table: ResourceTableFacts,
+) -> str | None:
+    """Resolve the member a manifest reference points at.
+
+    A name reference (``@xml/network_security_config``) is resolved by name,
+    because that is how the member is stored in the archive. A numeric
+    reference (``@7F130000``) is resolved through the resource table: the
+    table maps the resource id to its value, and the value names the XML
+    member. A reference that cannot be resolved stays unresolved instead
+    of being guessed.
+    """
+    if not reference or not reference.startswith("@"):
+        return None
+    body = reference[1:]
+    if "/" in body:
+        kind, _, name = body.partition("/")
+        if kind != "xml" or not name:
+            return None
+        return _existing_member(archive, f"{XML_DIRECTORY}{name}.xml")
+    return _resolve_numeric_reference(archive, body, resource_table)
+
+
 def analyse_resources(
     archive: zipfile.ZipFile,
     *,
     network_security_config_reference: str | None = None,
     target_sdk: int | None = None,
+    resource_table: ResourceTableFacts | None = None,
 ) -> ResourceFacts:
     """Analyse the resources of an archive."""
     budget = [MAX_TOTAL_BYTES]
     errors: list[str] = []
     xml_members: list[str] = []
     parsed_members: dict[str, Any] = {}
+
+    if resource_table is None:
+        resource_table = read_resource_table(archive)
+    if (
+        "resources.arsc" in archive.namelist()
+        and not resource_table.parsed
+        and resource_table.error
+    ):
+        errors.append(resource_table.error)
 
     names = _safe_members(archive)
     for name in names[:MAX_XML_MEMBERS]:
@@ -281,7 +440,11 @@ def analyse_resources(
         error="the application does not declare a network security configuration",
     )
 
-    declared = _resolve_declared_member(archive, network_security_config_reference)
+    declared = _resolve_declared_member(
+        archive,
+        network_security_config_reference,
+        resource_table,
+    )
     candidate: str | None = declared
     if candidate is None and network_security_config_reference:
         if (
@@ -344,13 +507,9 @@ def analyse_resources(
 
     return ResourceFacts(
         resource_table_present="resources.arsc" in archive.namelist(),
-        resource_table_parsed=False,
-        resource_table_error=(
-            None
-            if "resources.arsc" in archive.namelist()
-            else "the artifact has no resource table (resources.arsc)"
-        ),
-        string_resource_count=0,
+        resource_table_parsed=resource_table.parsed,
+        resource_table_error=resource_table.error,
+        string_resource_count=len(resource_table.values),
         xml_members=tuple(xml_members),
         xml_errors=tuple(errors),
         network_security_config=nsc,
@@ -363,29 +522,7 @@ def read_string_resources(archive: zipfile.ZipFile) -> list[str]:
     The resource table is read with the verified parser. An artifact without
     a resource table simply has no string resources.
     """
-    try:
-        from androguard.core.bytecodes.axml import ARSCParser
-    except ImportError:  # pragma: no cover - the parser ships with androguard
-        return []
-    try:
-        with archive.open("resources.arsc") as handle:
-            raw = handle.read(MAX_MEMBER_BYTES)
-    except (KeyError, OSError, zipfile.BadZipFile, RuntimeError):
-        return []
-    try:
-        parser = ARSCParser(raw)
-        resolved = parser.get_resolved_strings()
-    except Exception:  # noqa: BLE001 - a table that cannot be parsed yields nothing
-        return []
-    values: list[str] = []
-    for package in resolved.values():
-        for locale in package.values():
-            for value in locale.values():
-                if isinstance(value, str) and value:
-                    values.append(value)
-                if len(values) >= MAX_STRING_RESOURCES:
-                    return values
-    return values
+    return list(read_resource_table(archive).values)
 
 
 def as_dict(facts: ResourceFacts) -> dict[str, Any]:
@@ -423,7 +560,9 @@ __all__ = [
     "MAX_XML_MEMBERS",
     "NETWORK_SECURITY_CONFIG_ROOT",
     "XML_DIRECTORY",
+    "ResourceTableFacts",
     "analyse_resources",
     "as_dict",
+    "read_resource_table",
     "read_string_resources",
 ]

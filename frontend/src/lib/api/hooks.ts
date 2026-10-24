@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { ApiError } from "./errors";
 import * as api from "./endpoints";
 import type {
@@ -256,6 +256,27 @@ export function useScoreContributions(
       }),
     enabled: Boolean(caseId) && Boolean(scoreId),
     placeholderData: (previous) => previous,
+  });
+}
+
+export function useComputeAnalysisSurface(caseId: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (analysisRunId: string) =>
+      api.computeAnalysisSurface(caseId as string, analysisRunId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["analysis-surface", caseId] });
+    },
+  });
+}
+
+export function useBuildGraph(caseId: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.buildGraph(caseId as string),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["graph", caseId] });
+    },
   });
 }
 

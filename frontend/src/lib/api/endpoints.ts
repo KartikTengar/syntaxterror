@@ -340,6 +340,29 @@ export function fetchScoreContributions(
   );
 }
 
+export function computeAnalysisSurface(
+  caseId: string,
+  analysisRunId: string,
+  options?: RequestOptions,
+): Promise<AnalysisSurface> {
+  return apiPost<AnalysisSurface>(
+    `/scoring/cases/${encodeURIComponent(caseId)}/compute`,
+    { analysis_run_id: analysisRunId },
+    options,
+  );
+}
+
+export function buildGraph(
+  caseId: string,
+  options?: RequestOptions,
+): Promise<GraphResponse> {
+  return apiPost<GraphResponse>(
+    `/graph/cases/${encodeURIComponent(caseId)}/build`,
+    {},
+    options,
+  );
+}
+
 /* ------------------------------------------------------------------ *
  * Graph, timeline and comparison
  * ------------------------------------------------------------------ */

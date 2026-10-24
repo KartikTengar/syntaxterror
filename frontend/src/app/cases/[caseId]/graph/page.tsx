@@ -27,7 +27,7 @@ import { StatePanel, Callout } from "@/components/forensic/state-panel";
 import { Pagination } from "@/components/forensic/pagination";
 import { DetailList, HashValue } from "@/components/forensic/identifiers";
 import { EvidenceDigest } from "@/components/forensic/score-contributions";
-import { useEdgeEvidence, useGraph } from "@/lib/api/hooks";
+import { useEdgeEvidence, useGraph, useBuildGraph } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
 
@@ -67,6 +67,7 @@ function GraphView({ caseId }: { caseId: string }) {
   const limit = 50;
 
   const graph = useGraph(caseId);
+  const buildGraph = useBuildGraph(caseId);
   const selectedEdgeId = searchParams.get("edge");
 
   const edgeTypes = React.useMemo(() => {
@@ -84,6 +85,11 @@ function GraphView({ caseId }: { caseId: string }) {
     router.replace(
       `/cases/${encodeURIComponent(caseId)}/graph?${next.toString()}`,
     );
+  };
+
+  const handleBuild = async () => {
+    await buildGraph.mutateAsync();
+    graph.refetch();
   };
 
   if (graph.isPending) {
@@ -125,6 +131,17 @@ function GraphView({ caseId }: { caseId: string }) {
 
   return (
     <PageBody>
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <section aria-labelledby="graph-heading">
+          <SectionHeading id="graph-heading">Evidence graph</SectionHeading>
+        </section>
+        {!snapshot && !buildGraph.isPending && !graph.isPending && (
+          <Button onClick={handleBuild} disabled={buildGraph.isPending} size="sm">
+            {buildGraph.isPending ? "Building…" : "Build graph"}
+          </Button>
+        )}
+      </div>
+
       {snapshot ? (
         <div className="rounded border border-border bg-surface-raised p-3">
           <div className="flex flex-wrap items-center gap-2">

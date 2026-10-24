@@ -260,6 +260,8 @@ class StaticFacts:
     errors: list[str] = field(default_factory=list)
     #: The archive members that were read.
     members_read: list[str] = field(default_factory=list)
+    #: Nested archives that were found but are outside this engine's scope.
+    nested_archive_candidates: tuple[str, ...] = ()
     #: Extra facts that a detector may want to carry.
     extra: dict[str, Any] = field(default_factory=dict)
 

@@ -51,7 +51,7 @@ from droidtrace.static.indicators import as_dict as indicator_as_dict
 from droidtrace.static.manifest import analyse_manifest
 from droidtrace.static.manifest import as_dict as manifest_as_dict
 from droidtrace.static.platform import claims_as_dicts
-from droidtrace.static.resources import analyse_resources, read_string_resources
+from droidtrace.static.resources import analyse_resources, read_resource_table
 from droidtrace.static.resources import as_dict as resource_as_dict
 
 #: The format of the report this program writes.
@@ -74,6 +74,13 @@ MAX_STRINGS_PER_DEX = 20000
 
 #: The maximum number of strings that are examined in the XML resources.
 MAX_STRINGS_PER_XML = 2000
+
+#: Archive suffixes that identify a nested archive. This engine does not open
+#: them; their presence is declared as a coverage gap instead.
+NESTED_ARCHIVE_SUFFIXES = (".zip", ".jar", ".apk", ".aar", ".ear")
+
+#: The maximum number of nested-archive names to repeat in a skip reason.
+MAX_NESTED_ARCHIVE_REASONS = 10
 
 
 def _sha256(data: bytes) -> str:
@@ -178,10 +185,36 @@ def _dex_strings(data: bytes) -> list[str]:
         return []
 
 
-def _read_resource_strings(archive: zipfile.ZipFile, facts: StaticFacts) -> list[StringSource]:
+def _nested_archive_candidates(archive: zipfile.ZipFile) -> tuple[str, ...]:
+    """The nested archives this engine does not open.
+
+    An archive with no nested archive has nothing left unanalysed on this
+    surface, so its coverage is complete. When a candidate is present the
+    surface stays a gap: this engine must not claim to have inspected it.
+    """
+    names = [
+        info.filename
+        for info in archive.infolist()
+        if not info.is_dir() and info.filename.lower().endswith(NESTED_ARCHIVE_SUFFIXES)
+    ]
+    return tuple(sorted(names))
+
+
+def _nested_archive_skip_reason(names: tuple[str, ...]) -> str:
+    """A bounded, deterministic reason for an uninspected nested archive."""
+    shown = ", ".join(names[:MAX_NESTED_ARCHIVE_REASONS])
+    if len(names) > MAX_NESTED_ARCHIVE_REASONS:
+        shown += f", and {len(names) - MAX_NESTED_ARCHIVE_REASONS} more"
+    return (
+        "nested archives were not inspected by this engine: "
+        f"{shown}. They are a separate analysis surface (Phase 07)."
+    )
+
+
+def _resource_string_sources(values: tuple[str, ...]) -> list[StringSource]:
     """The strings of the resource table and of the XML resources."""
     sources: list[StringSource] = []
-    for index, value in enumerate(read_string_resources(archive)[:MAX_STRINGS_PER_DEX]):
+    for index, value in enumerate(values[:MAX_STRINGS_PER_DEX]):
         sources.append(
             StringSource(member="resources.arsc", index=index, value=value, method="resource_table")
         )
@@ -234,14 +267,21 @@ def analyse(path: Path) -> dict[str, Any]:
     resource_sources: list[StringSource] = []
     try:
         with zipfile.ZipFile(path) as archive:
+            resource_table = read_resource_table(archive)
             facts.resources = analyse_resources(
                 archive,
                 network_security_config_reference=facts.manifest.network_security_config,
                 target_sdk=facts.manifest.target_sdk,
+                resource_table=resource_table,
             )
-            resource_sources = _read_resource_strings(archive, facts)
+            resource_sources = _resource_string_sources(resource_table.values)
             for error in facts.resources.xml_errors:
                 facts.skipped_reasons.append(error)
+            facts.nested_archive_candidates = _nested_archive_candidates(archive)
+            if facts.nested_archive_candidates:
+                facts.skipped_reasons.append(
+                    _nested_archive_skip_reason(facts.nested_archive_candidates)
+                )
     except (zipfile.BadZipFile, OSError) as exc:
         facts.errors.append(f"the archive could not be read: {exc}")
 
@@ -292,6 +332,7 @@ def _facts_as_dict(facts: StaticFacts) -> dict[str, Any]:
             for item in facts.dex_files
         ],
         "members_read": list(facts.members_read),
+        "nested_archive_candidates": list(facts.nested_archive_candidates),
     }
 
 
