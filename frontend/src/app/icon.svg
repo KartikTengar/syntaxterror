@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DroidTrace">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M18 16h15c10 0 18 7.2 18 16s-8 16-18 16H18V16Zm9 8v16h6c5.5 0 10-3.6 10-8s-4.5-8-10-8h-6Z" fill="#38bdf8"/>
+  <circle cx="50" cy="15" r="6" fill="#22c55e"/>
+</svg>

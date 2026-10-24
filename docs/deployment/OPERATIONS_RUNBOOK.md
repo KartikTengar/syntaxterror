@@ -82,6 +82,11 @@ Notes:
 - The first request after an idle period can take tens of seconds while Render
   starts the container. The client timeout is 120 s; the object-store client
   retries `502/503/504` with backoff for up to ~3 minutes.
+- The frontend proxy is a Vercel Function. Vercel caps a Function request body
+  at 4.5 MB, so the UI enforces a 4.4 MB upload limit. The API itself accepts
+  up to `MAX_UPLOAD_SIZE` (100 MB). Larger APKs must be uploaded directly to
+  the API with `X-API-Key`, or analysed with
+  `scripts/live_e2e.py --base-url https://droidtrace-api.onrender.com`.
 
 ## 4. Deploying
 
@@ -173,6 +178,7 @@ the schedules pause until the next day and the services sleep.
 | Symptom | Likely cause | Action |
 |---------|--------------|--------|
 | Upload returns `500` with `MaxRetryError`/`502` | Storage cold start longer than the retry budget | Re-run the upload; check §1; keep-alive should prevent recurrence |
+| Upload returns `413 FUNCTION_PAYLOAD_TOO_LARGE` | Vercel Function request-body cap (4.5 MB) | Upload directly to the API (100 MB limit) or use the API E2E; the UI pre-checks 4.4 MB |
 | `artifact_store: unhealthy` | RustFS asleep or bucket missing | Wake the storage URL, then re-check; the API recreates the bucket |
 | Job stays `queued` | Worker asleep or Redis unreachable | Open the worker health URL to wake it; check `redis` in §1 |
 | Job ends `partial` | Engine declared a coverage gap (expected for `droidtrace-static`) | Read the task coverage; do not present it as a clean scan |

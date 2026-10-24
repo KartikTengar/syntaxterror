@@ -26,6 +26,7 @@ import {
 import { useArtifacts, useSession } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
+import { effectiveUploadLimit } from "@/lib/upload-limit";
 
 /**
  * The artifacts page.
@@ -50,7 +51,9 @@ export default function ArtifactsPage({
   const limit = 25;
   const artifacts = useArtifacts(caseId, { limit, offset });
 
-  const maxUpload = session.session?.max_upload_bytes ?? null;
+  const maxUpload = effectiveUploadLimit(
+    session.session?.max_upload_bytes ?? null,
+  );
 
   const [verification, setVerification] = React.useState<
     Record<
@@ -309,7 +312,7 @@ function UploadPanel({
     if (maxUploadBytes && candidate.size > maxUploadBytes) {
       setFile(null);
       setProblem(
-        `The file is ${formatBytes(candidate.size)} and the deployment accepts at most ${formatBytes(maxUploadBytes)}.`,
+        `The file is ${formatBytes(candidate.size)} and the hosted frontend accepts at most ${formatBytes(maxUploadBytes)} per upload. Larger artifacts must be uploaded directly to the API.`,
       );
       return;
     }
@@ -380,8 +383,8 @@ function UploadPanel({
             className="mt-2 text-2xs text-muted-foreground"
           >
             {maxUploadBytes
-              ? `The deployment accepts at most ${formatBytes(maxUploadBytes)} per artifact.`
-              : "The deployment's size limit is enforced by the API; the API states the limit when it refuses a file."}{" "}
+              ? `The hosted frontend accepts at most ${formatBytes(maxUploadBytes)} per upload. Larger artifacts must be uploaded directly to the API.`
+              : "The frontend's upload limit is loading; the API states its own limit when it refuses a file."}{" "}
             Uploading the same bytes twice into the same case returns the
             artifact that is already there — the API deduplicates by digest.
           </p>

@@ -51,6 +51,9 @@ Trust boundaries:
   `METRICS_TOKEN`.
 - The API and worker talk to the artifact store over its public HTTPS endpoint.
   No Docker socket, no host network.
+- The frontend proxy is a Vercel Function, so Vercel caps a proxied request
+  body at 4.5 MB. The UI enforces a 4.4 MB upload limit; the API remains
+  reachable directly for larger artifacts (up to `MAX_UPLOAD_SIZE`, 100 MB).
 
 ### 2.1 Hosted isolation trade-off
 

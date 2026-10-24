@@ -56,6 +56,18 @@ The task outcome `partial` is correct and expected: `droidtrace-static` reports
 `nested_archives: 0.0` because it does not inspect nested archives. The system
 must not present that as a clean scan; it does not.
 
+A second run used a real, intentionally vulnerable application rather than a
+synthetic fixture: Damn Vulnerable Bank v1.1.0 (3,784,858 bytes, SHA-256
+`76c308fac6a655a3534771777780e004feb1d91be032857768c891b2baf40ba6`). It passed
+the same workflow and produced 15 findings: cleartext traffic, five exported
+components without a permission, `allowBackup`, a network security config that
+permits cleartext and trusts user-installed CAs, and six hardcoded URLs. Case
+`3c2a47f4-21f0-454c-b45f-294633f706d9`, job
+`60cae716-480e-46f1-832d-e99d5c82cc78`, report
+`00a28397dc424ba18d1396baff68eeea`, package
+`01a16da6ed157eb0b09c8f903ed29151`; `E2E RESULT: PASS`, package verification
+passed, and the downloaded bytes matched the package digest.
+
 ## 3. Defects found and fixed
 
 ### D1. Render environment variables could not be set with the CLI
@@ -151,6 +163,17 @@ always changes a ciphertext byte. Full frontend suite: 114/114 passing
 (commit `1752ddc`). No production code changed; the test now exercises the
 behaviour it claims to.
 
+### D8. Two case sections returned 404 in production
+
+The root `.gitignore` patterns `artifacts/` and `coverage/` also matched
+`frontend/src/app/cases/[caseId]/artifacts/` and `.../coverage/`. Both page
+files were untracked, so the Vercel build did not contain them and the live
+routes returned 404. Fixed in `b41b4fe` by unignoring those two source
+directories and adding the pages. A headless-browser pass over all eleven case
+tabs returned HTTP 200 with no API failures and no rendered "page could not be
+found" text. The only remaining request-level 404 was `/favicon.ico`, addressed
+by adding `frontend/src/app/icon.svg`.
+
 ## 4. Files and contracts changed
 
 | File | Change |
@@ -198,6 +221,10 @@ changed. `REDIS_TLS` is additive and defaults to the previous behaviour.
    Compose profile (`network_mode: none`, read-only rootfs) remains the stronger
    configuration; the hosted deployment is a demo, not a production isolation
    claim.
+8. **Frontend upload cap (4.5 MB).** The Vercel Function proxy rejects larger
+   request bodies with `413 FUNCTION_PAYLOAD_TOO_LARGE`. The UI now enforces a
+   4.4 MB limit; the API accepts up to 100 MB, so larger APKs need a direct API
+   upload. A browser-to-object-store presigned upload is the durable fix.
 
 ## 6. Security review of the changes
 
