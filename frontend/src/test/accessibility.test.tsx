@@ -85,6 +85,13 @@ describe("the accessibility of the pages", () => {
     });
     renderWithProviders(<DashboardPage />);
     await screen.findByText("Cases you can reach");
+    // Let every dashboard query settle before auditing. The heading is
+    // static; the values are not, and an update after the test finishes is
+    // an act() warning rather than an accessibility result.
+    await screen.findByText("No analysis has been submitted.");
+    await waitFor(() => {
+      expect(screen.queryAllByText("…")).toHaveLength(0);
+    });
 
     const violations = await audit();
     expect(violations.map((violation) => violation.id)).toEqual([]);
@@ -139,6 +146,16 @@ describe("the accessibility of the pages", () => {
     });
     renderWithProviders(<HealthPage />);
     await screen.findByText("The API");
+    // Wait for the queries to settle before auditing: an update that lands
+    // after the test has finished is an act() warning, not an accessibility
+    // violation, and it hides the page state the audit actually saw.
+    await screen.findByText("version 1.0.0");
+    await screen.findByText("Queue reachable");
+    await waitFor(() => {
+      expect(
+        screen.queryByText("Reading the workers…"),
+      ).not.toBeInTheDocument();
+    });
 
     const violations = await audit();
     expect(violations.map((violation) => violation.id)).toEqual([]);
