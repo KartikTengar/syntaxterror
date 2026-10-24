@@ -1,60 +1,177 @@
 import "server-only";
 
-import { randomBytes, randomUUID } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  randomBytes,
+  randomUUID,
+} from "node:crypto";
 
 /**
- * The server-side session store.
+ * Session management for both a local single-process deployment and
+ * serverless deployments such as Vercel.
  *
- * The browser never holds an API key. It holds an **opaque session
- * identifier** in an httpOnly cookie, and the key itself stays in this
- * store, on the server, for the lifetime of the session.
+ * Local development can keep opaque IDs in memory. In production, an
+ * in-process Map is not shared between route handlers or serverless
+ * instances, so production uses a short-lived AES-256-GCM encrypted cookie.
+ * The API key remains encrypted in an HttpOnly cookie and is never exposed
+ * to browser JavaScript. Configure DROIDTRACE_SESSION_SECRET as 64 hex
+ * characters (32 random bytes) in every deployment environment.
  *
- * That arrangement is what makes the frontend safe to deploy: the
- * public bundle contains no credential, a copy of the bundle is not a
- * copy of a key, and the browser's storage cannot be read to obtain
- * one.
- *
- * The store is **in-process**. A deployment that runs more than one
- * instance of the frontend needs a shared store, and the honest way to
- * say so is to say so: this is the same class of limitation as the
- * API's process-local rate limits, and it is recorded in the phase
- * report rather than hidden.
+ * Stateless cookies cannot be centrally revoked before they expire. Their
+ * lifetime is therefore bounded to 12 hours; logout clears the browser
+ * cookie, and server-side replay of a stolen cookie remains possible until
+ * its expiry. For deployments requiring immediate revocation, replace this
+ * with a shared, durable session store.
  */
 
 export interface SessionRecord {
   id: string;
-  /** The API key the session authenticates with. Never leaves the server. */
+  /** API key that is retained server-side or encrypted in the cookie. */
   apiKey: string;
   /** When the session was created. */
   createdAt: number;
-  /** When the session was last used. */
+  /** Last observed use. Stateless sessions cannot persist sliding updates. */
   lastUsedAt: number;
-  /** When the session expires. */
+  /** Expiration timestamp, in milliseconds since epoch. */
   expiresAt: number;
 }
 
-/** How long a session may sit unused before it is discarded. */
 export const SESSION_IDLE_TTL_MS = 12 * 60 * 60 * 1000;
-
-/** The longest a session may live, however often it is used. */
 export const SESSION_ABSOLUTE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-
+const STATELESS_SESSION_TTL_MS = Math.min(
+  SESSION_IDLE_TTL_MS,
+  SESSION_ABSOLUTE_TTL_MS,
+);
+const MAX_SESSION_COOKIE_LENGTH = 4096;
 const sessions = new Map<string, SessionRecord>();
 
-/** The name of the cookie the session identifier travels in. */
 export const SESSION_COOKIE = "droidtrace_session";
 
-function prune(now: number): void {
-  for (const [id, record] of sessions) {
-    if (record.expiresAt <= now) {
-      sessions.delete(id);
+type StatelessPayload = {
+  version: 1;
+  apiKey: string;
+  createdAt: number;
+  expiresAt: number;
+};
+
+function configuredSecret(): Buffer | null {
+  const value = process.env["DROIDTRACE_SESSION_SECRET"]?.trim();
+  if (!value) return null;
+  if (!/^[0-9a-f]{64}$/i.test(value)) {
+    throw new Error(
+      "DROIDTRACE_SESSION_SECRET must be exactly 64 hexadecimal characters.",
+    );
+  }
+  return Buffer.from(value, "hex");
+}
+
+function sealSession(payload: StatelessPayload, key: Buffer): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([
+    cipher.update(JSON.stringify(payload), "utf8"),
+    cipher.final(),
+  ]);
+  return [
+    "v1",
+    iv.toString("base64url"),
+    cipher.getAuthTag().toString("base64url"),
+    ciphertext.toString("base64url"),
+  ].join(".");
+}
+
+function openSession(
+  token: string,
+  key: Buffer,
+  now: number,
+): SessionRecord | null {
+  if (token.length > MAX_SESSION_COOKIE_LENGTH) return null;
+  const parts = token.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") return null;
+
+  try {
+    const iv = Buffer.from(parts[1], "base64url");
+    const authTag = Buffer.from(parts[2], "base64url");
+    const ciphertext = Buffer.from(parts[3], "base64url");
+    if (iv.length !== 12 || authTag.length !== 16 || ciphertext.length > 3072) {
+      return null;
     }
+
+    const decipher = createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(authTag);
+    const plaintext = Buffer.concat([
+      decipher.update(ciphertext),
+      decipher.final(),
+    ]);
+    const payload = JSON.parse(
+      plaintext.toString("utf8"),
+    ) as Partial<StatelessPayload>;
+
+    if (
+      payload.version !== 1 ||
+      typeof payload.apiKey !== "string" ||
+      payload.apiKey.length === 0 ||
+      payload.apiKey.length > 2048 ||
+      typeof payload.createdAt !== "number" ||
+      typeof payload.expiresAt !== "number" ||
+      !Number.isFinite(payload.createdAt) ||
+      !Number.isFinite(payload.expiresAt) ||
+      payload.createdAt > now + 60_000 ||
+      payload.expiresAt <= now ||
+      payload.expiresAt <= payload.createdAt ||
+      payload.expiresAt - payload.createdAt > STATELESS_SESSION_TTL_MS
+    ) {
+      return null;
+    }
+
+    return {
+      id: token,
+      apiKey: payload.apiKey,
+      createdAt: payload.createdAt,
+      lastUsedAt: now,
+      expiresAt: payload.expiresAt,
+    };
+  } catch {
+    // Invalid encoding, malformed payload, and GCM authentication failures
+    // are all invalid sessions. Never fall back to trusting cookie contents.
+    return null;
   }
 }
 
-/** Create a session for an API key. */
+function prune(now: number): void {
+  for (const [id, record] of sessions) {
+    if (record.expiresAt <= now) sessions.delete(id);
+  }
+}
+
 export function createSession(apiKey: string): SessionRecord {
   const now = Date.now();
+  const key = configuredSecret();
+
+  if (key) {
+    const expiresAt = now + STATELESS_SESSION_TTL_MS;
+    const payload: StatelessPayload = {
+      version: 1,
+      apiKey,
+      createdAt: now,
+      expiresAt,
+    };
+    return {
+      id: sealSession(payload, key),
+      apiKey,
+      createdAt: now,
+      lastUsedAt: now,
+      expiresAt,
+    };
+  }
+
+  if (process.env["NODE_ENV"] === "production") {
+    throw new Error(
+      "DROIDTRACE_SESSION_SECRET is required for production session handling.",
+    );
+  }
+
   prune(now);
   const record: SessionRecord = {
     id: `${randomUUID()}.${randomBytes(24).toString("base64url")}`,
@@ -67,11 +184,16 @@ export function createSession(apiKey: string): SessionRecord {
   return record;
 }
 
-/** The session for an identifier, or `null`. */
-export function getSession(
-  id: string | undefined | null,
-): SessionRecord | null {
-  if (!id) return null;
+export function getSession(id: string | undefined | null): SessionRecord | null {
+  if (!id || id.length > MAX_SESSION_COOKIE_LENGTH) return null;
+
+  const key = configuredSecret();
+  if (key) return openSession(id, key, Date.now());
+
+  // A process-local map is only supported for local/test use. Hosted
+  // production must not silently fall back to an instance-local session.
+  if (process.env["NODE_ENV"] === "production") return null;
+
   const record = sessions.get(id);
   if (!record) return null;
   const now = Date.now();
@@ -83,24 +205,24 @@ export function getSession(
   return record;
 }
 
-/** End a session. */
 export function deleteSession(id: string | undefined | null): void {
-  if (id) sessions.delete(id);
+  if (!id) return;
+  // Stateless cookies are revoked client-side by clearing the HttpOnly
+  // cookie. They expire within 12 hours; no instance-local revocation map is
+  // treated as authoritative across serverless hosts.
+  if (!configuredSecret() && process.env["NODE_ENV"] !== "production") {
+    sessions.delete(id);
+  }
 }
 
-/** The number of live sessions. Used by the tests, never by the UI. */
 export function sessionCount(): number {
+  // This metric counts only local/test sessions; stateless production
+  // sessions intentionally have no in-process representation.
+  if (configuredSecret()) return 0;
   prune(Date.now());
   return sessions.size;
 }
 
-/**
- * The deployment's own key.
- *
- * A single-operator workstation does not want to type a key on every
- * visit, so the deployment may configure one on the server. It is
- * read from the environment and is never sent to the browser.
- */
 export function deploymentApiKey(): string | null {
   const value = process.env["DROIDTRACE_API_KEY"];
   if (!value) return null;
