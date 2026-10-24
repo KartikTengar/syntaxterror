@@ -191,7 +191,9 @@ Then complete sections 3–6 and submit.
 
 ## 9. Final gate
 
-- [ ] CI green on the final commit.
+- [x] CI green: run
+      [`40063703809`](https://github.com/KartikTengar/droidtrace/actions/runs/40063703809)
+      on commit `7112a86` passed all six jobs; the follow-up is docs-only.
 - [ ] Repository private; collaborators added.
 - [ ] Video recorded, uploaded and link-verified.
 - [ ] Portal submitted before the deadline with the confirmation saved.

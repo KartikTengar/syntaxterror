@@ -26,7 +26,8 @@
 >   (finding `DT-MANIFEST-005`); Phase 05 is COMPLETE.
 > - **CI:** GitHub Actions exists and runs the full gate set, including the
 >   cross-component quality suite; the Compose smoke test uses the verified
->   RustFS overlay because the MinIO image is unpullable.
+>   RustFS overlay because the MinIO image is unpullable. Run `40063703809` on
+>   commit `7112a86` passed all six jobs, including smoke.
 > - **Phase 06/07:** these are **PARTIAL**, not part of a completed baseline;
 >   their adapters are declared/in-process and unnormalized.
 > - **Submission checklist:** rewritten to remove duplicate sections and the

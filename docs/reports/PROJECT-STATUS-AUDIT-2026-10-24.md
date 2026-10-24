@@ -7,9 +7,10 @@ compare every claim with what the repository actually does. No phase was
 re-labelled to make the project look finished.
 
 **Verdict:** every *technical* defect found in this audit has a fix; the
-component gates are green locally and in CI. The final CI run is the acceptance
-gate for the Compose smoke-test fix (defect #11). Phases 05, 09–12 and the
-technical gates of 15 now have executed evidence.
+component gates are green locally and in CI. CI run
+[`40063703809`](https://github.com/KartikTengar/droidtrace/actions/runs/40063703809)
+on commit `7112a86` passed all six jobs, including the Compose smoke test.
+Phases 05, 09–12 and the technical gates of 15 now have executed evidence.
 Phases 06 and 07 are **PARTIAL**: the code exists as in-process adapters but it
 is not connected to the supervised pipeline and has no normalizers. Phase 08 is
 **PARTIAL (synthetic complete)**: the schema, importer, replay, normalizer and
@@ -35,8 +36,8 @@ items (Phases 18–19). Section 4 gives the exact remediation for each.
 | 7 | CI Compose Smoke Test could never start | `pull access denied for minio/minio` (the MinIO product image is no longer publicly pullable from Docker Hub or quay) | The smoke test now starts the documented, verified RustFS S3-compatible overlay; README/DEVELOPMENT quick starts use the same overlay and state the MinIO limitation | `docker compose config` passes for the overlay set; disposable smoke run recorded in §2 |
 | 8 | Frontend tests emitted React `act()` warnings | `HealthPage`/`DashboardPage` queries settled after the test had finished | The accessibility tests wait for the page's data-bearing text before auditing | Frontend **114 tests pass**, no act warning |
 | 9 | Status documentation contradicted the code | `FEATURE_STATUS.md` said Phases 5–7 “Not Started” and Phase 20 “no Git repository”; the submission checklist reported 79/23 mypy errors, 175/176 worker tests and two commits; the Phase 20 report repeated the stale figures | Reconciled `FEATURE_STATUS.md`, `AGENTS.md`, the submission checklist, the Phase 20 report and added reconciliation notes to the Phase 05/06/07 reports | See §3 and §5; the documents now cite the executed results below |
-| 10 | The new CI quality step failed on a clean checkout | CI run `40058469671`: 12 failures with `fixture is missing; run generate_corpus`; the fixtures are generated from source and deliberately gitignored | A concurrent CI fix (`1d83445`) runs a `Generate deterministic Phase 15 fixtures` step (`materialize_corpus()`) before the suite, leaving the tracked manifest as the authority. This audit verified the clean-checkout path | Clean local run: 16 fixtures generated, manifest unchanged, **36/36 pass**; final CI run after the fix |
-| 11 | The Compose smoke test failed on the CI runner | Runs `40060135632` and `40062256671`: all dependencies were healthy, then the API exited 1 and the worker exited 2. The new failure log showed `asyncpg` `InvalidPasswordError` and `WORKER_API_TOKEN is not set`. The generated secret files were mode 0600 owned by the runner UID; the API/worker run as `appuser` UID 1000 and `_read_secret_file` silently falls back to empty when it cannot read the file | `chmod 0644` on the disposable CI secrets before Compose starts, plus the failure-only log dump and a bounded retry (10 × 1 s) around transient migration connections | Local fresh stacks with both the mon secrets and generated secrets start healthy; the final CI run is the acceptance gate and will print the secret mount if it recurs |
+| 10 | The new CI quality step failed on a clean checkout | CI run `40058469671`: 12 failures with `fixture is missing; run generate_corpus`; the fixtures are generated from source and deliberately gitignored | A concurrent CI fix (`1d83445`) runs a `Generate deterministic Phase 15 fixtures` step (`materialize_corpus()`) before the suite, leaving the tracked manifest as the authority. This audit verified the clean-checkout path | Clean local run: 16 fixtures generated, manifest unchanged, **36/36 pass**; CI run `40063703809` passes the Tests job |
+| 11 | The Compose smoke test failed on the CI runner | Runs `40060135632` and `40062256671`: all dependencies were healthy, then the API exited 1 and the worker exited 2. The new failure log showed `asyncpg` `InvalidPasswordError` and `WORKER_API_TOKEN is not set`. The generated secret files were mode 0600 owned by the runner UID; the API/worker run as `appuser` UID 1000 and `_read_secret_file` silently falls back to empty when it cannot read the file | `chmod 0644` on the disposable CI secrets before Compose starts, plus the failure-only log dump and a bounded retry (10 × 1 s) around transient migration connections | Local fresh stacks with both secret sets start healthy; **CI run `40063703809`** (`7112a86`) passed all six smoke steps |
 
 ---
 
@@ -90,8 +91,9 @@ secret files were mode 0600 owned by the runner UID, so the API/worker
 back to empty, producing `InvalidPasswordError` and a missing worker token. The
 CI workflow now `chmod 0644`s those disposable secrets before Compose starts.
 The migration retry remains as a separate transient-connection guard. The final
-run is the acceptance gate; no claim is made that smoke is green until it
-passes.
+CI run [`40063703809`](https://github.com/KartikTengar/droidtrace/actions/runs/40063703809)
+on commit `7112a86` passed `Start services`, `Service status`, the service-log
+check, the probes and the service-state assertions.
 
 ### 2.2 Live-stack preservation
 

@@ -51,7 +51,7 @@ evidence and the remediation for every open item are in
 | 17 Advanced Research Extensions | 🟡 Partial | STIX/YARA interoperability, detached signatures, research cards, 20/20 eval; no live sandbox, production signing trust root, or deferred-stream corpora. See audit §4.7 |
 | 18 Hackathon Readiness Audit | 🟡 Partial (audit complete) | Runbook, claims ledger, traceability, golden-path verification; OQ-001 and predecessor partial phases |
 | 19 Submission Compliance Audit | 🟡 Partial (audit complete) | Checklist, video script, claims ledger; video/Drive/portal/OQ-001 outstanding |
-| 20 Submission Recovery and Final Freeze | 🟡 Partial | Private GitHub repository with real commits and CI; iterative-history clarification, collaborators, video, Drive, portal outstanding |
+| 20 Submission Recovery and Final Freeze | 🟡 Partial | Private GitHub repository with real commits and CI green; iterative-history clarification, collaborators, video, Drive, portal outstanding |
 
 ---
 
