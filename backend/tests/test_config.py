@@ -47,6 +47,16 @@ def test_redis_url_has_single_slash_before_db_number(tmp_path: Path) -> None:
     assert url == "redis://:redispw@redis:6379/0"
 
 
+def test_redis_tls_uses_rediss_scheme(tmp_path: Path) -> None:
+    """A managed Redis (Upstash) is TLS-only; a plain redis:// URL is refused."""
+    settings = _settings(tmp_path, REDIS_TLS=True)
+
+    url = str(settings.redis_url)
+
+    assert url.startswith("rediss://")
+    assert urlsplit(url).path == "/0"
+
+
 def test_postgres_password_file_overrides_env(tmp_path: Path) -> None:
     secret = tmp_path / "pg_password"
     secret.write_text("from-secret-file\n", encoding="utf-8")

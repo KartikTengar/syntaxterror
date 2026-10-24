@@ -57,12 +57,15 @@ class Settings(BaseSettings):
     REDIS_PASSWORD: str | None = None
     REDIS_PASSWORD_FILE: str | None = None
     REDIS_DB: int = 0
+    #: Managed Redis providers (Upstash, most hosted caches) require TLS on the
+    #: public endpoint. Local Compose Redis does not, so this is off by default.
+    REDIS_TLS: bool = False
 
     @property
     def redis_url(self) -> RedisDsn:
         password = _read_secret_file(self.REDIS_PASSWORD_FILE, self.REDIS_PASSWORD or "")
         return RedisDsn.build(
-            scheme="redis",
+            scheme="rediss" if self.REDIS_TLS else "redis",
             username=None,
             password=password,
             host=self.REDIS_HOST,
