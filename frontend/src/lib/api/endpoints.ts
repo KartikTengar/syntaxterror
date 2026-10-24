@@ -392,10 +392,13 @@ export function fetchComparisons(
   query: { limit?: number; offset?: number } = {},
   options?: RequestOptions,
 ): Promise<Page<Comparison>> {
-  return apiGet<Page<Comparison>>("/comparisons/", {
-    ...options,
-    query: { ...query, case_id: caseId },
-  });
+  // Use the case-scoped route. The collection route `/comparisons/` is
+  // normalised by the frontend host (trailing slash removed) and then
+  // redirected by FastAPI, and the proxy does not forward that redirect.
+  return apiGet<Page<Comparison>>(
+    `/comparisons/cases/${encodeURIComponent(caseId)}`,
+    { ...options, query },
+  );
 }
 
 export function fetchComparison(
