@@ -141,7 +141,7 @@ must stay **off**: this database is a job queue, and evicting a lease loses work
 | `SECRET_KEY` | Update on the API | Invalidates signed material that uses it; verify sessions afterwards |
 | Supabase password | Supabase dashboard → Database → Reset password | URL-encode the new password in `POSTGRES_PASSWORD`; redeploy the API |
 | Upstash password | Upstash console → Reset password | Update `REDIS_PASSWORD` on API and worker; TLS stays on |
-| RustFS credentials | Update `RUSTFS_*` on storage and `MINIO_*` on API and worker | Recreate the bucket; old objects are unreadable if the volume survived |
+| RustFS credentials | Update `RUSTFS_*` on storage and `MINIO_*` on API and worker | Objects survive a credential change if the volume survived; recreate the bucket only if the store reset |
 
 After any rotation run §1 and §3.
 

@@ -66,8 +66,8 @@ What still holds on the hosted worker:
 - it has no Docker socket and cannot spawn containers;
 - every engine program comes from the fixed `/app/engines` directory (mode
   `0555`), and a request names an engine, never a path;
-- the application tree is root-owned; only the scratch area and the user's home
-  are writable by the runtime user.
+- the application tree is root-owned; the writable paths are the scratch area,
+  the user's home and the system temp directory.
 
 What is weaker: outbound egress is not filtered, and the root filesystem is not
 mounted read-only. The hosted deployment is therefore a **demo environment**,
