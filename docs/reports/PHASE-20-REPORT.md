@@ -11,8 +11,9 @@
 > status bullet and §1–§2 below are the state at the time this report was
 > written. Current verified state:
 >
-> - **Commits:** 18 real commits at final freeze (17 at audit time plus the
->   team leader's CI fixture-generation fix); not 2.
+> - **Commits:** 18 real commits at audit time (plus the smoke-test fix), not 2.
+>   The series includes the team leader's CI fixture-generation fix; further
+>   fixes are visible in `git log`.
 > - **Backend tests:** **966 passed, 8 skipped** with the test Redis running
 >   (the 974 was a collection count, not a pass count).
 > - **Worker tests:** **178 passed, 1 skipped** (not 175/176).

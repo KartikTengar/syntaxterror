@@ -25,6 +25,38 @@ logger = get_logger(__name__)
 
 _MIGRATION_LOCK_KEY = 0x4452544D  # "DRTM"
 
+#: Compose waits for the Postgres healthcheck, but a healthcheck can report
+#: ready a moment before the database accepts application connections. Retry
+#: only transient connection failures; an authentication or missing-database
+#: error is actionable and must fail immediately.
+_CONNECT_ATTEMPTS = 10
+_CONNECT_RETRY_SECONDS = 1.0
+
+
+async def _connect_with_retry(dsn: str) -> asyncpg.Connection:
+    last_error: Exception | None = None
+    for attempt in range(1, _CONNECT_ATTEMPTS + 1):
+        try:
+            return await asyncpg.connect(dsn)
+        except (OSError, asyncpg.exceptions.PostgresConnectionError) as exc:
+            last_error = exc
+            logger.warning(
+                "database_connect_retry",
+                attempt=attempt,
+                max_attempts=_CONNECT_ATTEMPTS,
+                error=type(exc).__name__,
+            )
+            if attempt == _CONNECT_ATTEMPTS:
+                break
+            await asyncio.sleep(_CONNECT_RETRY_SECONDS)
+    assert last_error is not None
+    logger.error(
+        "database_connect_failed",
+        attempts=_CONNECT_ATTEMPTS,
+        error=type(last_error).__name__,
+    )
+    raise last_error
+
 
 async def _wait_for_lock(connection: asyncpg.Connection, timeout_seconds: float) -> bool:
     deadline = asyncio.get_running_loop().time() + timeout_seconds
@@ -40,7 +72,7 @@ async def _wait_for_lock(connection: asyncpg.Connection, timeout_seconds: float)
 async def run_migrations() -> int:
     settings = get_settings()
     dsn = str(settings.database_url).replace("postgresql+asyncpg://", "postgresql://", 1)
-    connection = await asyncpg.connect(dsn)
+    connection = await _connect_with_retry(dsn)
     try:
         if not await _wait_for_lock(connection, settings.MIGRATION_LOCK_TIMEOUT_SECONDS):
             logger.error(

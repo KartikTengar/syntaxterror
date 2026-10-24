@@ -197,6 +197,18 @@ jobs:
         # docs/DEVELOPMENT.md and infra/docker-compose.s3-fallback.yml.
         run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --wait --wait-timeout 180
 
+      # `up --wait` reports only "container exited"; without this step the
+      # Shutdown step removes the container before its logs can be read.
+      - name: Dump service logs on failure
+        if: failure()
+        working-directory: infra
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps -a || true
+          for svc in api worker frontend postgres redis minio; do
+            echo "--- $svc ---"
+            docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml logs --no-color --tail=250 "$svc" || true
+          done
+
       - name: Service status
         working-directory: infra
         run: docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml ps

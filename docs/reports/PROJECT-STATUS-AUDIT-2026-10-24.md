@@ -6,8 +6,10 @@ quality harness, Docker Compose profiles and GitHub Actions workflow.
 compare every claim with what the repository actually does. No phase was
 re-labelled to make the project look finished.
 
-**Verdict:** every *technical* defect found in this audit is fixed and verified.
-Phases 05, 09–12 and the technical gates of 15 now have executed evidence.
+**Verdict:** every *technical* defect found in this audit has a fix; the
+component gates are green locally and in CI. The Compose smoke-test fix is
+pending its final CI run (defect #11). Phases 05, 09–12 and the technical gates
+of 15 now have executed evidence.
 Phases 06 and 07 are **PARTIAL**: the code exists as in-process adapters but it
 is not connected to the supervised pipeline and has no normalizers. Phase 08 is
 **PARTIAL (synthetic complete)**: the schema, importer, replay, normalizer and
@@ -34,6 +36,7 @@ items (Phases 18–19). Section 4 gives the exact remediation for each.
 | 8 | Frontend tests emitted React `act()` warnings | `HealthPage`/`DashboardPage` queries settled after the test had finished | The accessibility tests wait for the page's data-bearing text before auditing | Frontend **114 tests pass**, no act warning |
 | 9 | Status documentation contradicted the code | `FEATURE_STATUS.md` said Phases 5–7 “Not Started” and Phase 20 “no Git repository”; the submission checklist reported 79/23 mypy errors, 175/176 worker tests and two commits; the Phase 20 report repeated the stale figures | Reconciled `FEATURE_STATUS.md`, `AGENTS.md`, the submission checklist, the Phase 20 report and added reconciliation notes to the Phase 05/06/07 reports | See §3 and §5; the documents now cite the executed results below |
 | 10 | The new CI quality step failed on a clean checkout | CI run `40058469671`: 12 failures with `fixture is missing; run generate_corpus`; the fixtures are generated from source and deliberately gitignored | A concurrent CI fix (`1d83445`) runs a `Generate deterministic Phase 15 fixtures` step (`materialize_corpus()`) before the suite, leaving the tracked manifest as the authority. This audit verified the clean-checkout path | Clean local run: 16 fixtures generated, manifest unchanged, **36/36 pass**; final CI run after the fix |
+| 11 | The Compose smoke test failed on the CI runner | Run `40060135632`: all dependencies were healthy and the API started, then exited 1 after ~5.7 s. `up --wait` does not print container logs, and Shutdown removed the container before they could be read | Added a failure-only log-dump step before Shutdown and a bounded retry (10 × 1 s) around the migration connection for transient connection errors | Local fresh stacks with both the mon secrets and generated secrets start healthy; the final CI run is the acceptance gate and will print API logs if it recurs |
 
 ---
 
@@ -73,10 +76,19 @@ docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml up -d --w
 
 A disposable project (`droidtrace-smoke`, with container names scoped to the
 project) started all six services, answered `/health/live`, `/health/ready`,
-`/api/v1/health` and the frontend, and was then removed. The MinIO path remains
-valid Compose configuration but is **unverified**; no claim is made that it
-starts. The RustFS path is the one the local stacks already use, and its image
-is pinned by digest in the overlay so it cannot drift silently.
+`/api/v1/health` and the frontend, and was then removed. A second disposable
+project with a fresh database and freshly generated secrets (not the mon
+secrets) also started healthy. The MinIO path remains valid Compose
+configuration but is **unverified**; no claim is made that it starts. The
+RustFS path is the one the local stacks already use, and its image is pinned by
+digest in the overlay so it cannot drift silently.
+
+CI run `40060135632` nevertheless failed this smoke test: the API exited 1 about
+5.7 s after starting, after every dependency reported healthy. The job did not
+capture the API log because `up --wait` reports only the exit and Shutdown
+removes the container. Defect #11 adds a failure-only log dump and a bounded
+migration-connection retry; the final run is the acceptance gate. No claim is
+made that the smoke test is green until that run passes.
 
 ### 2.2 Live-stack preservation
 
@@ -116,7 +128,7 @@ database, and nothing was deleted.
 | 17 Advanced Research Extensions | **PARTIAL** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation; no production signing trust root; deferred streams await corpora; human claim review pending |
 | 18 Hackathon Readiness Audit | **PARTIAL (audit complete)** | Runbook, claims ledger, traceability, golden-path verification | OQ-001 and the predecessor partial phases; no further code gap |
 | 19 Submission Compliance Audit | **PARTIAL (audit complete)** | Checklist, video script, claims ledger | Video, Drive upload, portal submission, OQ-001 |
-| 20 Submission Recovery / Freeze | **PARTIAL** | Private GitHub repository, 18 commits, CI, docs | Authentic iterative history is not possible retroactively; organiser clarification not sent; video/portal/collaborators outstanding |
+| 20 Submission Recovery / Freeze | **PARTIAL** | Private GitHub repository, 18+ commits, CI, docs | Authentic iterative history is not possible retroactively; organiser clarification not sent; video/portal/collaborators outstanding |
 
 ---
 
@@ -267,7 +279,7 @@ are verified; only live capture is not.
 | `PHASE-07-REPORT.md` | Acceptance checklist all checked; “mypy 1 pre-existing error”; “80/94 tests” | The five engines are declared, not integrated; there are no normalizers or engine tests. Phase 07 is **PARTIAL**; the report carries a reconciliation note |
 | `PHASE-08-REPORT.md` | “PASS with one documented partial” while acceptance criterion 5 (live capture) is PARTIAL | Phase 08 is **PARTIAL** until live capture is verified; slices A–D, F and G pass. The audit added the live-capture steps in §4.8 and a reconciliation note to the report |
 | `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (72 files). The remaining closure blocker is the sequential rule (13/14), recorded in §3 |
-| `PHASE-20-REPORT.md` | “2 commits”, “175/176 worker”, “974 collected”, “mypy known pre-existing issues” | There are 18 commits at final freeze (including the concurrent CI fix `1d83445`), worker is 178/1, backend is 966 passed/8 skipped with Redis, and mypy is clean (95/72). The report carries a reconciliation note |
+| `PHASE-20-REPORT.md` | “2 commits”, “175/176 worker”, “974 collected”, “mypy known pre-existing issues” | There are 18 commits at audit time plus the smoke-test fix (including the concurrent CI fix `1d83445`), worker is 178/1, backend is 966 passed/8 skipped with Redis, and mypy is clean (95/72). The report carries a reconciliation note |
 | `HACKATHON_SUBMISSION_CHECKLIST.md` | Duplicate §2/§8; “initialize Git repository” and “make additional commits reflecting chronology”; 79/23 mypy errors; two commits | Rewritten; the retroactive-commit instruction is removed because it would fabricate history; current results and blockers are stated |
 | `FEATURE_STATUS.md` | Phases 5–7 “Not Started”; Phase 17 duplicated; 18/19 missing; Phase 20 “no Git repository” | Rewritten to the state in §3, with one Phase 17 section and Phases 18–20 present |
 | `PS02_TRACEABILITY.md` | “Not started” for the artifact store, static analysis, certificates and evasion; duplicate frontend rows; “no hosted CI”; 70 worker files | Updated to the audited statuses (Phase 05 complete; Phases 06–08 partial), merged the frontend rows, and corrected the CI/mypy figures |
