@@ -174,6 +174,16 @@ tabs returned HTTP 200 with no API failures and no rendered "page could not be
 found" text. The only remaining request-level 404 was `/favicon.ico`, addressed
 by adding `frontend/src/app/icon.svg`.
 
+### D9. Vercel did not deploy pushes to main
+
+Vercel did not create a deployment after the `b41b4fe` or `0d34648` pushes;
+`vercel ls` showed no new build. The production alias was updated by running
+`vercel deploy --prod` from the repository root with a temporary `.vercel`
+project link, because the project's Root Directory is `frontend` and a deploy
+started inside that directory fails on `frontend/frontend`. The runbook now
+documents the manual procedure. Reconnecting the project's Git integration is
+the durable fix.
+
 ## 4. Files and contracts changed
 
 | File | Change |

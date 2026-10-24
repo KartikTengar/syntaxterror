@@ -95,7 +95,7 @@ Notes:
 | `backend/**` | Push to `main`; Render rebuilds `droidtrace-api` (root directory `backend`) |
 | `worker/**` | Push to `main`; Render rebuilds `droidtrace-worker` (root directory `worker`) |
 | `infra/**` (storage) | Push to `main`; Render rebuilds `droidtrace-minio` (root directory `infra`) |
-| `frontend/**` | Push to `main`; Vercel builds the `frontend` root directory |
+| `frontend/**` | Manual production deploy from the repository root; see below (the project's Git integration is not active) |
 | Environment variable only | Update it in the Render/Vercel dashboard and redeploy the affected service |
 
 Render deploys after the CI checks on `main`; a build failure leaves the previous
@@ -108,9 +108,18 @@ render deploys create srv-dbe57ri9lscs73a0tt40 --confirm   # API
 render deploys create srv-dbe59ifb9u1s73c7lq80 --confirm   # worker
 render deploys create srv-dbe594rncjis73e73730 --confirm   # storage
 
-# Vercel: rebuild the current production deployment with current env vars
-vercel redeploy <production-deployment-url> --environment production
+# Vercel: deploy the current checkout. The project Root Directory is
+# `frontend`, so the project link has to be at the repository root; deploying
+# from inside `frontend` makes Vercel look for `frontend/frontend` and fail.
+mkdir -p .vercel
+cp frontend/.vercel/project.json .vercel/project.json
+vercel deploy --prod --yes --archive=tgz
+rm -rf .vercel
 ```
+
+`vercel redeploy <production-deployment-url>` rebuilds an existing deployment;
+it does **not** pick up a new commit. Reconnecting the project's Git integration
+is the durable fix for automatic frontend deploys.
 
 Roll back by deploying the previous commit with
 `render deploys create <service-id> --commit <sha> --confirm`, or by reverting
