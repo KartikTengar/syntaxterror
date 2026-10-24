@@ -477,6 +477,31 @@ remaining items are human actions.
 
 ---
 
+## Hosted deployment (out-of-band, 2026-10-24)
+
+The stack is live on Vercel + Render + Supabase + Upstash. This is a demo
+environment, not a production claim; see
+`docs/deployment/DEPLOYMENT_ARCHITECTURE.md` for the topology and durability
+table.
+
+| Feature | Status | Evidence |
+|---------|--------|----------|
+| Authenticated frontend | 🟢 Complete | Unauthenticated proxy → 401; API-key sign-in → 200 `drill-analyst`; no API key in the browser bundle |
+| API and dependency health | 🟢 Complete | `{"status":"ok"}` with database, Redis and artifact store healthy on `7d37bc4` |
+| Worker execution | 🟢 Complete | Live job `04d2a345-…` claimed and executed by the Render worker; terminal `partial` with a declared coverage gap |
+| Case → upload → findings → report → package workflow | 🟢 Complete | `scripts/live_e2e.py` → `E2E RESULT: PASS`; package `verified: true`; downloaded digest matched |
+| Durable database and queue | 🟢 Complete | Supabase Postgres (32 tables) and Upstash Redis, eviction off |
+| Durable artifact bytes | 🔴 Not provided | Render free tier has no persistent disk; a restart/redeploy wipes RustFS `/data`. Bucket is recreated and loss is surfaced, but bytes do not survive |
+| Keep-alive | 🟢 Complete | Three QStash GET schedules every 10 min (API, worker, storage) |
+| AI / threat intel / dynamic capture | ⚪ Not deployed | No provider credentials, no external egress, no device attached — pre-existing phase limitations |
+
+The passing live run: case `540135d4-…`, artifact
+`ddef9a07a95048474cf18cbb7e201ba57e3d78e677d5def9c22525d7de50fd64`,
+job `04d2a345-…`, report `6920dfee…`, package digest
+`2907a543318fd91ff480376ae0f8bdd8888073985a8800e95f765c1292e5a011`.
+
+---
+
 ## Cross-phase gates
 
 | Gate | Status | Evidence |
