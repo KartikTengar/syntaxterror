@@ -76,6 +76,11 @@ RUN /app/.venv/bin/python /tmp/fetch_quark_rules.py \
 
 COPY health_server.py /app/health_server.py
 
+# Wrapper script to run both health server and orchestrator. Created before
+# dropping privileges: /app is root-owned and the runtime user cannot write it.
+RUN printf '#!/bin/sh\npython /app/health_server.py &\nexec python -m droidtrace.orchestrator.main\n' > /app/start.sh \
+    && chmod 0555 /app/start.sh
+
 RUN useradd --create-home --shell /bin/bash appuser
 # The scratch directory is the only place a task may write.
 RUN mkdir -p /tmp/droidtrace-scratch \
@@ -88,8 +93,5 @@ ENV PATH="/app/.venv/bin:$PATH" \
     WORKER_HEARTBEAT_FILE="/tmp/droidtrace-scratch/worker-heartbeat"
 
 EXPOSE 8000
-
-# Wrapper script to run both health server and orchestrator
-RUN printf '#!/bin/sh\npython /app/health_server.py &\nexec python -m droidtrace.orchestrator.main\n' > /app/start.sh && chmod +x /app/start.sh
 
 CMD ["/app/start.sh"]
