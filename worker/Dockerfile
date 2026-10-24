@@ -74,6 +74,8 @@ RUN /app/.venv/bin/python /tmp/fetch_quark_rules.py \
     && rm /tmp/fetch_quark_rules.py \
     && chmod -R a-w /app/engines/quark-rules
 
+COPY health_server.py /app/health_server.py
+
 RUN useradd --create-home --shell /bin/bash appuser
 # The scratch directory is the only place a task may write.
 RUN mkdir -p /tmp/droidtrace-scratch \
@@ -81,6 +83,13 @@ RUN mkdir -p /tmp/droidtrace-scratch \
 USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH" \
-    PYTHONPATH="/app/src"
+    PYTHONPATH="/app/src" \
+    HEALTH_PORT="8000" \
+    WORKER_HEARTBEAT_FILE="/tmp/droidtrace-scratch/worker-heartbeat"
 
-CMD ["python", "-m", "droidtrace.orchestrator.main"]
+EXPOSE 8000
+
+# Wrapper script to run both health server and orchestrator
+RUN printf '#!/bin/sh\npython /app/health_server.py &\nexec python -m droidtrace.orchestrator.main\n' > /app/start.sh && chmod +x /app/start.sh
+
+CMD ["/app/start.sh"]
