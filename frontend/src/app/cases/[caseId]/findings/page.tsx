@@ -54,6 +54,7 @@ import {
   humanise,
 } from "@/lib/api/vocabulary";
 import { useCaseId } from "@/lib/use-case-id";
+import { formatSourceLocation } from "@/lib/location";
 
 /**
  * The findings explorer.
@@ -507,11 +508,9 @@ function FindingDetail({
             },
             {
               term: "Source location",
-              value: finding.source_location
-                ? Object.entries(finding.source_location)
-                    .map(([key, value]) => `${key}: ${String(value)}`)
-                    .join(" · ")
-                : "Not recorded by the engine",
+              value:
+                formatSourceLocation(finding.source_location) ??
+                "Not recorded by the engine",
               mono: Boolean(finding.source_location),
             },
             {
@@ -541,31 +540,34 @@ function FindingDetail({
         {finding.evidence.length > 0 ? (
           <div className="space-y-2">
             <SectionHeading>Supporting evidence</SectionHeading>
-            {finding.evidence.map((evidence) => (
-              <div
-                key={evidence.identifier}
-                className="rounded border border-code-border bg-code-bg p-2"
-              >
-                <p className="dt-mono text-2xs text-code">
-                  {evidence.type} · {evidence.identifier}
-                </p>
-                {evidence.location ? (
-                  <p className="dt-mono mt-1 text-2xs text-code">
-                    {evidence.location}
+            {finding.evidence.map((evidence) => {
+              const location = formatSourceLocation(evidence.location);
+              return (
+                <div
+                  key={evidence.identifier}
+                  className="rounded border border-code-border bg-code-bg p-2"
+                >
+                  <p className="dt-mono text-2xs text-code">
+                    {evidence.type} · {evidence.identifier}
                   </p>
-                ) : null}
-                {evidence.description ? (
-                  <p className="mt-1 text-2xs text-muted-foreground">
-                    {evidence.description}
-                  </p>
-                ) : null}
-                {Object.keys(evidence.data).length > 0 ? (
-                  <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all text-2xs text-code">
-                    {JSON.stringify(evidence.data, null, 2)}
-                  </pre>
-                ) : null}
-              </div>
-            ))}
+                  {location ? (
+                    <p className="dt-mono mt-1 text-2xs text-code">
+                      {location}
+                    </p>
+                  ) : null}
+                  {evidence.description ? (
+                    <p className="mt-1 text-2xs text-muted-foreground">
+                      {evidence.description}
+                    </p>
+                  ) : null}
+                  {Object.keys(evidence.data).length > 0 ? (
+                    <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all text-2xs text-code">
+                      {JSON.stringify(evidence.data, null, 2)}
+                    </pre>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         ) : (
           <Callout title="No evidence excerpt">

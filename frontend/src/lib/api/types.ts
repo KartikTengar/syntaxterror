@@ -154,11 +154,39 @@ export interface Job {
   idempotency_key: string | null;
 }
 
+/** Where in the artifact an observation was made. */
+export interface SourceLocation {
+  type:
+    | "manifest_element"
+    | "resource_path"
+    | "dex_class"
+    | "dex_method"
+    | "dex_offset"
+    | "native_symbol"
+    | "archive_member"
+    | "certificate"
+    | "string"
+    | "package_metadata"
+    | "unknown";
+  path: string | null;
+  line: number | null;
+  offset: number | null;
+  index: number | null;
+  symbol: string | null;
+  element: string | null;
+  attribute: string | null;
+  class_name: string | null;
+  method_name: string | null;
+  method_descriptor: string | null;
+  archive_member: string | null;
+  unavailable_reason: string | null;
+}
+
 /** A reference to the evidence behind a finding. */
 export interface EvidenceRef {
   type: string;
   identifier: string;
-  location: string | null;
+  location: SourceLocation | null;
   description: string | null;
   raw_output_object_id: string | null;
   raw_output_sha256: string | null;
@@ -189,7 +217,7 @@ export interface Finding {
   evidence_classification: string;
   evidence_strength: string;
   source_artifact_sha256: string;
-  source_location: Record<string, unknown> | null;
+  source_location: SourceLocation | null;
   observed_at: string;
   provenance: Record<string, unknown>;
   raw_output_object_id: string | null;
