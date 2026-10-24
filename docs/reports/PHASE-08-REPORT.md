@@ -1,10 +1,18 @@
 # Phase 08: Dynamic Evidence Schema, Trace Import & Replay, ADB/Frida Capture, and Controlled Execution
 
-**Outcome**: PASS (with one honest limitation — the live-device capture gate could not be verified in this environment)
+**Outcome**: **PASS (historical)** — corrected to **PARTIAL** by the 2026-10-24 audit because live capture is unverified; see the reconciliation note below.
 
 **Phase outcome**: SYNTHETIC COMPLETE — every slice (A–G) implemented and functionally verified with synthetic traces; API surface registered and loaded
 
 **Report generated**: 2026-10-21
+
+> **Reconciliation note (2026-10-24).** The project-wide audit corrected this
+> report’s “PASS with one documented partial” to **PARTIAL**: acceptance
+> criterion 5 (live ADB/Frida capture) is itself PARTIAL, so the phase cannot be
+> marked complete under the project’s own rule. Slices A–D, F and G are verified
+> with synthetic traces; the live-capture steps are in
+> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.8. The historical result
+> below is retained.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Version:** 3.0
 **Date:** 2026-10-24
-**Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07 and 13–20 PARTIAL; Phase 05 completed on 2026-10-24)
+**Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08 and 13–20 PARTIAL; Phase 05 completed on 2026-10-24)
 **Status:** Living document — reconciled against executed evidence. The full
 evidence and the remediation for every open item are in
 [`docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`](reports/PROJECT-STATUS-AUDIT-2026-10-24.md).
@@ -39,7 +39,7 @@ evidence and the remediation for every open item are in
 | 05 Static Manifest, Resource, Bytecode, Rules | 🟢 Complete (2026-10-24) | 20-rule catalogue, static runner, normalizer registered, adapter integrated, Docker wrapper, worker tests and a live job producing `DT-MANIFEST-005` |
 | 06 Certificates, SCA, SBOM, Vulnerability Matching | 🟡 Partial | Adapters and analysis code exist, but both engines are `declared`, use an in-process `run()` and have no normalizers. See audit §4.1 |
 | 07 Evasion, ZIP Anomalies, Nested Artifacts, Native | 🟡 Partial | Five adapters exist as in-process code; all are `declared`, incompatible with the supervisor, and unnormalized. See audit §4.2 |
-| 08 Dynamic Evidence Schema, Replay, Capture | 🟢 Complete, one documented partial | Schema/import/replay/API/normalizer tested; live device capture never verified |
+| 08 Dynamic Evidence Schema, Replay, Capture | 🟡 Partial (synthetic complete) | Schema/import/replay/API/normalizer tested; live device capture never verified (no authorised device). See audit §4.8 |
 | 09 Graph, Indicators, Comparison | 🟢 Complete | Indicator normalization, graph, common-infrastructure policy, comparison, timeline, API, UI |
 | 10 Scoring, Opacity, Coverage | 🟢 Complete | Versioned deterministic score, explainability, opacity and coverage; weights provisional, no calibration claim |
 | 11 API, Workflow, Access Control | 🟢 Complete | OpenAPI contract, RBAC, append-only audit, IDOR/security/posture suites |
@@ -181,7 +181,7 @@ was not registered. All four gaps were fixed and verified.
 | Generated catalogue copies | 🟢 Complete | `scripts/sync_static_rules.py`; `--check` in CI |
 | Tests | 🟢 Complete | `worker/tests/test_static_engine.py` (3) + quality/fuzz/security suites |
 | Live job | 🟢 Complete | Real upload → analysis → finding `DT-MANIFEST-005`; raw format `droidtrace.static.report/1.0`; task `partial` because the engine reports `nested_archives` coverage `0.0` |
-| False-positive documentation | 🟡 Partial | Catalogue records evidence strength/limitations per rule; no human-labelled corpus |
+| False-positive documentation | 🟢 Complete | Catalogue records evidence strength, confidence and limitations per rule; no human-labelled corpus, so no false-positive rate is claimed |
 
 ---
 
@@ -235,8 +235,11 @@ normalizers, registry, Docker wrappers, tests, live jobs).
 
 ## Phase 8 — Dynamic Evidence Schema, Replay, Capture
 
-**Outcome: PASS with one documented partial.** Live capture (Slice E) is
-implemented but unverified — no emulator or authorized device is available.
+**Outcome: PARTIAL (synthetic complete; live capture unverified).** Slices A–D,
+F and G are verified with synthetic traces. Live capture (Slice E) is
+implemented but unverified — no authorised emulator or device is available, and
+its acceptance criterion is PARTIAL. The audit added the live-capture steps in
+audit §4.8; the phase cannot be marked complete until they are executed.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
@@ -470,7 +473,7 @@ remaining items are human actions.
 | Collaborators | ⚪ Not Started | Team leader must add registered members |
 | Iterative commit history | 🔴 Blocked | Cannot be created retroactively without fabricating records; organiser clarification drafted but unsent |
 
-**Remediation:** audit §4.8.
+**Remediation:** audit §4.9.
 
 ---
 
