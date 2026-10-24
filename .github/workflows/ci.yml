@@ -186,7 +186,14 @@ jobs:
 
       # infra/secrets/ is gitignored, so CI must generate its own secrets first.
       - name: Generate secrets
-        run: bash scripts/generate-secrets.sh
+        run: |
+          bash scripts/generate-secrets.sh
+          # The runner UID differs from the API/worker image user (appuser,
+          # UID 1000). On this runner Compose preserves the host mode of file
+          # secrets, so 0600 is unreadable inside those containers; their
+          # _read_secret_file helper then silently falls back to empty. These
+          # are disposable CI secrets, so make them readable for this job.
+          chmod 0644 infra/secrets/*.txt infra/secrets/rustfs.env
 
       - name: Start services
         working-directory: infra
@@ -208,6 +215,8 @@ jobs:
             echo "--- $svc ---"
             docker compose -f docker-compose.yml -f docker-compose.s3-fallback.yml logs --no-color --tail=250 "$svc" || true
           done
+          echo "--- host secret modes ---"
+          ls -l secrets || true
 
       - name: Service status
         working-directory: infra
