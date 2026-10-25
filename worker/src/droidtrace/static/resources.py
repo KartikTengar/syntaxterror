@@ -111,7 +111,9 @@ def read_resource_table(archive: zipfile.ZipFile) -> ResourceTableFacts:
         parser = ARSCParser(raw)
         # Force the package index to be read now, so a malformed table is
         # reported here instead of surfacing later as an unexplained gap.
-        parser.get_packages_names()
+        # get_packages_names exists at runtime in androguard but has no
+        # type stub; the call is only for eager validation, not for its return.
+        parser.get_packages_names()  # type: ignore[attr-defined]
         resolved = parser.get_resolved_strings()
     except Exception:  # noqa: BLE001 - a table that cannot be parsed is a gap
         return ResourceTableFacts(
