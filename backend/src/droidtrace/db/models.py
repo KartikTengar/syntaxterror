@@ -145,6 +145,9 @@ class AuditAction(str, enum.Enum):
     PACKAGE_VERIFY = "package_verify"
     BRIEF_GENERATE = "brief_generate"
     BRIEF_REJECTED = "brief_rejected"
+    # Phase 13/15: the case-scoped AI assessment (ADR-023).
+    AI_ASSESSMENT_GENERATE = "ai_assessment_generate"
+    AI_ASSESSMENT_REJECTED = "ai_assessment_rejected"
     CASE_OWNERSHIP_TRANSFER = "case_ownership_transfer"
     ARTIFACT_DOWNLOAD = "artifact_download"
     FINDING_DISPOSITION = "finding_disposition"
@@ -1511,6 +1514,69 @@ class AIBrief(Base):
         Index("ix_ai_briefs_case_id", "case_id"),
         Index("ix_ai_briefs_analysis_run_id", "analysis_run_id"),
         Index("ix_ai_briefs_report_id", "report_id"),
+    )
+
+
+class AIAssessment(Base):
+    """One saved, provenance-labelled AI assessment of a case.
+
+    An assessment is advisory output stored *beside* canonical evidence,
+    never in it: no column here is read by scoring, graph construction,
+    normalization or any other analysis stage.
+
+    Every statement it keeps declares a provenance (observed, inferred,
+    hypothesis, unknown, limitation) and cites finding ids that were checked
+    against the report it was generated from. A statement that failed the
+    check is kept in ``withheld`` as a *refusal record* — its reason, what it
+    claimed to be, what it cited — rather than as an assertion: a refused
+    statement is visible for audit, never rendered as analysis output.
+
+    The row records the provider, model, prompt template version, prompt
+    digest, response digest and the content digest of the report it read, so
+    that the exact request can be reconstructed where policy allows.
+    """
+
+    __tablename__ = "ai_assessments"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    assessment_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    case_id: Mapped[UUID] = mapped_column(
+        ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    analysis_run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("analysis_runs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    report_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    report_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    #: generated | insufficient_evidence | rejected
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    model: Mapped[str] = mapped_column(String(128), nullable=False)
+    prompt_template_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    prompt_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    response_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    input_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    external_transfer: Mapped[bool] = mapped_column(default=False, nullable=False)
+    consent_recorded: Mapped[bool] = mapped_column(default=False, nullable=False)
+    payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    statements: Mapped[list[dict]] = mapped_column(JSONB, default=list, nullable=False)
+    #: Refusal records. Metadata only in the API; the text is disclosed on
+    #: explicit request and is never presented as an assessment statement.
+    withheld: Mapped[list[dict]] = mapped_column(JSONB, default=list, nullable=False)
+    limitations: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    created_by: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    case: Mapped["Case"] = relationship()
+
+    __table_args__ = (
+        Index("ix_ai_assessments_assessment_id", "assessment_id"),
+        Index("ix_ai_assessments_case_id", "case_id"),
+        Index("ix_ai_assessments_analysis_run_id", "analysis_run_id"),
+        Index("ix_ai_assessments_report_id", "report_id"),
     )
 
 

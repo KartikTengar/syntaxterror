@@ -28,7 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from droidtrace.api.errors import ERROR_RESPONSES
+from droidtrace.api.errors import ERROR_RESPONSES, ApiFailure, service_failure
 from droidtrace.core.audit_context import attribution_columns
 from droidtrace.core.logging import get_logger
 from droidtrace.db.models import AuditAction, AuditEvent
@@ -169,8 +169,14 @@ def _summary(row: Any) -> ReportSummary:
     )
 
 
-def _http_error(exc: ServiceError) -> HTTPException:
-    return HTTPException(status_code=exc.status_code, detail=exc.detail)
+def _http_error(exc: ServiceError) -> ApiFailure:
+    """A service failure as an API failure.
+
+    The envelope keeps this API's own ``code`` and, when the failure came
+    from an external dependency that has its own vocabulary (an AI
+    provider), that dependency's ``provider_code`` beside it.
+    """
+    return service_failure(exc)
 
 
 # ── AI capability ─────────────────────────────────────────────────────

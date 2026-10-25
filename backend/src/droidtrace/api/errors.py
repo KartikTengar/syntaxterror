@@ -44,8 +44,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from droidtrace.services.errors import ServiceError
 
 
 class ErrorCode(str, Enum):
@@ -118,6 +122,13 @@ class ApiError(BaseModel):
     correlation_id: str = Field(default="", max_length=64)
     #: Whether repeating the same request can change the outcome.
     retryable: bool = False
+    #: The stable failure code of an *external* dependency, when the failure
+    #: came from one. It sits beside ``code`` — which always names this API's
+    #: own vocabulary — because "the provider rate-limited us" and "our
+    #: dependency is momentarily unavailable" are different facts a client
+    #: acts on differently. It is absent unless the failure came from such a
+    #: dependency, and it never carries a credential, a URL or a message.
+    provider_code: str | None = Field(default=None, max_length=64)
     #: The field-level detail of a validation failure.
     details: list[ErrorDetail] = Field(default_factory=list)
 
@@ -140,6 +151,9 @@ class ApiFailure(Exception):  # noqa: N818 - reads as a failure, not an error ty
     message: str
     status_code: int = 400
     retryable: bool = False
+    #: The external dependency's own failure code, if any. See
+    #: :class:`ApiError`.
+    provider_code: str | None = None
     details: list[ErrorDetail] = field(default_factory=list)
     #: The operator-facing detail. It is logged and never returned.
     internal_detail: str | None = None
@@ -156,8 +170,56 @@ class ApiFailure(Exception):  # noqa: N818 - reads as a failure, not an error ty
             detail=self.message,
             correlation_id=correlation_id,
             retryable=self.retryable,
+            provider_code=self.provider_code,
             details=list(self.details),
         )
+
+
+#: How a bare HTTP status is named in the API's vocabulary. Shared by the
+#: handlers in :mod:`droidtrace.main` and by :func:`service_failure`, so a
+#: service error and a bare HTTP error cannot name the same status
+#: differently.
+STATUS_ERROR_CODES: dict[int, ErrorCode] = {
+    400: ErrorCode.INVALID_PARAMETER,
+    401: ErrorCode.UNAUTHENTICATED,
+    403: ErrorCode.FORBIDDEN,
+    404: ErrorCode.OBJECT_NOT_FOUND,
+    405: ErrorCode.NOT_FOUND,
+    409: ErrorCode.CONFLICT,
+    413: ErrorCode.PAYLOAD_TOO_LARGE,
+    422: ErrorCode.VALIDATION_ERROR,
+    429: ErrorCode.RATE_LIMITED,
+    502: ErrorCode.SERVICE_UNAVAILABLE,
+    503: ErrorCode.SERVICE_UNAVAILABLE,
+}
+
+
+def service_failure(exc: ServiceError) -> ApiFailure:
+    """Turn a service-layer failure into an API failure, keeping its AI code.
+
+    Routes that let a domain error reach the framework's ``HTTPException``
+    path lose everything but the status — including the external provider's
+    own failure code, which is exactly the information a client needs to
+    decide whether to retry. Routes that call this keep the whole envelope.
+    """
+    status = int(getattr(exc, "status_code", 500))
+    provider_code = getattr(exc, "provider_code", None)
+    # A failure that carries its own retry semantics keeps them: an auth or
+    # rate-limit failure from a provider is not transient just because it
+    # arrives as a 503. Without a code there is nothing to say except what
+    # the status itself implies.
+    explicit_retryable = getattr(exc, "retryable", None) if provider_code is not None else None
+    return ApiFailure(
+        code=STATUS_ERROR_CODES.get(status, ErrorCode.INTERNAL_ERROR),
+        message=str(getattr(exc, "detail", "Request failed.")),
+        status_code=status,
+        retryable=(
+            explicit_retryable
+            if isinstance(explicit_retryable, bool)
+            else status in {429, 502, 503}
+        ),
+        provider_code=provider_code,
+    )
 
 
 #: The error responses every operation declares.

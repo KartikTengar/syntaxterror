@@ -166,21 +166,73 @@ class Settings(BaseSettings):
     YARA_MAX_RULES_BYTES: int = 2 * 1024 * 1024
 
     # ---------------------------------------------------------------------
-    # AI-assisted brief (Phase 13, ADR-010)
+    # AI-assisted brief and AI assessment (Phase 13, ADR-010, ADR-023)
     # ---------------------------------------------------------------------
-    # AI is optional and off by default. The brief is generated only on
-    # explicit request, reads only persisted evidence, and can never write
-    # to findings, scores, graph or artifact storage.
+    # AI is optional and off by default. Every AI output is generated only
+    # on explicit request, reads only persisted finding metadata, and can
+    # never write to findings, scores, graph or artifact storage.
     AI_BRIEF_ENABLED: bool = False
-    #: ``ollama`` (local HTTP API), ``openai`` (an OpenAI-compatible chat
-    #: completions endpoint) or ``disabled``. An external provider also
-    #: requires ``AI_EXTERNAL_PROVIDER_ENABLED`` and per-request consent.
+    #: ``ollama`` (a local OpenAI-compatible endpoint), ``openai_compatible``
+    #: (any OpenAI-compatible chat completions endpoint), ``openrouter``,
+    #: ``nvidia``, ``groq`` or ``disabled``. Every a non-local endpoint
+    #: additionally requires ``EXTERNAL_CALLS_ENABLED``,
+    #: ``AI_EXTERNAL_PROVIDER_ENABLED`` and per-request consent.
+    #: ``openai`` / ``openai-compatible`` / ``external`` remain accepted as
+    #: legacy aliases for ``openai_compatible``.
     AI_PROVIDER: str = "ollama"
+    #: Legacy single-provider settings. They remain the compatibility path
+    #: for deployments that configured a provider before ADR-023. A
+    #: per-provider block below takes precedence when it is configured.
     AI_PROVIDER_BASE_URL: str = "http://127.0.0.1:11434"
     AI_PROVIDER_MODEL: str = "llama3.1:8b"
     AI_PROVIDER_API_KEY: str = ""
     AI_PROVIDER_API_KEY_FILE: str | None = None
     AI_EXTERNAL_PROVIDER_ENABLED: bool = False
+
+    # Per-provider configuration. Equal peers: no provider is a default
+    # fallback for another, and an unconfigured provider is an explicit
+    # configuration error rather than a silent switch to a different host.
+    OLLAMA_BASE_URL: str = ""
+    OLLAMA_API_KEY: str = "ollama"
+    OLLAMA_API_KEY_FILE: str | None = None
+    OLLAMA_MODEL: str = ""
+    OPENAI_COMPATIBLE_BASE_URL: str = ""
+    OPENAI_COMPATIBLE_API_KEY: str = ""
+    OPENAI_COMPATIBLE_API_KEY_FILE: str | None = None
+    OPENAI_COMPATIBLE_MODEL: str = ""
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_API_KEY_FILE: str | None = None
+    OPENROUTER_MODEL: str = ""
+    NVIDIA_BASE_URL: str = "https://integrate.api.nvidia.com/v1"
+    NVIDIA_API_KEY: str = ""
+    NVIDIA_API_KEY_FILE: str | None = None
+    NVIDIA_MODEL: str = ""
+    #: ``disabled`` sends ``chat_template_kwargs.enable_thinking=false`` for
+    #: NVIDIA models (Nemotron thinks by default and can spend the whole
+    #: answer budget on reasoning). It is never sent to another vendor.
+    NVIDIA_THINKING_MODE: str = "disabled"
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_API_KEY: str = ""
+    GROQ_API_KEY_FILE: str | None = None
+    GROQ_MODEL: str = ""
+
+    # Fast/quality profiles. A profile may override the provider, model and
+    # timeout; an empty value keeps the selected provider's own setting.
+    AI_MODE: str = "fast"
+    AI_FAST_PROVIDER: str = ""
+    AI_FAST_MODEL: str = ""
+    AI_FAST_TIMEOUT_SECONDS: int = 90
+    AI_QUALITY_PROVIDER: str = ""
+    AI_QUALITY_MODEL: str = ""
+    AI_QUALITY_TIMEOUT_SECONDS: int = 180
+    AI_TIMEOUT_SECONDS: int = 60
+    AI_MAX_RETRIES: int = 1
+    #: Optional. Sent as ``reasoning_effort`` only to endpoints that were
+    #: explicitly configured to understand it; never to a local Ollama.
+    AI_REASONING_EFFORT: str = ""
+
+    # Brief bounds.
     AI_BRIEF_TIMEOUT_SECONDS: int = 60
     #: Bound the context sent to a model. The brief reads persisted findings
     #: only; it never receives artifact bytes, evidence payloads or raw
@@ -188,6 +240,18 @@ class Settings(BaseSettings):
     AI_BRIEF_MAX_FINDINGS: int = 40
     AI_BRIEF_MAX_CONTEXT_BYTES: int = 200_000
     AI_BRIEF_MAX_CLAIMS: int = 50
+
+    # Assessment bounds (Phase D). The assessment is case-scoped and reads
+    # the same bounded finding metadata as the brief.
+    AI_ASSESSMENT_TIMEOUT_SECONDS: int = 120
+    AI_ASSESSMENT_MAX_FINDINGS: int = 40
+    AI_ASSESSMENT_MAX_CONTEXT_BYTES: int = 200_000
+    AI_ASSESSMENT_MAX_STATEMENTS: int = 60
+    #: A provider probe is a real network request. It is explicit, bounded,
+    #: rate-limited and cached; capability status never contacts a provider.
+    AI_HEALTH_PROBE_TIMEOUT_SECONDS: float = 15.0
+    AI_HEALTH_CACHE_SECONDS: float = 30.0
+    AI_HEALTH_ERROR_CACHE_SECONDS: float = 5.0
 
     # ---------------------------------------------------------------------
     # Evidence packages (Phase 13)

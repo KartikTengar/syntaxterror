@@ -17,6 +17,7 @@ from droidtrace.api.errors import (
     ErrorDetail,
 )
 from droidtrace.api.v1 import (
+    ai,
     analysis,
     artifacts,
     cases,
@@ -187,14 +188,21 @@ def _envelope(
     retryable: bool = False,
     details: list[ErrorDetail] | None = None,
     headers: dict[str, str] | None = None,
+    provider_code: str | None = None,
 ) -> JSONResponse:
-    """The one shape every failing response uses."""
+    """The one shape every failing response uses.
+
+    ``provider_code`` is present only when the failure came from an external
+    dependency that has its own vocabulary (an AI provider, for example).
+    ``code`` stays this API's own identifier either way.
+    """
     body = {
         "code": code.value,
         "message": message,
         "detail": message,
         "correlation_id": _correlation_id(request),
         "retryable": retryable,
+        "provider_code": provider_code,
         "details": [detail.model_dump(mode="json") for detail in (details or [])],
     }
     return JSONResponse(status_code=status_code, content=body, headers=headers or {})
@@ -218,6 +226,7 @@ async def api_failure_handler(request: Request, exc: ApiFailure) -> JSONResponse
         retryable=exc.retryable,
         details=exc.details,
         headers=exc.headers,
+        provider_code=exc.provider_code,
     )
 
 
@@ -249,12 +258,20 @@ async def service_error_handler(request: Request, exc: ServiceError) -> JSONResp
             code = candidate
             retryable = candidate_retryable
             break
+    provider_code = getattr(exc, "provider_code", None)
+    if provider_code:
+        # A failure carrying an external dependency's own code is named by
+        # its status, not reported as an unexplained internal error: the
+        # client is told which vocabulary the second code belongs to.
+        code = _STATUS_CODES.get(exc.status_code, ErrorCode.INTERNAL_ERROR)
+        retryable = bool(getattr(exc, "retryable", retryable))
     return _envelope(
         request,
         status_code=exc.status_code,
         code=code,
         message=exc.detail,
         retryable=retryable,
+        provider_code=provider_code,
     )
 
 
@@ -355,6 +372,7 @@ app.include_router(dynamic_traces.router, prefix=settings.API_PREFIX)
 app.include_router(graph.router, prefix=settings.API_PREFIX)
 app.include_router(comparison.router, prefix=settings.API_PREFIX)
 app.include_router(scoring.router, prefix=settings.API_PREFIX)
+app.include_router(ai.router, prefix=settings.API_PREFIX)
 app.include_router(reports.router, prefix=settings.API_PREFIX)
 app.include_router(session.router, prefix=settings.API_PREFIX)
 app.include_router(internal_worker.router, prefix=settings.API_PREFIX)
