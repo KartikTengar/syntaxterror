@@ -190,6 +190,94 @@ describe("the API proxy", () => {
     deleteSession(record.id);
   });
 
+  it("allows a state-changing request when the URL host is the bind address", async () => {
+    // A deployed Next server can report request.url as its bind address
+    // (http://0.0.0.0:3000) while the browser addressed the public host.
+    // The check is against the Host header, so this must be accepted.
+    const record = createSession("session-key");
+    const fetchMock = vi.fn(
+      async (_url: string, _init?: RequestInit) =>
+        new Response("{}", {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(
+      request("http://0.0.0.0:3000/api/v1/cases", {
+        method: "POST",
+        headers: {
+          host: "frontend.test",
+          cookie: `${SESSION_COOKIE}=${record.id}`,
+          origin: "http://frontend.test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ name: "A case" }),
+      }),
+      { params: Promise.resolve({ path: ["cases"] }) },
+    );
+
+    expect(response.status).toBe(201);
+    expect(fetchMock).toHaveBeenCalled();
+    deleteSession(record.id);
+  });
+
+  it("still refuses when the origin does not match the Host, whatever the URL says", async () => {
+    const record = createSession("session-key");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(
+      request("http://0.0.0.0:3000/api/v1/cases", {
+        method: "POST",
+        headers: {
+          host: "frontend.test",
+          cookie: `${SESSION_COOKIE}=${record.id}`,
+          origin: "http://evil.test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ name: "A case" }),
+      }),
+      { params: Promise.resolve({ path: ["cases"] }) },
+    );
+
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+    deleteSession(record.id);
+  });
+
+  it("honours x-forwarded-proto when a TLS terminator fronts it", async () => {
+    const record = createSession("session-key");
+    const fetchMock = vi.fn(
+      async (_url: string, _init?: RequestInit) =>
+        new Response("{}", {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(
+      request("http://0.0.0.0:3000/api/v1/cases", {
+        method: "POST",
+        headers: {
+          host: "frontend.test",
+          "x-forwarded-proto": "https",
+          cookie: `${SESSION_COOKIE}=${record.id}`,
+          origin: "https://frontend.test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ name: "A case" }),
+      }),
+      { params: Promise.resolve({ path: ["cases"] }) },
+    );
+
+    expect(response.status).toBe(201);
+    expect(fetchMock).toHaveBeenCalled();
+    deleteSession(record.id);
+  });
+
   it("answers with the API's own status and body", async () => {
     const record = createSession("session-key");
     vi.stubGlobal(

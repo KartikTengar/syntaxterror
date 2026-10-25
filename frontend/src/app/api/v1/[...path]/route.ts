@@ -70,13 +70,30 @@ function jsonError(
  * cross-site form post from carrying it. This check is the second
  * lock: a request that arrives with an `Origin` the frontend does not
  * recognise is refused, whatever the cookie says.
+ *
+ * The comparison is against the `Host` the client addressed — not
+ * against `request.url`. A deployed Next server can build `request.url`
+ * from its own bind address (`http://0.0.0.0:3000`), which never
+ * matches the origin a browser sends for `http://host`, and would
+ * refuse every legitimate state-changing request. The `Host` header is
+ * the address the request was made to, which is exactly what the
+ * browser's `Origin` is derived from; `request.url` is only used when
+ * the request carries no `Host` header at all.
  */
 function originIsAcceptable(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true; // A same-origin navigation sends no Origin.
+
+  const host = request.headers.get("host");
+  const forwarded = request.headers.get("x-forwarded-proto");
+  const scheme = forwarded?.split(",")[0]?.trim() || "http";
   try {
-    const requestUrl = new URL(request.url);
-    return new URL(origin).origin === requestUrl.origin;
+    // `origin` normalises default ports away (https://host, not
+    // https://host:443), and so does URL for the host side.
+    const expected = host
+      ? new URL(`${scheme}://${host}`).origin
+      : new URL(request.url).origin;
+    return new URL(origin).origin === expected;
   } catch {
     return false;
   }
