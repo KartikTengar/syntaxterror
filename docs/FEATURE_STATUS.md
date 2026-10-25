@@ -9,6 +9,29 @@ evidence and the remediation for every open item are in
 
 **2026-10-24 evening update:** droidtrace-static NSC numeric ID resolution fixed (Phase 05); Coverage "Compute analysis surface" and Graph "Build graph" buttons added (Phases 10, 12); YARA "DroidTrace Baseline" pack activated with 4 real rules (Phase 14); findings detail crash fixed; Compare 307 redirect fixed; Vercel deployment `droidtrace-kht35sh9a` promoted to production; Playwright audit 33/33 pages clean; live E2E `scripts/live_e2e.py` → PASS with DVBA APK.
 
+**2026-10-25 update — AI Analyst subsystem (ADR-023):** five equal
+OpenAI-compatible providers behind one client (`ollama | openai_compatible |
+openrouter | nvidia | groq`, legacy aliases normalized); `GET /ai/status` (pure
+capability read, never contacts a provider) and a single consent-gated
+`POST /ai/health` whose result separates configuration, connectivity, model
+availability and generation; case-scoped assessments with claim-level
+provenance (`observed | inferred | hypothesis | unknown | limitation`), a
+citation check against the report that was actually read, refusals kept as
+metadata and disclosed only on request, `insufficient_evidence` as a real
+result; migration `b7c8d9e0f1a2` (AI assessment rows + two audit actions); a
+new case tab `/cases/{caseId}/ai` with its own page tests. **Live
+verification (2026-10-25, opt-in):** an operator supplied an external NVIDIA
+endpoint (`AI_PROVIDER=nvidia`, `minimaxai/minimax-m3.1-flash`, thinking
+mode on) and the whole workflow was exercised against it — direct provider
+probe, HTTP workflow (consent required/absent, brief, assessment, withheld
+records, 404/403 negatives) and a real browser run of the tab (consent-gated
+probe + generation) all pass; the run found and fixed two defects (a 401
+reported as “not connected”, and a proxy origin check that refused every
+browser POST). Automated coverage still runs against a deterministic fake;
+one vendor, one configuration is not a claim about all providers. The
+deployed Playwright audit predates this tab (it covered 3 × 11 tabs; the tab
+bar now has 12).
+
 > **Rule:** No feature is marked complete without acceptance evidence (tests,
 > docs, demo). “Code generated” ≠ complete. No phase is upgraded to make the
 > project look finished; the audit that produced this document found and fixed
@@ -45,8 +68,8 @@ evidence and the remediation for every open item are in
 | 09 Graph, Indicators, Comparison | 🟢 Complete | Indicator normalization, graph, common-infrastructure policy, comparison, timeline, API, UI |
 | 10 Scoring, Opacity, Coverage | 🟢 Complete | Versioned deterministic score, explainability, opacity and coverage; weights provisional, no calibration claim |
 | 11 API, Workflow, Access Control | 🟢 Complete | OpenAPI contract, RBAC, append-only audit, IDOR/security/posture suites |
-| 12 Frontend Analyst Workbench | 🟢 Complete | 15 routes, credential boundary, accessibility, contract/contrast, **114 tests**, production build |
-| 13 Reports, Evidence Package, AI Brief | 🟡 Partial | Reports/PDF/package/brief complete; no live local model; 8/8 human claim reviews pending. See audit §4.3 |
+| 12 Frontend Analyst Workbench | 🟢 Complete | 16 routes, credential boundary, accessibility, contract/contrast, **135 tests**, production build |
+| 13 Reports, Evidence Package, AI Brief | 🟡 Partial | Reports/PDF/package/brief complete; AI Analyst (ADR-023) added 2026-10-25 — providers, probe, provenance-labelled assessments, `/cases/{caseId}/ai`; live-verified 2026-10-25 against an opt-in external NVIDIA endpoint (no local model); 8/8 human claim reviews pending. See audit §4.3 |
 | 14 Threat Intelligence, Data Lifecycle | 🟡 Partial | Offline STIX, consent-gated providers, retention, YARA pack lifecycle; no live TI credentials/egress. See audit §4.4 |
 | 15 Security Validation, Benchmarking, Quality | 🟡 Partial (technical gates green) | **36/36 quality tests**, mypy green, quality suite enforced in CI; closure also requires Phases 13/14 under the sequential rule. See audit §4.5 |
 | 16 Operations, Deployment, Release | 🟡 Partial | Hosted profile, metrics/Grafana, backup drill, worker/DB/queue drills, SBOM/scans; no Helm/Vault/sigstore/SLSA, disk-pressure drill, secret scan, signed release or CVE policy. See audit §4.6 |
@@ -63,7 +86,7 @@ evidence and the remediation for every open item are in
 |---------|--------|----------|-------|
 | PS-02 traceability matrix | 🟢 Complete | `docs/requirements/PS02_TRACEABILITY.md` | 13 FRs, 9 NFRs, 5 PS02-* items; grounded in the accessible summary |
 | Product scope | 🟢 Complete | `docs/architecture/PRODUCT_SCOPE.md` | Users, workflow, capabilities, boundaries |
-| ADRs | 🟢 Complete | `docs/decisions/ADR-001..022` | ADR-006 provisional; ADR-017 accepts unsigned packages |
+| ADRs | 🟢 Complete | `docs/decisions/ADR-001..023` | ADR-006 provisional; ADR-017 accepts unsigned packages; ADR-023 settles the AI provider/provenance model |
 | Data classification and privacy | 🟢 Complete | `docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md` | C0–C4, 25 categories, consent model |
 | Glossary and open questions | 🟢 Complete | `docs/GLOSSARY_AND_OPEN_QUESTIONS.md` | 50+ terms, 19 open questions |
 | Phase 00 exit gate | 🔴 Blocked | **OQ-001** | The full official PS-02 statement requires portal login; only the public summary is verified |
@@ -306,7 +329,7 @@ probability is claimed.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
-| Versioned REST API | 🟢 Complete | `shared/api-contracts/openapi-v1.json`; drift test; 61 frontend models checked |
+| Versioned REST API | 🟢 Complete | `shared/api-contracts/openapi-v1.json`; drift test; 67 frontend models checked |
 | Case/artifact/analysis CRUD | 🟢 Complete | Create, upload, analyse, read, verify, compare, score, archive, back up, restore |
 | RBAC | 🟢 Complete | Admin/analyst/viewer/automation; ownership before role; hosted fail-closed checks |
 | Audit logging | 🟢 Complete | Append-only triggers refuse UPDATE/DELETE/TRUNCATE |
@@ -321,8 +344,8 @@ rate limits are process-local.
 
 ## Phase 12 — Frontend Analyst Workbench
 
-**Outcome: PASS.** 15 routes over real backend state; **123 frontend tests**
-(16 files); production build, lint, typecheck, format, contract (61 models) and
+**Outcome: PASS.** 16 routes over real backend state; **135 frontend tests**
+(18 files); production build, lint, typecheck, format, contract (67 models) and
 contrast all clean; the live workflow probe passes 25/25 and the security probe
 11/11.
 
@@ -351,8 +374,24 @@ contrast all clean; the live workflow probe passes 25/25 and the security probe
 
 ## Phase 13 — Reports, Evidence Package, AI Brief
 
-**Outcome: PARTIAL.** All executable code and safety criteria pass; two quality
-gates are genuinely blocked.
+**Outcome: PARTIAL.** All executable code and safety criteria pass; the human
+claim review gate (8 records) is still genuinely blocked, and the local-model
+path remains fake-tested (the live gate was discharged against an external
+endpoint on 2026-10-25).
+
+**2026-10-25 update (ADR-023):** the AI subsystem was extended from a single
+brief route into an analyst-facing surface — a provider framework with five
+equal OpenAI-compatible providers, a capability route that performs no I/O, a
+single consent-gated probe with four separate health states, and case-scoped
+assessments with claim-level provenance and withheld refusals, exposed on a
+new `/cases/{caseId}/ai` tab. **Live verification (2026-10-25, opt-in):** with
+an operator-supplied NVIDIA endpoint (`AI_PROVIDER=nvidia`,
+`minimaxai/minimax-m3.1-flash`) the direct provider probe, the HTTP workflow
+(consent present/absent, brief, assessment, withheld records, negative cases)
+and a real browser run of the tab all pass. The run found and fixed two real
+defects: a 401 reported as “not connected”, and a proxy origin check that
+refused every browser POST. The human claim review gate is unchanged; no
+local model exists here.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
@@ -360,12 +399,18 @@ gates are genuinely blocked.
 | PDF report | 🟢 Complete | ReportLab; escaped, bounded, stored as a derived artifact |
 | Portable case export | 🟢 Complete (unsigned by decision) | Deterministic ZIP, manifest, offline + API verifier; `signed=false` stated |
 | AI brief | 🟢 Complete (bounded context) | Claims cite findings; unsupported claims dropped; insufficient evidence is first-class |
-| Local Ollama integration | 🔴 Blocked | No binary, service, model or container image exists here; real call/timeout/refusal/malformed paths unverified |
-| External LLM opt-in | 🟢 Complete | Disabled by default; consent + reference + audit; fake-provider tests only |
+| AI provider framework | 🟢 Complete (fake-provider tested) | `ollama \| openai_compatible \| openrouter \| nvidia \| groq` behind one client; legacy aliases normalized and always external; SSRF guard; env/`_FILE` config; ADR-023 |
+| Capability + health routes | 🟢 Complete (live call verified 2026-10-25) | `GET /ai/status` does no I/O (`connectivity=not_checked`); `POST /ai/health` is consent-gated for non-local endpoints and reports connectivity, model, generation and listing support separately; 19 route/behaviour tests; live probe answered `available` with a model listing |
+| AI assessments | 🟢 Complete (bounded context) | Claim-level provenance, citation check against the analyzed report, refusals stored as metadata and disclosed only on request, `insufficient_evidence` as a real result, one bounded repair with no auth/rate-limit retry, refusal audit committed before rollback; migration `b7c8d9e0f1a2` |
+| AI Analyst page | 🟢 Complete | `/cases/{caseId}/ai` tab: capability, one probe, statements with provenance badges and refusal records; 6 page tests; contract 67 models; production build; browser run drives a real consent-gated probe and generation |
+| Local Ollama integration | 🔴 Blocked | No binary, service, model or container image exists here; the local path stays fake-tested |
+| External LLM opt-in | 🟢 Complete | Disabled by default; consent + reference + audit; fake-provider tests plus a live NVIDIA run (2026-10-25) |
+| Live provider smoke | 🟢 Complete (opt-in, one vendor) | 2026-10-25: direct probe, HTTP workflow and browser flow all pass against `minimaxai/minimax-m3.1-flash`; refused/withheld statements appear in the audit as `AI_ASSESSMENT_REJECTED`; a local model and other vendors remain unverified |
 | Human claim support | 🔴 Blocked | 8/8 packet records pending; no human-reviewed label set |
 
-**Remediation:** audit §4.3 (install a live local model; complete the 8-record
-review with `python -m droidtrace.tools.review_claims`).
+**Remediation:** audit §4.3 (complete the 8-record review with
+`python -m droidtrace.tools.review_claims`; install a live local model if the
+local-provider path must be verified).
 
 ---
 

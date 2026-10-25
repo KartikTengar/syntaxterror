@@ -527,18 +527,18 @@ npm install -D <package>        # Dev
 |-------|--------------------------|-----------------|
 | Python lint | `npm run lint:python` | ✅ All checks passed (both components) |
 | Python format | `npm run format:python:check` | ✅ 158 backend/shared + 81 worker files formatted |
-| Backend types (strict) | `npm run typecheck:python` (backend stage) | ✅ no issues in 90 source files |
+| Backend types (strict) | `npm run typecheck:python` (backend stage) | ✅ no issues in 103 source files |
 | Worker types (strict) | `npm run typecheck:python` (worker stage) | ❌ 34 errors in 17 files — pre-existing worker debt; see Phase 15 report |
-| Backend tests | `npm run test:python` (backend) | ✅ 925 passed, 8 live-store skipped |
+| Backend tests | `npm run test:python` (backend) | ✅ 994 passed, 8 skipped |
 | Worker tests | `npm run test:python` (worker) | ✅ 165 passed, 1 skipped |
 | Python coverage | `npm run coverage:python` | ✅ 89% backend, `fail_under = 80` enforced |
 | Worker coverage | `npm run coverage:python:worker` | ℹ️ 39% lower bound; informational, `fail_under=0` |
 | Phase 15 quality | `pytest tests/quality -q` | ✅ 36 passed |
-| Frontend lint | `npm run lint:frontend` | ✅ No ESLint warnings or errors |
+| Frontend lint | `npm run lint:frontend` | ✅ 0 errors (4 pre-existing `no-img-element`/`no-console` warnings) |
 | Frontend types | `npm run typecheck:frontend` | ✅ clean |
 | Frontend format | `npm --prefix frontend run format:check` | ✅ all files match Prettier |
-| Frontend tests | `npm run test:frontend` | ✅ 106 passed in 12 files |
-| Frontend contract | `npm run check:frontend:contract` | ✅ 61 models, 0 disagreements |
+| Frontend tests | `npm run test:frontend` | ✅ 135 passed in 18 files |
+| Frontend contract | `npm run check:frontend:contract` | ✅ 67 models, 0 disagreements |
 | Frontend contrast | `npm run check:frontend:contrast` | ✅ 70 checks, 0 failures |
 | Frontend build | `npm --prefix frontend run build` | ✅ builds with zero network egress |
 
