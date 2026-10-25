@@ -7,6 +7,7 @@ import { FolderPlus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -16,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PageBody, PageHeader, SectionHeading } from "@/components/forensic/page-header";
+import { PageBody, PageHeader } from "@/components/forensic/page-header";
 import { StatePanel } from "@/components/forensic/state-panel";
 import { Pagination } from "@/components/forensic/pagination";
 import { Identifier } from "@/components/forensic/identifiers";
@@ -75,9 +76,9 @@ export default function CasesPage() {
         title="Cases"
         description="The cases you may reach. The listing is filtered by ownership before it is counted, so the total is the total of cases you may read."
         actions={
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="gap-2">
             <Link href="/cases/new">
-              <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <FolderPlus className="size-4" aria-hidden="true" />
               New case
             </Link>
           </Button>
@@ -100,138 +101,152 @@ export default function CasesPage() {
           </StatePanel>
         ) : null}
 
-        <section aria-labelledby="case-filters" className="space-y-2">
-          <SectionHeading id="case-filters">Filters</SectionHeading>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="w-full max-w-sm space-y-1">
-              <label
-                htmlFor="case-filter"
-                className="text-xs font-medium text-foreground"
-              >
-                Filter the loaded page
-              </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
+        <Card>
+          <CardHeader className="gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardTitle>Case workspace</CardTitle>
+              <span className="text-xs text-muted-foreground">
+                {cases.data
+                  ? `${cases.data.total} case${cases.data.total === 1 ? "" : "s"} you can read`
+                  : "Reading the listing…"}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="w-full max-w-sm space-y-1">
+                <label
+                  htmlFor="case-filter"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Filter the loaded page
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="case-filter"
+                    value={filter}
+                    onChange={(event) => setFilter(event.target.value)}
+                    placeholder="name, id, owner or tag"
+                    className="pl-9"
+                    aria-describedby="case-filter-help"
+                  />
+                </div>
+                <p
+                  id="case-filter-help"
+                  className="text-xs leading-snug text-muted-foreground"
+                >
+                  The API lists cases without a search parameter, so this
+                  narrows the {items.length} case{items.length === 1 ? "" : "s"}{" "}
+                  on this page only.
+                </p>
+              </div>
+              <label className="flex items-center gap-2 pb-1 text-sm text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={includeDeleted}
+                  onChange={(event) => {
+                    setIncludeDeleted(event.target.checked);
+                    setOffset(0);
+                  }}
+                  className="size-4 rounded border-border accent-[var(--primary)] dt-focus-ring"
                 />
-                <Input
-                  id="case-filter"
-                  value={filter}
-                  onChange={(event) => setFilter(event.target.value)}
-                  placeholder="name, id, owner or tag"
-                  className="pl-7"
-                  aria-describedby="case-filter-help"
+                Include archived cases
+              </label>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {cases.isPending ? (
+              <div className="p-6">
+                <StatePanel kind="loading" title="Loading the cases…" />
+              </div>
+            ) : cases.error ? (
+              <div className="p-6">
+                <StatePanel
+                  kind={
+                    cases.error instanceof ApiError &&
+                    cases.error.isUnauthenticated
+                      ? "unauthorized"
+                      : "error"
+                  }
+                  title={
+                    cases.error instanceof ApiError
+                      ? cases.error.displayMessage
+                      : "The cases could not be loaded."
+                  }
+                  action={
+                    cases.error instanceof ApiError &&
+                    cases.error.isWorthRetrying
+                      ? {
+                          label: "Try again",
+                          onClick: () => void cases.refetch(),
+                        }
+                      : undefined
+                  }
                 />
               </div>
-              <p id="case-filter-help" className="text-2xs text-muted-foreground">
-                The API lists cases without a search parameter, so this narrows
-                the {items.length} case{items.length === 1 ? "" : "s"} on this
-                page only.
-              </p>
-            </div>
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={includeDeleted}
-                onChange={(event) => {
-                  setIncludeDeleted(event.target.checked);
-                  setOffset(0);
-                }}
-                className="h-3.5 w-3.5 rounded border-border dt-focus-ring"
-              />
-              Include archived cases
-            </label>
-          </div>
-        </section>
-
-        {cases.isPending ? (
-          <StatePanel kind="loading" title="Loading the cases…" />
-        ) : cases.error ? (
-          <StatePanel
-            kind={
-              cases.error instanceof ApiError && cases.error.isUnauthenticated
-                ? "unauthorized"
-                : "error"
-            }
-            title={
-              cases.error instanceof ApiError
-                ? cases.error.displayMessage
-                : "The cases could not be loaded."
-            }
-            action={
-              cases.error instanceof ApiError && cases.error.isWorthRetrying
-                ? { label: "Try again", onClick: () => void cases.refetch() }
-                : undefined
-            }
-          />
-        ) : cases.data.total === 0 ? (
-          <StatePanel
-            kind="empty"
-            title="There are no cases yet."
-            description="A case holds the evidence of one investigation. Create one, then upload an artifact into it."
-            action={{
-              label: "Create a case",
-              onClick: () => router.push("/cases/new"),
-            }}
-          />
-        ) : (
-          <>
-            <section aria-labelledby="case-list" className="space-y-2">
-              <SectionHeading id="case-list">
-                Cases ({cases.data.total})
-              </SectionHeading>
-              <div className="rounded border border-border bg-surface-raised">
-                <Table>
+            ) : cases.data.total === 0 ? (
+              <div className="p-6">
+                <StatePanel
+                  kind="empty"
+                  title="There are no cases yet."
+                  description="A case holds the evidence of one investigation. Create one, then upload an artifact into it."
+                  action={{
+                    label: "Create a case",
+                    onClick: () => router.push("/cases/new"),
+                  }}
+                />
+              </div>
+            ) : (
+              <>
+                <Table className="table-fixed">
                   <caption className="sr-only">
                     The cases you may reach, one page of the API&rsquo;s listing.
                   </caption>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Case</TableHead>
-                      <TableHead>Identifier</TableHead>
-                      <TableHead>Owner</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead>Updated</TableHead>
-                      <TableHead>State</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6">Case</TableHead>
+                      <TableHead className="w-[160px] pr-6 max-md:w-[120px]">
+                        State
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {visible.map((record) => (
                       <TableRow key={record.id}>
-                        <TableCell>
+                        <TableCell className="py-3 pl-6 align-top whitespace-normal">
                           <Link
                             href={`/cases/${encodeURIComponent(record.id)}`}
-                            className="font-medium text-primary underline-offset-2 hover:underline dt-focus-ring rounded"
+                            className="rounded font-medium text-foreground underline-offset-2 hover:underline dt-focus-ring"
                           >
                             {record.name}
                           </Link>
                           {record.description ? (
-                            <p className="mt-0.5 max-w-md truncate text-xs text-muted-foreground">
+                            <p className="mt-0.5 max-w-md text-xs text-muted-foreground md:truncate">
                               {record.description}
                             </p>
                           ) : null}
+                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-muted-foreground">
+                            <span>
+                              Owner{" "}
+                              <span className="font-mono text-foreground">
+                                {record.created_by}
+                              </span>
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>Updated {formatDate(record.updated_at)}</span>
+                          </p>
+                          <div className="mt-1.5 min-w-0">
+                            <Identifier
+                              value={record.id}
+                              kind="case"
+                              className="max-w-full truncate align-bottom"
+                            />
+                          </div>
                         </TableCell>
-                        <TableCell>
-                          <Identifier value={record.id} kind="case" />
-                        </TableCell>
-                        <TableCell>
-                          <span className="dt-mono text-xs">
-                            {record.created_by}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(record.created_at)}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(record.updated_at)}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <span className="flex flex-wrap gap-1">
+                        <TableCell className="py-3 pr-6 align-top">
+                          <span className="flex flex-col items-start gap-1.5">
                             {record.deleted_at ? (
                               <Badge variant="statusSkipped">Archived</Badge>
                             ) : (
@@ -250,8 +265,11 @@ export default function CasesPage() {
                       </TableRow>
                     ))}
                     {visible.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="px-3 py-6 text-center">
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell
+                          colSpan={2}
+                          className="whitespace-normal px-6 py-10 text-center"
+                        >
                           <p className="text-sm text-muted-foreground">
                             No case on this page matches &ldquo;{filter}&rdquo;.
                           </p>
@@ -265,18 +283,20 @@ export default function CasesPage() {
                     ) : null}
                   </TableBody>
                 </Table>
-              </div>
-              <Pagination
-                total={cases.data.total}
-                offset={offset}
-                limit={limit}
-                itemCount={visible.length}
-                onOffsetChange={setOffset}
-                itemLabel="cases"
-              />
-            </section>
-          </>
-        )}
+                <div className="border-t border-border px-6 py-3">
+                  <Pagination
+                    total={cases.data.total}
+                    offset={offset}
+                    limit={limit}
+                    itemCount={visible.length}
+                    onOffsetChange={setOffset}
+                    itemLabel="cases"
+                  />
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
       </PageBody>
     </>
   );

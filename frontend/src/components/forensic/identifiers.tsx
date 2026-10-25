@@ -105,7 +105,7 @@ export function Identifier({
         "dt-mono inline-block rounded-sm border border-border bg-surface-muted px-1 py-0.5 text-code",
         className,
       )}
-      title={`${kind} id`}
+      title={`${kind} id ${value}`}
     >
       <span className="sr-only">{kind} id </span>
       {value}

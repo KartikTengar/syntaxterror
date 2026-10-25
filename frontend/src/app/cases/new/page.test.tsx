@@ -64,7 +64,7 @@ describe("the create-case flow", () => {
     });
 
     expect(await screen.findByText(/The case .* exists/)).toBeInTheDocument();
-    expect(screen.getByTitle("case id")).toHaveTextContent(
+    expect(screen.getByTitle(/^case id /)).toHaveTextContent(
       "11111111-1111-1111-1111-111111111111",
     );
   });
