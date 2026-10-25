@@ -396,6 +396,59 @@ export function useAIStatus() {
   });
 }
 
+/**
+ * The AI capability of this deployment.
+ *
+ * Capability only: this query never contacts a provider, so it is safe to
+ * run on every page load.
+ */
+export function useAIAnalystStatus() {
+  return useQuery({
+    queryKey: ["ai-analyst-status"],
+    queryFn: ({ signal }) => api.fetchAIAnalystStatus({ signal }),
+    staleTime: 60_000,
+  });
+}
+
+/** The saved assessments of one case, newest first. */
+export function useAssessments(
+  caseId: string | null,
+  params: { limit?: number; offset?: number } = {},
+) {
+  return useQuery({
+    queryKey: ["assessments", caseId, params],
+    queryFn: ({ signal }) =>
+      api.fetchAssessments(caseId as string, params, { signal }),
+    enabled: Boolean(caseId),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * One saved assessment, with its refusals as metadata.
+ *
+ * The refused statements' text is fetched only when disclosure is asked
+ * for explicitly; even then it arrives inside a withheld record, never as
+ * analysis output. `enabled: false` keeps the detail route untouched when
+ * the list the page already holds is enough.
+ */
+export function useAssessment(
+  caseId: string | null,
+  assessmentId: string | null,
+  options: { discloseWithheld?: boolean; enabled?: boolean } = {},
+) {
+  const { discloseWithheld = false, enabled = true } = options;
+  return useQuery({
+    queryKey: ["assessment", caseId, assessmentId, discloseWithheld],
+    queryFn: ({ signal }) =>
+      api.fetchAssessment(caseId as string, assessmentId as string, {
+        signal,
+        disclose_withheld: discloseWithheld,
+      }),
+    enabled: Boolean(caseId) && Boolean(assessmentId) && enabled,
+  });
+}
+
 /* ------------------------------------------------------------------ *
  * Threat intelligence and data lifecycle (Phase 14)
  * ------------------------------------------------------------------ */

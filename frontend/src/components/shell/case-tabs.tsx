@@ -70,6 +70,11 @@ export function caseTabs(caseId: string): CaseTab[] {
       title: "Lineage, integrity and the trail",
     },
     { href: `${base}/reports`, label: "Reports", title: "Exports and reports" },
+    {
+      href: `${base}/ai`,
+      label: "AI Analyst",
+      title: "Provenance-labelled model analysis of this case's report",
+    },
   ];
 }
 

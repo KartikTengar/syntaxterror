@@ -7,10 +7,14 @@ import {
   type RequestOptions,
 } from "./client";
 import type {
+  AIAnalystStatus,
+  AIHealth,
   AIStatus,
   AnalysisSurface,
   Artifact,
   ArtifactVerification,
+  Assessment,
+  AssessmentListResponse,
   Brief,
   BriefListResponse,
   Case,
@@ -574,6 +578,89 @@ export function fetchAIStatus(options?: RequestOptions): Promise<AIStatus> {
 }
 
 /* ------------------------------------------------------------------ *
+ * AI analyst: capability, one probe, one assessment (Phase 15)
+ * ------------------------------------------------------------------ */
+
+/**
+ * What this deployment can do with AI.
+ *
+ * Never contacts a provider: loading a page must not become a network
+ * call or a bill.
+ */
+export function fetchAIAnalystStatus(
+  options?: RequestOptions,
+): Promise<AIAnalystStatus> {
+  return apiGet<AIAnalystStatus>("/ai/status", options);
+}
+
+/**
+ * Probe the configured provider once.
+ *
+ * A non-local endpoint needs this call's own consent and a reference; a
+ * local one needs neither. Consent is per call and never sticky.
+ */
+export function probeAIHealth(
+  body: {
+    consent?: boolean;
+    consent_reference?: string | null;
+    force?: boolean;
+  } = {},
+  options?: RequestOptions,
+): Promise<AIHealth> {
+  return apiPost<AIHealth>("/ai/health", body, options);
+}
+
+/** Generate one provenance-labelled assessment for a case. */
+export function generateAssessment(
+  caseId: string,
+  body: {
+    report_id?: string | null;
+    provider?: string | null;
+    consent?: boolean;
+    consent_reference?: string | null;
+  } = {},
+  options?: RequestOptions,
+): Promise<Assessment> {
+  return apiPost<Assessment>(
+    `/cases/${encodeURIComponent(caseId)}/ai/assessments`,
+    body,
+    options,
+  );
+}
+
+/** The saved assessments of one case, newest first. */
+export function fetchAssessments(
+  caseId: string,
+  query: { limit?: number; offset?: number } = {},
+  options?: RequestOptions,
+): Promise<AssessmentListResponse> {
+  return apiGet<AssessmentListResponse>(
+    `/cases/${encodeURIComponent(caseId)}/ai/assessments`,
+    { ...options, query },
+  );
+}
+
+/**
+ * One saved assessment.
+ *
+ * Withheld statements come back as metadata (reason, what it claimed, what
+ * it cited) unless disclosure is explicitly requested.
+ */
+export function fetchAssessment(
+  caseId: string,
+  assessmentId: string,
+  options?: RequestOptions & { disclose_withheld?: boolean },
+): Promise<Assessment> {
+  const { disclose_withheld, ...rest } = options ?? {};
+  return apiGet<Assessment>(
+    `/cases/${encodeURIComponent(caseId)}/ai/assessments/${encodeURIComponent(
+      assessmentId,
+    )}`,
+    { ...rest, query: { disclose_withheld } },
+  );
+}
+
+/* ------------------------------------------------------------------ *
  * Dynamic traces
  * ------------------------------------------------------------------ */
 
@@ -588,10 +675,14 @@ export function fetchDynamicTraceStatus(
 }
 
 export type {
+  AIAnalystStatus,
+  AIHealth,
   AIStatus,
   AnalysisSurface,
   Artifact,
   ArtifactVerification,
+  Assessment,
+  AssessmentListResponse,
   Brief,
   BriefListResponse,
   Case,

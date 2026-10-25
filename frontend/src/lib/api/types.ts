@@ -950,6 +950,134 @@ export interface AIStatus {
 }
 
 /* ------------------------------------------------------------------ *
+ * AI analyst: capability, one probe, one assessment (Phase 15)
+ * ------------------------------------------------------------------ */
+
+/**
+ * What this deployment can do with AI, stated without pretending.
+ *
+ * `connectivity` is always `not_checked` here: reading this never contacts
+ * a provider. Reaching out is a separate, explicit, consent-gated call.
+ */
+export interface AIAnalystStatus {
+  enabled: boolean;
+  reason: string | null;
+  provider: string;
+  model: string;
+  local_only: boolean;
+  external_provider_enabled: boolean;
+  mode: string;
+  base_url_host: string | null;
+  connectivity: string;
+  configuration_error: string | null;
+  prompt_template_version: string;
+  brief_schema_version: string;
+  assessment_schema_version: string;
+  assessment_prompt_template_version: string;
+  providers: string[];
+  limits: Record<string, number>;
+  limitations: string[];
+}
+
+/**
+ * The result of one explicit provider probe.
+ *
+ * Connectivity, model availability and generation are three separate
+ * states: a reachable endpoint that produced nothing is not "healthy".
+ */
+export interface AIHealth {
+  provider: string;
+  model: string;
+  host: string;
+  local_only: boolean;
+  profile: string;
+  status: string;
+  connectivity_ok: boolean;
+  generation_ok: boolean;
+  model_available: boolean;
+  models_listing_supported: boolean;
+  models: string[];
+  latency_ms: number | null;
+  error_code: string | null;
+  message: string | null;
+  checked_at: string | null;
+  cached: boolean;
+}
+
+/**
+ * How a statement relates to the evidence behind it.
+ *
+ * Not a confidence and not a verdict: `observed` restates a cited finding,
+ * `inferred`/`hypothesis` reason beyond it, and `unknown`/`limitation`
+ * record what the evidence does not say.
+ */
+export type AssessmentProvenance =
+  | "observed"
+  | "inferred"
+  | "hypothesis"
+  | "unknown"
+  | "limitation";
+
+/** One statement, the provenance it claims, and the findings behind it. */
+export interface AssessmentStatement {
+  statement_id: string;
+  text: string;
+  provenance: AssessmentProvenance;
+  evidence_refs: string[];
+  confidence: number | null;
+  support_state: string;
+}
+
+/**
+ * A statement the citation check refused, kept as metadata only.
+ *
+ * It is not analysis output: no sentence of it is rendered as a finding or
+ * a conclusion, and `text` is populated only on an explicit disclosure
+ * request.
+ */
+export interface WithheldStatement {
+  kind: string;
+  statement_id: string;
+  reason: string;
+  claimed_provenance: string;
+  evidence_refs: string[];
+  text: string | null;
+}
+
+/** One saved, evidence-grounded assessment. */
+export interface Assessment {
+  schema_version: string;
+  assessment_id: string;
+  case_id: string;
+  report_id: string;
+  report_digest: string;
+  analysis_run_id: string;
+  status: string;
+  provider: string;
+  model: string;
+  prompt_template_version: string;
+  prompt_sha256: string;
+  response_sha256: string | null;
+  input_digest: string;
+  external_transfer: boolean;
+  consent_recorded: boolean;
+  consent_reference: string | null;
+  statements: AssessmentStatement[];
+  withheld: WithheldStatement[];
+  limitations: string[];
+  created_at: string;
+  created_by: string;
+}
+
+/** A page of saved assessments. */
+export interface AssessmentListResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: Assessment[];
+}
+
+/* ------------------------------------------------------------------ *
  * Threat intelligence and data lifecycle (Phase 14)
  * ------------------------------------------------------------------ */
 
