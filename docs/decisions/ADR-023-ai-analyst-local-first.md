@@ -104,8 +104,12 @@ what it refused as an auditable refusal record rather than as output.**
    citations it used and (for audit) its text, and the response carries no
    sentence of it unless the caller explicitly asks for disclosure with
    `disclose_withheld=true` — and even then only inside a withheld record,
-   never as a statement. If nothing passes, the assessment is stored with
-   status `insufficient_evidence`, not as a clean result.
+   never as a statement. The Phase 13 brief applies the same rule to
+   `rejected_claims`: its stored payload keeps the refused text, ordinary
+   generate/list/read responses replace it with `null`, and only the
+   single-brief read with `disclose_withheld=true` returns it. If nothing
+   passes, the assessment is stored with status `insufficient_evidence`, not
+   as a clean result.
 
 8. **Bounded, metadata-only context (no RAG, no back-slicing).** The model
    receives persisted finding metadata from one saved report, bounded by
@@ -213,13 +217,14 @@ what it refused as an auditable refusal record rather than as output.**
 
 | Check | Command | Result |
 |---|---|---|
-| Backend suite | `cd backend && .venv/bin/python -m pytest -q` | 994 passed, 8 skipped (2026-10-25) |
+| Backend suite | `cd backend && .venv/bin/python -m pytest -q` | 1003 passed, 8 skipped, 82.88% coverage (2026-10-25 re-run) |
 | Assessment routes | `backend/.venv/bin/python -m pytest tests/test_ai_assessment.py tests/test_ai_provider.py -q` | 27 passed |
 | Lint / format | `backend/.venv/bin/ruff check backend/src backend/tests` / `ruff format --check ...` | clean |
 | Types | `backend/.venv/bin/python -m mypy backend/src` | Success, 103 files |
 | Contract published | `backend/.venv/bin/python scripts/generate_api_contract.py --check` | in sync (101 paths, 145 schemas) |
 | Frontend contract | `npm run check:frontend:contract` | 67 models compared, 0 disagreements |
-| Frontend tests | `npm run test:frontend` | 135 passed (18 files), incl. 14 proxy tests |
+| Frontend tests | `npm run test:frontend` | 136 passed (18 files), incl. 14 proxy tests |
+| Brief/package remediation | `backend/.venv/bin/python -m pytest tests/test_brief_service.py tests/test_brief_eval.py tests/test_claim_review.py tests/test_pdf_service.py tests/test_report_export_service.py tests/test_report_schema.py tests/test_report_service.py tests/test_reports_api.py -q` | 103 passed; brief label/withholding, cross-case citation, malformed package metadata and stored-digest regressions included |
 | Frontend lint / typecheck / build | `npm run lint:frontend`, `npm run typecheck:frontend`, `npm run build:frontend` | clean; `/cases/[caseId]/ai` builds |
 | Contrast | `npm run check:frontend:contrast` | every pair passes |
 | Live provider smoke (opt-in) | operator-supplied NVIDIA endpoint, 2026-10-25 | **PASS** — probe reports `available` with model listing; generation returns schema-valid JSON including the fenced/repair paths; HTTP workflow (case → report → brief → assessment, plus consent/403/404 negatives) all checks pass; browser run drives consent-gated probe and a real generation end-to-end |

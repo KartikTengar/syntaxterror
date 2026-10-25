@@ -27,7 +27,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -186,6 +186,15 @@ def _normalize_query(query_type: str, value: str) -> tuple[str, str]:
             raise IntelLookupError(str(exc)) from exc
         return canonical, indicator_digest(query_type, canonical)
     raise IntelLookupError("Supported lookup types are sha256, url, domain, ipv4 and ipv6.")
+
+
+def _cache_context(case_id: UUID, provider: str, query_type: str, digest: str) -> str:
+    """The scope an encrypted cache token is bound to.
+
+    The associated data is not a secret; it stops a ciphertext from being
+    moved to another case, provider or query row and silently decrypted.
+    """
+    return "\x1f".join((str(case_id), provider, query_type, digest))
 
 
 def _provider_api_key(provider: str) -> str:
@@ -448,47 +457,74 @@ async def match_case(db: AsyncSession, principal: Principal, case_id: UUID) -> d
     latest_snapshot_id = (
         select(GraphSnapshot.id)
         .where(GraphSnapshot.case_id == case_id)
-        .order_by(GraphSnapshot.created_at.desc())
+        .order_by(GraphSnapshot.created_at.desc(), GraphSnapshot.id.desc())
         .limit(1)
         .scalar_subquery()
     )
+    # Artifact nodes carry the artifact's SHA-256 in their attributes rather
+    # than in ``indicator_digest``. They are still observations a file-hash
+    # indicator must be able to match; otherwise the importer's hash support
+    # would be unreachable for every real case.
     nodes = (
         (
             await db.execute(
-                select(GraphNode).where(
+                select(GraphNode)
+                .where(
                     GraphNode.snapshot_id == latest_snapshot_id,
-                    GraphNode.indicator_digest.is_not(None),
+                    or_(
+                        GraphNode.indicator_digest.is_not(None),
+                        GraphNode.node_type == "artifact",
+                    ),
                 )
+                .order_by(GraphNode.node_key)
             )
         )
         .scalars()
         .all()
     )
     digests = {node.indicator_digest for node in nodes if node.indicator_digest}
+    artifact_hashes: dict[UUID, str] = {}
+    for node in nodes:
+        if node.node_type != "artifact":
+            continue
+        attributes = node.attributes if isinstance(node.attributes, dict) else {}
+        raw_sha256 = attributes.get("sha256")
+        if not isinstance(raw_sha256, str):
+            continue
+        sha256 = raw_sha256.strip().lower()
+        if not _SHA256_RE.match(sha256):
+            continue
+        artifact_hashes[node.id] = sha256
+        digests.add(indicator_digest("artifact_hash", sha256))
     if not digests:
         return {
             "snapshot": _snapshot_view(snapshot),
             "matches": [],
             "status": "not_queried",
             "detail": (
-                "The case has no graph indicator digests to match. "
+                "The case has no graph indicator digests or artifact SHA-256 values to match. "
                 "No comparison was performed; this is not a negative result."
             ),
         }
     indicators = (
         (
             await db.execute(
-                select(IntelIndicator).where(
+                select(IntelIndicator)
+                .where(
                     IntelIndicator.snapshot_id == snapshot.id,
                     IntelIndicator.value_digest.in_(digests),
                     IntelIndicator.revoked.is_(False),
                 )
+                .order_by(IntelIndicator.value_digest, IntelIndicator.stix_id)
             )
         )
         .scalars()
         .all()
     )
-    by_digest = {indicator.value_digest: indicator for indicator in indicators}
+    by_digest: dict[str, list[IntelIndicator]] = {}
+    for indicator in indicators:
+        by_digest.setdefault(indicator.value_digest, []).append(indicator)
+
     now = _utcnow()
     stale_reasons: list[str] = []
     if snapshot.valid_from is not None and snapshot.valid_from > now:
@@ -497,11 +533,10 @@ async def match_case(db: AsyncSession, principal: Principal, case_id: UUID) -> d
         )
     if snapshot.valid_until is not None and snapshot.valid_until <= now:
         stale_reasons.append(f"The active snapshot expired at {snapshot.valid_until.isoformat()}.")
-    matches = []
-    for node in nodes:
-        if not node.indicator_digest or node.indicator_digest not in by_digest:
-            continue
-        indicator = by_digest[node.indicator_digest]
+
+    matches: list[dict[str, Any]] = []
+
+    def _append_match(node: GraphNode, indicator: IntelIndicator) -> None:
         if indicator.valid_from is not None and indicator.valid_from > now:
             stale_reasons.append(
                 f"Indicator {indicator.stix_id} is not valid until "
@@ -528,6 +563,25 @@ async def match_case(db: AsyncSession, principal: Principal, case_id: UUID) -> d
                 "snapshot_id": snapshot.snapshot_id,
             }
         )
+
+    for node in nodes:
+        if node.indicator_digest:
+            for indicator in by_digest.get(node.indicator_digest, []):
+                # The digest domain already makes a cross-type collision
+                # impractical. This second check keeps the provenance honest
+                # if a future importer changes the canonical form.
+                if node.indicator_type and indicator.indicator_type != node.indicator_type:
+                    continue
+                _append_match(node, indicator)
+            continue
+        artifact_hash = artifact_hashes.get(node.id)
+        if artifact_hash is None:
+            continue
+        hash_digest = indicator_digest("artifact_hash", artifact_hash)
+        for indicator in by_digest.get(hash_digest, []):
+            if indicator.indicator_type == "artifact_hash":
+                _append_match(node, indicator)
+
     reasons = list(dict.fromkeys(stale_reasons))
     return {
         "snapshot": _snapshot_view(snapshot),
@@ -664,6 +718,7 @@ async def lookup(
     config = await db.get(IntelProviderConfig, provider)
     canonical, digest = _normalize_query(query_type, value)
     query_type = query_type.strip().lower()
+    cache_context = _cache_context(case_id, provider, query_type, digest)
     settings = get_settings()
     now = _utcnow()
 
@@ -680,7 +735,7 @@ async def lookup(
 
     cached_payload: dict[str, Any] | None = None
     if cache is not None:
-        cached_payload = unseal(cache.ciphertext)
+        cached_payload = unseal(cache.ciphertext, context=cache_context)
         if cache.expires_at > now:
             await _record_query(
                 db,
@@ -807,6 +862,7 @@ async def lookup(
                 digest=digest,
                 status="stale",
                 provider_version=cache.provider_version,
+                http_status=exc.http_status,
                 duration_ms=duration_ms,
                 response_sha256=cache.response_sha256,
                 cache_hit=True,
@@ -839,6 +895,7 @@ async def lookup(
             digest=digest,
             status=status,
             provider_version="unknown",
+            http_status=exc.http_status,
             duration_ms=duration_ms,
             cache_hit=False,
             stale=False,
@@ -870,7 +927,7 @@ async def lookup(
             "source_record": answer.source_record,
         }
         try:
-            ciphertext = seal(payload)
+            ciphertext = seal(payload, context=cache_context)
         except IntelEncryptionError:
             await db.rollback()
             raise
@@ -907,6 +964,7 @@ async def lookup(
             digest=digest,
             status=answer.status,
             provider_version=answer.provider_version,
+            http_status=answer.http_status,
             duration_ms=duration_ms,
             response_sha256=answer.response_digest,
             cache_hit=False,
@@ -945,6 +1003,7 @@ async def lookup(
         digest=digest,
         status=answer.status,
         provider_version=answer.provider_version,
+        http_status=answer.http_status,
         duration_ms=duration_ms,
         cache_hit=False,
         stale=False,

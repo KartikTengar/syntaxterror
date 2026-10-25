@@ -356,8 +356,9 @@ async def download_evidence_package(
 ) -> Response:
     """Download the stored package exactly as it was built.
 
-    The bytes are not rebuilt: the recorded package digest describes this
-    download, and a changed object would be a different package.
+    The bytes are not rebuilt. They are served only if they still match the
+    recorded package digest; a changed object is refused, not returned under
+    a digest it no longer has.
     """
     row = await get_report_row_for_case(
         db, report_id=report_id, case_id=case_id, principal=principal
@@ -491,11 +492,27 @@ async def read_brief(
     report_id: str,
     brief_id: str,
     principal: CurrentPrincipal,
+    disclose_withheld: bool = Query(
+        default=False,
+        description=(
+            "Include the text of claims and sections that failed the citation "
+            "check. They are returned only as rejected items, with their reason."
+        ),
+    ),
     db: AsyncSession = Depends(get_db),
 ) -> Brief:
-    """One saved brief, only when it belongs to the named report and case."""
+    """One saved brief, only when it belongs to the named report and case.
+
+    Rejected items are metadata by default: their text is withheld because a
+    refused sentence must not read as a weaker claim. Disclosure is explicit.
+    """
     await get_report_row_for_case(db, report_id=report_id, case_id=case_id, principal=principal)
-    brief = await get_brief(db, brief_id=brief_id, principal=principal)
+    brief = await get_brief(
+        db,
+        brief_id=brief_id,
+        principal=principal,
+        disclose_withheld=disclose_withheld,
+    )
     if brief.report_id != report_id or brief.case_id != str(case_id):
         raise HTTPException(status_code=404, detail="Brief not found")
     return brief

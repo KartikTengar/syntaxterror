@@ -1,0 +1,14 @@
+# AI Provider Configuration for Render (droidtrace-api)
+# Copy these into the Render dashboard > droidtrace-api > Environment > Environment Variables
+
+AI_PROVIDER=nvidia
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+NVIDIA_MODEL=minimaxai/minimax-m3.1-flash
+NVIDIA_THINKING_MODE=enabled
+EXTERNAL_CALLS_ENABLED=true
+AI_EXTERNAL_PROVIDER_ENABLED=true
+AI_BRIEF_ENABLED=true
+
+# Also needed if not already set (from the architecture doc):
+# DROIDTRACE_SESSION_SECRET=<64 hex chars - generate with: openssl rand -hex 32>
+# NVIDIA_API_KEY=<your nvapi-... key from NVIDIA>

@@ -274,6 +274,7 @@ def _provider_response(config: IntelProviderConfig) -> ProviderResponse:
             config.enabled
             and settings.EXTERNAL_CALLS_ENABLED
             and settings.THREAT_INTEL_ENABLED
+            and settings.INTEL_CACHE_ENCRYPTION_KEY
             and credential
         ),
         credential_configured=bool(credential),

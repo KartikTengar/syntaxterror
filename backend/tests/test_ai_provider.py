@@ -21,7 +21,12 @@ from droidtrace.services.ai.openai_compat import (
     GenericOpenAICompatibleProvider,
     classify_provider_error,
 )
-from droidtrace.services.ai.provider import AIErrorCode, AIProviderConfig
+from droidtrace.services.ai.provider import (
+    AIErrorCode,
+    AIProviderConfig,
+    AIProviderError,
+    sanitize_ai_message,
+)
 
 CONFIG = AIProviderConfig(
     provider="ollama",
@@ -154,6 +159,44 @@ def test_a_reachable_endpoint_that_produced_nothing_is_not_healthy():
 
 
 # ── Classification never blurs two failures ──────────────────────────
+
+
+# ── Credentials never survive a provider message ─────────────────────
+
+
+def test_sanitize_redacts_every_credential_form_without_keeping_the_token():
+    secrets = {
+        "sk-abcdefgh12345678": "sk-abcdefgh12345678",
+        "nvapi-abcdefgh12345678": "nvapi-abcdefgh12345678",
+        "gsk_abcdefgh12345678": "gsk_abcdefgh12345678",
+        "Bearer abcdefgh12345678": "abcdefgh12345678",
+        "Authorization: Bearer sk-abcdefgh12345678": "sk-abcdefgh12345678",
+        "Authorization: Basic dXNlcjpwYXNzd29yZA==": "dXNlcjpwYXNzd29yZA==",
+        "Proxy-Authorization: Basic dXNlcjpwYXNz": "dXNlcjpwYXNz",
+        "api_key=nvapi-abcdefgh12345678": "nvapi-abcdefgh12345678",
+        "X-Api-Key: sk-abcdefgh12345678": "sk-abcdefgh12345678",
+        "secret=hunter2hunter2": "hunter2hunter2",
+    }
+    for raw, secret in secrets.items():
+        cleaned = sanitize_ai_message(raw)
+        assert secret not in cleaned, (raw, cleaned)
+        assert "[REDACTED]" in cleaned, (raw, cleaned)
+
+
+def test_a_provider_error_exposes_a_redacted_detail():
+    error = AIProviderError(
+        "upstream refused Authorization: Basic dXNlcjpwYXNzd29yZA==",
+        code=AIErrorCode.AI_AUTH_ERROR,
+    )
+    assert "dXNlcjpwYXNzd29yZA==" not in error.detail
+    assert "[REDACTED]" in error.detail
+
+
+def test_sanitize_bounds_and_removes_control_characters():
+    cleaned = sanitize_ai_message("a\x00b" + "x" * 100, limit=20)
+    assert "\x00" not in cleaned
+    assert len(cleaned) == 20
+    assert cleaned.endswith("…")
 
 
 def test_classification_keeps_auth_rate_limit_and_timeout_distinct():

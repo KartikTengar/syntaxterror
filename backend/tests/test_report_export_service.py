@@ -50,6 +50,7 @@ from droidtrace.services.authorization import Principal
 from droidtrace.services.report_export_service import (
     MANIFEST_NAME,
     REPORT_JSON_NAME,
+    PackageExportError,
     export_evidence_package,
     export_report_pdf,
     read_stored_package,
@@ -347,6 +348,20 @@ async def test_a_wrong_recorded_package_digest_is_refused(db, case):
     assert any("recorded digest" in item for item in result.failures)
 
 
+async def test_a_stored_package_download_refuses_a_digest_mismatch(db, case):
+    run_id, _ = await _seed(db, case_id=case.id)
+    _, row = await build_report(
+        db, case_id=case.id, analysis_run_id=run_id, principal=PRINCIPAL, created_by="test-user"
+    )
+    _, _, updated = await export_evidence_package(db, row, actor="test-user")
+    updated.package_digest = "0" * 64
+    await db.commit()
+    await db.refresh(updated)
+
+    with pytest.raises(PackageExportError, match="recorded digest"):
+        read_stored_package(updated)
+
+
 async def test_an_unreadable_artifact_refuses_the_export(db, case):
     from droidtrace.services.report_export_service import PackageExportError
 
@@ -593,6 +608,36 @@ async def test_a_malformed_manifest_is_refused(db, case):
     result = verify_package_bytes(tampered)
     assert not result.verified
     assert any("not valid JSON" in item for item in result.failures)
+
+
+async def test_an_artifact_with_a_non_string_path_is_a_failure_not_a_crash(db, case):
+    from droidtrace.services.report_export_service import _manifest_digest
+
+    data = await _built_package(db, case)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        manifest = json.loads(archive.read(MANIFEST_NAME))
+    manifest["artifacts"][0]["path_in_package"] = ["not", "a", "path"]
+    manifest["manifest_digest"] = _manifest_digest(manifest)
+    tampered = _rewrite_package(data, {MANIFEST_NAME: json.dumps(manifest).encode("utf-8")})
+
+    result = verify_package_bytes(tampered)
+    assert not result.verified
+    assert any("string path_in_package" in item for item in result.failures)
+
+
+async def test_a_malformed_finding_id_list_is_a_failure_not_a_crash(db, case):
+    from droidtrace.services.report_export_service import _manifest_digest
+
+    data = await _built_package(db, case)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        manifest = json.loads(archive.read(MANIFEST_NAME))
+    manifest["analysis"]["finding_ids"] = [{"not": "an id"}]
+    manifest["manifest_digest"] = _manifest_digest(manifest)
+    tampered = _rewrite_package(data, {MANIFEST_NAME: json.dumps(manifest).encode("utf-8")})
+
+    result = verify_package_bytes(tampered)
+    assert not result.verified
+    assert any("finding_id list is malformed" in item for item in result.failures)
 
 
 async def test_a_manifest_whose_finding_ids_disagree_with_report_json_is_refused(db, case):

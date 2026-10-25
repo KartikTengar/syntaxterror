@@ -44,11 +44,16 @@ def _utcnow() -> datetime:
 
 def validate_rules(rules_text: str) -> bytes:
     """Refuse input that is not plausible YARA source before storing it."""
+    if not isinstance(rules_text, str):
+        raise IntelLookupError("The YARA pack is not text.")
     if not rules_text or not rules_text.strip():
         raise IntelLookupError("The YARA pack is empty.")
     if "\x00" in rules_text:
         raise IntelLookupError("The YARA pack contains a NUL byte.")
-    encoded = rules_text.encode("utf-8")
+    try:
+        encoded = rules_text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise IntelLookupError("The YARA pack is not valid UTF-8 text.") from exc
     limit = get_settings().YARA_MAX_RULES_BYTES
     if len(encoded) > limit:
         raise IntelLookupError(f"The YARA pack exceeds the {limit} byte limit.")

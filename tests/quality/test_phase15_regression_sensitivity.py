@@ -50,11 +50,23 @@ def test_a_controlled_domain_normalization_regression_is_detected(tmp_path: Path
     assert matched is True, reason
 
     source = STIX_SOURCE.read_text(encoding="utf-8")
-    mutation = 'domain = value.strip().rstrip(".").lower()'
+    # Phase 14 moved domain canonicalization to the shared indicator
+    # normalizer. The mutation must therefore target the current call site:
+    # bypassing it keeps the trailing dot, which is exactly the semantic
+    # regression this test proved before the refactor.
+    mutation = '''    if indicator_type == "domain":
+        normalized = normalize_host(value)
+        if not normalized.valid:
+            raise StixPatternError(
+                "the domain is not a valid hostname: " + "; ".join(normalized.validation_errors)
+            )
+        return normalized.canonical, None'''
+    replacement = '''    if indicator_type == "domain":
+        return value.strip().lower(), None'''
     assert source.count(mutation) == 1
     mutant_path = tmp_path / "intel_stix_regressed.py"
     mutant_path.write_text(
-        source.replace(mutation, "domain = value.strip().lower()"),
+        source.replace(mutation, replacement),
         encoding="utf-8",
     )
     mutant = _load("phase15_regressed_stix", mutant_path)

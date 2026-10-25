@@ -157,11 +157,11 @@
 
 - **Claim:** AI briefs are generated read-only, off by default, and every claim must cite a finding in the same report context; unknown/uncited/incompatible claims are rejected; "insufficient evidence" is a first-class status.
 - **Evidence (source paths + test references):**
-  - Phase 13 report (`docs/reports/PHASE-13-REPORT.md` §1, §8): brief_service.py 18 tests; AI off by default and read-only; every claim must cite a finding in the same report/context; unsupported claims dropped; "insufficient evidence" first-class; artifact text delimited as untrusted data; external transfer requires config, per-request consent and a reference and is audited
-  - ADR-016 (`docs/decisions/`): no call/reference/data-flow graph is sent; source-to-sink claims are unsupported
+  - Phase 13 report (`docs/reports/PHASE-13-REPORT.md` §1, §8, §11): brief_service.py 22 tests; AI off by default and read-only; every claim must cite a finding in the same report/context; rejected claims are retained as audit metadata but their text is withheld from ordinary responses; "insufficient evidence" first-class; artifact text delimited as untrusted data; external transfer requires config, per-request consent and a reference and is audited
+  - ADR-023 (`docs/decisions/`): one opt-in external NVIDIA run on 2026-10-25 passed probe, generation, HTTP and browser flows; local Ollama remains unverified; ADR-016 still bounds context to persisted finding metadata
   - `backend/src/droidtrace/services/brief_service.py`: model output stored beside report, never in canonical tables
 - **Scope:** No call/reference/data-flow graph or backward slice available (ADR-016); model output stored beside report, never in canonical tables; prompt injection treated as data; external transfer requires configured consent/reference/audit.
-- **Limitation:** No live Ollama/model or external provider was available (this is explicitly noted); 8 human-review packet records pending in `docs/ai/brief-claim-review-packet-v1.json`; no support rate claimed; contextual support check verifies citation existence and type compatibility, not semantic entailment.
+- **Limitation:** Local Ollama remains unverified; one external configuration (NVIDIA, `minimaxai/minimax-m3.1-flash`) was live-verified once on 2026-10-25. 8 human-review packet records remain pending in `docs/ai/brief-claim-review-packet-v1.json`; no support rate is claimed; the contextual support check verifies citation existence and type compatibility, not semantic entailment, and is labelled `citation_resolved` rather than `supported`.
 - **Prohibited claims to avoid:** Human-reviewed AI support rate; AI accuracy claim; Finding modification by AI.
 
 ---

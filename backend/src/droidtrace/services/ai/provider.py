@@ -93,12 +93,25 @@ _ERROR_STATUS: dict[AIErrorCode, tuple[int, bool]] = {
 }
 
 
-_SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}"),
-    re.compile(r"\b(sk-[A-Za-z0-9_-]{8,})"),
-    re.compile(r"\b(nvapi-[A-Za-z0-9_-]{8,})"),
-    re.compile(r"\b(gsk_[A-Za-z0-9_-]{8,})"),
-    re.compile(r"(?i)\b(api[_-]?key|authorization|access[_-]?token|secret)\s*[=:]\s*[^\s,;]+"),
+#: Redaction rules, ordered from the widest credential context to a bare
+#: token. The replacement is a fixed marker: a rule that kept the matched
+#: token and appended "[REDACTED]" would still leak the credential.
+_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(
+            r"(?i)\b((?:proxy-)?authorization)\s*[:=]\s*"
+            r"(?:(?:bearer|basic|digest|negotiate)\s+)?[^\s,;]+"
+        ),
+        r"\1 [REDACTED]",
+    ),
+    (re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 [REDACTED]"),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
+    (re.compile(r"\bnvapi-[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
+    (re.compile(r"\bgsk_[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
+    (
+        re.compile(r"(?i)\b(api[_-]?key|access[_-]?token|secret)\s*[=:]\s*[^\s,;]+"),
+        r"\1 [REDACTED]",
+    ),
 )
 
 
@@ -108,11 +121,12 @@ def sanitize_ai_message(message: str | None, limit: int = 300) -> str:
     A provider error may quote the request headers or the configured key.
     Neither a client nor a log line is an acceptable place for that, so the
     redaction happens here, at the one boundary every provider message passes.
+    Every rule replaces the credential itself; none appends a marker beside a
+    token it did not remove.
     """
     text = str(message or "").strip()
-    for pattern in _SECRET_PATTERNS:
-        if pattern.groups:
-            text = pattern.sub(lambda match: f"{match.group(1)} [REDACTED]", text)
+    for pattern, replacement in _SECRET_PATTERNS:
+        text = pattern.sub(replacement, text)
     text = text.replace("\x00", "")
     text = "".join(ch for ch in text if ch == "\n" or ch == "\t" or ord(ch) >= 32)
     if len(text) > limit:

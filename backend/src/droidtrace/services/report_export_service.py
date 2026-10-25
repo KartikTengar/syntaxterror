@@ -776,12 +776,15 @@ def verify_package_bytes(data: bytes) -> PackageVerification:
                         failures.append("an artifact entry is malformed")
                         continue
                     path = artifact.get("path_in_package")
+                    declared = artifact.get("sha256")
+                    if not isinstance(path, str):
+                        failures.append("an artifact entry has no string path_in_package")
+                        continue
                     if path not in known:
                         failures.append(f"artifact is not in the inventory: {path}")
-                    declared = artifact.get("sha256")
                     if (
-                        not isinstance(path, str)
-                        or not path.startswith(f"{_ARTIFACT_DIR}/")
+                        not path.startswith(f"{_ARTIFACT_DIR}/")
+                        or not isinstance(declared, str)
                         or path.rsplit("/", 1)[-1] != declared
                     ):
                         failures.append(f"artifact path and digest disagree: {path}")
@@ -823,7 +826,11 @@ def verify_package_bytes(data: bytes) -> PackageVerification:
                             ids = analysis_manifest.get("finding_ids")
                             if isinstance(ids, list):
                                 report_ids = [f.finding_id for f in report_model.findings]
-                                if sorted(ids) != sorted(report_ids):
+                                if not all(isinstance(item, str) for item in ids):
+                                    failures.append(
+                                        "the analysis summary finding_id list is malformed"
+                                    )
+                                elif sorted(ids) != sorted(report_ids):
                                     failures.append(
                                         "the analysis summary finding ids do not match "
                                         "report.json"
@@ -896,10 +903,20 @@ def read_stored_pdf(row: ReportRecord) -> bytes:
 
 
 def read_stored_package(row: ReportRecord) -> bytes:
-    """Read the stored package of a report; the caller has already authorized it."""
+    """Read the stored package of a report; the caller has already authorized it.
+
+    A download is not a rebuild. The bytes are served only if they still
+    match the package digest recorded on the report row; a changed object is
+    refused rather than returned under a digest it no longer has.
+    """
     if not row.package_id:
         raise ResourceNotFoundError("No evidence package exists for this report")
-    return _read_stored(row.package_id)
+    if not row.package_digest:
+        raise PackageExportError("The stored evidence package has no recorded digest")
+    data = _read_stored(row.package_id)
+    if _sha256(data) != row.package_digest:
+        raise PackageExportError("The stored evidence package does not match its recorded digest")
+    return data
 
 
 __all__ = [

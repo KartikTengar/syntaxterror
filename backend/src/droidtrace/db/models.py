@@ -1467,8 +1467,9 @@ class AIBrief(Base):
     normalization or any other analysis stage. Every claim it contains was
     checked against the finding ids of the report it was generated from;
     claims that failed the check are kept in ``rejected_claims`` with the
-    reason, so that a rejected claim is visible rather than silently
-    rewritten.
+    reason, so that a refusal is auditable. The refused text stays in the
+    stored record but is withheld from ordinary API responses and disclosed
+    only on an explicit request.
 
     The row records the provider, model, prompt template version, prompt
     digest, response digest and the content digest of the report it read, so

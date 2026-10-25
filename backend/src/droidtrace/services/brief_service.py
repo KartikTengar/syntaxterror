@@ -58,7 +58,6 @@ from droidtrace.services.ai.provider import (
     AIDisabledError,
     AIProviderConfig,
     AIProviderError,
-    normalise_provider_name,
     require_provider_authorization,
     resolve_ai_config,
 )
@@ -66,6 +65,7 @@ from droidtrace.services.authorization import Action, CurrentPrincipal, require_
 from droidtrace.services.brief_schema import (
     BRIEF_SCHEMA_VERSION,
     PROMPT_TEMPLATE_VERSION,
+    SUPPORT_CHECK_DESCRIPTION,
     Brief,
     BriefClaim,
     BriefRejectedItem,
@@ -201,17 +201,6 @@ class OpenAICompatibleBriefProvider:
         await self._provider.aclose()
 
 
-_EXTERNAL_PROVIDER_NAMES = {
-    "openai",
-    "openai-compatible",
-    "external",
-    "openrouter",
-    "nvidia",
-    "groq",
-}
-_VENDOR_PROVIDERS = {"openrouter", "nvidia", "groq"}
-
-
 def ai_capability_status() -> dict[str, Any]:
     """What this deployment can do, stated without pretending.
 
@@ -220,7 +209,6 @@ def ai_capability_status() -> dict[str, Any]:
     """
     settings = get_settings()
     raw_provider = (settings.AI_PROVIDER or "").strip().lower()
-    canonical = normalise_provider_name(raw_provider)
     external_enabled = bool(
         settings.AI_EXTERNAL_PROVIDER_ENABLED and settings.EXTERNAL_CALLS_ENABLED
     )
@@ -230,16 +218,13 @@ def ai_capability_status() -> dict[str, Any]:
 
     if not settings.AI_BRIEF_ENABLED:
         reason = "AI generation is disabled in this deployment (AI_BRIEF_ENABLED=false)."
-    elif raw_provider in {"", "disabled"}:
-        reason = "No AI provider is configured."
-    elif (raw_provider in _EXTERNAL_PROVIDER_NAMES or canonical in _VENDOR_PROVIDERS) and (
-        not external_enabled
-    ):
-        reason = (
-            "The configured external provider is not enabled. External transfer "
-            "requires EXTERNAL_CALLS_ENABLED and AI_EXTERNAL_PROVIDER_ENABLED."
-        )
     else:
+        # Resolve the *effective* provider (including AI_MODE and the
+        # fast/quality profile overrides) before judging it. A status
+        # computed from AI_PROVIDER alone can disable a local fast profile
+        # because a different quality fallback is external, or claim a
+        # provider is usable when the profile actually selects an
+        # unconfigured one.
         try:
             config = resolve_ai_config(settings)
         except ServiceError as exc:
@@ -284,18 +269,23 @@ def ai_capability_status() -> dict[str, Any]:
 
 
 def _effective_settings(requested: str | None) -> Settings:
-    """Resolve a request-level provider without changing the process settings."""
+    """Resolve a request-level provider without changing the process settings.
+
+    An explicit request always wins over the fast/quality profile: the caller
+    named a provider, so silently substituting the profile provider would make
+    the request a lie. With no request the process settings (including the
+    profile) are used unchanged.
+    """
     settings = get_settings()
     if not requested:
-        return settings
-    raw = requested.strip().lower()
-    if raw == (settings.AI_PROVIDER or "").strip().lower():
         return settings
     return settings.model_copy(
         update={
             "AI_PROVIDER": requested,
             "AI_FAST_PROVIDER": "",
+            "AI_FAST_MODEL": "",
             "AI_QUALITY_PROVIDER": "",
+            "AI_QUALITY_MODEL": "",
         }
     )
 
@@ -309,9 +299,6 @@ def resolve_provider(
         raise AIDisabledError(
             "AI generation is disabled in this deployment (AI_BRIEF_ENABLED=false)."
         )
-    name = (requested or settings.AI_PROVIDER or "").strip().lower()
-    if name in {"", "disabled"}:
-        raise AIDisabledError("No AI provider is configured.")
 
     config = resolve_ai_config(_effective_settings(requested))
     require_provider_authorization(
@@ -572,6 +559,11 @@ def _normalise_brief_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+def _bounded_refs(refs: list[Any], *, limit: int = 20) -> list[str]:
+    """Keep citations as audit metadata without letting model text grow it."""
+    return [_clean(ref, 128) for ref in refs[:limit]]
+
+
 def check_claim(
     item: Any,
     *,
@@ -585,17 +577,29 @@ def check_claim(
     the model's confidence, prose or formatting cannot turn an unknown id
     into a citation. It validates *citation*, not whether the cited
     finding semantically entails the sentence; that limit is stated in
-    every generated brief.
+    every generated brief and reflected in the ``citation_resolved`` label.
 
-    The returned pair is either a claim or a rejection, never both.
+    The returned pair is either a claim or a rejection, never both. The
+    rejection keeps the model's text for audit; callers withhold it from
+    ordinary responses.
     """
     if not isinstance(item, dict):
-        return None, BriefRejectedItem(kind="claim", text="", reason="the claim is not an object")
+        return None, BriefRejectedItem(
+            kind="claim",
+            text="",
+            claimed_type="",
+            reason="the claim is not an object",
+        )
     text = _clean(item.get("text"), MAX_CLAIM_CHARS)
     claim_type = str(item.get("claim_type") or "").strip().lower()
     refs = item.get("evidence_refs") or []
     if not text:
-        return None, BriefRejectedItem(kind="claim", text="", reason="the claim has no text")
+        return None, BriefRejectedItem(
+            kind="claim",
+            text="",
+            claimed_type=_clean(claim_type, 64),
+            reason="the claim has no text",
+        )
     if claim_type not in {
         "observed",
         "inferred",
@@ -605,13 +609,15 @@ def check_claim(
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
-            reason=f"unknown claim_type: {claim_type or '(missing)'}",
-            evidence_refs=[str(ref) for ref in refs] if isinstance(refs, list) else [],
+            claimed_type=_clean(claim_type, 64) or "(missing)",
+            reason=f"unknown claim_type: {_clean(claim_type, 64) or '(missing)'}",
+            evidence_refs=_bounded_refs(refs) if isinstance(refs, list) else [],
         )
     if not isinstance(refs, list) or any(not isinstance(ref, str) for ref in refs):
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
+            claimed_type=claim_type,
             reason="evidence_refs is not a list of ids",
         )
     invalid = [ref for ref in refs if ref not in allowed]
@@ -621,14 +627,16 @@ def check_claim(
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
+            claimed_type=claim_type,
             reason="citation does not resolve to a finding in this report: "
-            + ", ".join(invalid[:5]),
-            evidence_refs=refs,
+            + ", ".join(_clean(ref, 128) for ref in invalid[:5]),
+            evidence_refs=_bounded_refs(refs),
         )
     if not refs and claim_type != "insufficient_evidence":
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
+            claimed_type=claim_type,
             reason="a factual claim has no evidence reference",
         )
 
@@ -641,8 +649,9 @@ def check_claim(
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
+            claimed_type=claim_type,
             reason="an observed claim cites no observed finding",
-            evidence_refs=refs,
+            evidence_refs=_bounded_refs(refs),
         )
     if (
         claim_type == "inferred"
@@ -652,8 +661,9 @@ def check_claim(
         return None, BriefRejectedItem(
             kind="claim",
             text=text,
+            claimed_type=claim_type,
             reason="an inferred claim cites only an AI interpretation",
-            evidence_refs=refs,
+            evidence_refs=_bounded_refs(refs),
         )
 
     confidence = item.get("confidence")
@@ -671,7 +681,7 @@ def check_claim(
             claim_type=claim_type,  # type: ignore[arg-type]
             evidence_refs=refs,
             confidence=confidence,
-            support_state="supported",
+            support_state="citation_resolved",
         ),
         None,
     )
@@ -701,7 +711,12 @@ def _validate_response(
     for index, item in enumerate(raw_sections[:MAX_SECTIONS]):
         if not isinstance(item, dict):
             rejected_sections.append(
-                BriefRejectedItem(kind="section", text="", reason="the section is not an object")
+                BriefRejectedItem(
+                    kind="section",
+                    text="",
+                    claimed_type="section",
+                    reason="the section is not an object",
+                )
             )
             continue
         title = _clean(item.get("title"), 200)
@@ -710,14 +725,20 @@ def _validate_response(
         if not title or not content:
             rejected_sections.append(
                 BriefRejectedItem(
-                    kind="section", text=title, reason="the section has no title or content"
+                    kind="section",
+                    text=title,
+                    claimed_type="section",
+                    reason="the section has no title or content",
                 )
             )
             continue
         if not isinstance(refs, list) or any(not isinstance(ref, str) for ref in refs):
             rejected_sections.append(
                 BriefRejectedItem(
-                    kind="section", text=title, reason="evidence_refs is not a list of ids"
+                    kind="section",
+                    text=title,
+                    claimed_type="section",
+                    reason="evidence_refs is not a list of ids",
                 )
             )
             continue
@@ -729,9 +750,10 @@ def _validate_response(
                 BriefRejectedItem(
                     kind="section",
                     text=title,
+                    claimed_type="section",
                     reason="citation does not resolve to a finding in this report: "
-                    + ", ".join(invalid[:5]),
-                    evidence_refs=refs,
+                    + ", ".join(_clean(ref, 128) for ref in invalid[:5]),
+                    evidence_refs=_bounded_refs(refs),
                 )
             )
             continue
@@ -740,6 +762,7 @@ def _validate_response(
                 BriefRejectedItem(
                     kind="section",
                     text=title,
+                    claimed_type="section",
                     reason="a narrative section has no evidence reference",
                 )
             )
@@ -908,7 +931,7 @@ async def generate_brief(
         "The brief is model output, not evidence. Verify every claim against its cited findings.",
         "Only persisted finding metadata was sent to the model; no artifact bytes, evidence payloads or raw engine output.",
         "No call, reference or data-flow graph was available; the brief cannot establish a source-to-sink path.",
-        "The support check verifies that citations resolve to findings in this report; it does not prove that the cited evidence supports the sentence.",
+        SUPPORT_CHECK_DESCRIPTION,
         "The AI cannot modify findings, scores, coverage, opacity, graph data or artifacts.",
     ]
     if truncated:
@@ -1035,7 +1058,10 @@ async def generate_brief(
         provider=brief.provider,
         external=brief.external_transfer,
     )
-    return brief
+    # The stored payload keeps the refused text for audit; the returned object
+    # never carries it. Disclosure is an explicit read, not a side effect of
+    # generating a brief.
+    return _withhold_rejected_text(brief)
 
 
 async def _audit_rejection(
@@ -1069,17 +1095,44 @@ async def _audit_rejection(
 # ── Retrieval ─────────────────────────────────────────────────────────
 
 
-def _row_to_brief(row: AIBrief) -> Brief:
-    return Brief.model_validate(row.payload)
+def _withhold_rejected_text(brief: Brief) -> Brief:
+    """Return a copy whose refused items carry metadata but no model text.
+
+    The persisted payload is untouched: the text is needed to audit the
+    refusal and is disclosed only by an explicit ``disclose_withheld`` read.
+    """
+    if not brief.rejected_claims:
+        return brief
+    return brief.model_copy(
+        update={
+            "rejected_claims": [
+                item.model_copy(update={"text": None}) if item.text is not None else item
+                for item in brief.rejected_claims
+            ]
+        }
+    )
 
 
-async def get_brief(db: AsyncSession, *, brief_id: str, principal: CurrentPrincipal) -> Brief:
+def _row_to_brief(row: AIBrief, *, disclose_withheld: bool = False) -> Brief:
+    brief = Brief.model_validate(row.payload)
+    if disclose_withheld:
+        return brief
+    return _withhold_rejected_text(brief)
+
+
+async def get_brief(
+    db: AsyncSession,
+    *,
+    brief_id: str,
+    principal: CurrentPrincipal,
+    disclose_withheld: bool = False,
+) -> Brief:
     result = await db.execute(select(AIBrief).where(AIBrief.brief_id == brief_id).limit(1))
     row = result.scalars().first()
     if row is None:
         raise ResourceNotFoundError("Brief not found")
     await require_object_access(db, case_id=row.case_id, principal=principal, action=Action.READ)
-    return _row_to_brief(row)
+    return _row_to_brief(row, disclose_withheld=disclose_withheld)
 
 
 async def list_briefs_for_report(
@@ -1089,6 +1142,7 @@ async def list_briefs_for_report(
     principal: CurrentPrincipal,
     limit: int = 50,
     offset: int = 0,
+    disclose_withheld: bool = False,
 ) -> tuple[list[Brief], int]:
     report_row = await get_report_row(db, report_id=report_id)
     if report_row is None:
@@ -1103,7 +1157,9 @@ async def list_briefs_for_report(
         .limit(limit)
         .offset(offset)
     )
-    return [_row_to_brief(row) for row in result.scalars().all()], int(total or 0)
+    return [
+        _row_to_brief(row, disclose_withheld=disclose_withheld) for row in result.scalars().all()
+    ], int(total or 0)
 
 
 async def latest_brief_for_report(

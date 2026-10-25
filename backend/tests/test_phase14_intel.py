@@ -17,8 +17,10 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from droidtrace.artifact_store.factory import get_artifact_store
 from droidtrace.db.models import (
+    Artifact,
     AuditAction,
     AuditEvent,
     Case,
@@ -53,6 +55,7 @@ from droidtrace.services.intel_stix import (
     parse_pattern,
 )
 from droidtrace_evidence.indicators import indicator_digest as shared_indicator_digest
+from droidtrace_evidence.indicators import normalize_url
 from sqlalchemy import select
 
 ADMIN = Principal(
@@ -196,6 +199,8 @@ def test_the_stix_digest_is_the_graph_normalizers_digest() -> None:
         "[ipv4-addr:value = '999.1.1.1']",
         "[windows-registry-key:key = 'x']",
         "[domain-name:value = 'x' OR domain-name:value = 'y']",
+        "[url:value = 'https://evil.example:notaport/x']",
+        "[url:value = 'https://evil.example:99999/x']",
     ],
 )
 def test_patterns_outside_the_subset_are_refused(pattern: str) -> None:
@@ -203,9 +208,44 @@ def test_patterns_outside_the_subset_are_refused(pattern: str) -> None:
         parse_pattern(pattern)
 
 
+def test_url_and_domain_canonicalization_match_the_graph_normalizer() -> None:
+    urls = (
+        "HTTPS://Evil.Example:443/malware#fragment",
+        "https://[2001:db8::1]:443/a",
+        "https://evil.example./x",
+    )
+    for value in urls:
+        expected = normalize_url(value)
+        assert expected.valid
+        canonical, subtype = canonical_value("url", value)
+        assert subtype is None
+        assert canonical == expected.canonical
+        assert indicator_digest("url", canonical) == shared_indicator_digest("url", canonical)
+
+    assert canonical_value("domain", "EVIL.Example.")[0] == "evil.example"
+
+
 def test_a_bad_bundle_is_refused_not_approximated() -> None:
     with pytest.raises(Exception, match="not a STIX bundle"):
         parse_bundle(b'{"type":"not-bundle","objects":[]}', max_bytes=100, max_objects=10)
+
+
+def test_a_malformed_url_skips_only_its_own_indicator() -> None:
+    raw = _bundle(
+        _indicator(
+            "00000000-0000-4000-8000-000000000301",
+            "[url:value = 'https://evil.example:notaport/x']",
+        ),
+        _indicator(
+            "00000000-0000-4000-8000-000000000302",
+            "[domain-name:value = 'good.example']",
+        ),
+    )
+    parsed = parse_bundle(raw, max_bytes=1_048_576, max_objects=100)
+    assert parsed.indicator_count == 1
+    assert parsed.skipped_count == 1
+    assert parsed.indicators[0].value == "good.example"
+    assert any("invalid port" in warning for warning in parsed.warnings)
 
 
 # --- encryption -------------------------------------------------------------
@@ -225,6 +265,38 @@ def test_cache_encryption_round_trips_and_detects_alteration(
     monkeypatch.setenv("INTEL_CACHE_ENCRYPTION_KEY", "")
     with pytest.raises(IntelEncryptionError):
         seal({"summary": {}})
+
+
+def test_cache_tokens_are_bound_to_their_cache_row() -> None:
+    token = seal({"summary": {"family": "scoped"}}, context="case-a/malwarebazaar/sha256/digest")
+    assert (
+        unseal(token, context="case-a/malwarebazaar/sha256/digest")["summary"]["family"] == "scoped"
+    )
+    with pytest.raises(IntelEncryptionError, match="authentication"):
+        unseal(token, context="case-b/malwarebazaar/sha256/digest")
+
+    version, _nonce, ciphertext = token.decode("ascii").split(".", 2)
+    malformed = (
+        version + "." + base64.b64encode(b"short").decode("ascii") + "." + ciphertext
+    ).encode("ascii")
+    with pytest.raises(IntelEncryptionError, match="malformed"):
+        unseal(malformed, context="case-a/malwarebazaar/sha256/digest")
+
+    # A pre-context token remains readable until it expires; the next write
+    # uses the context-bound format.
+    legacy_nonce = b"l" * 12
+    legacy_ciphertext = AESGCM(base64.b64decode(CACHE_KEY)).encrypt(
+        legacy_nonce,
+        b'{"summary":{"family":"legacy"}}',
+        b"droidtrace-intel-cache-v1",
+    )
+    legacy = (
+        "v1."
+        + base64.b64encode(legacy_nonce).decode("ascii")
+        + "."
+        + base64.b64encode(legacy_ciphertext).decode("ascii")
+    ).encode("ascii")
+    assert unseal(legacy, context="ignored")["summary"]["family"] == "legacy"
 
 
 # --- snapshots --------------------------------------------------------------
@@ -265,6 +337,25 @@ async def test_snapshot_import_is_idempotent_and_admin_only(db) -> None:
             raw=STIX_BUNDLE,
             expected_sha256="b" * 64,
         )
+
+
+async def test_snapshot_import_skips_a_malformed_url_without_partial_state(db) -> None:
+    raw = _bundle(
+        _indicator(
+            "00000000-0000-4000-8000-000000000311",
+            "[url:value = 'https://evil.example:notaport/x']",
+        ),
+        _indicator(
+            "00000000-0000-4000-8000-000000000312",
+            "[domain-name:value = 'good.example']",
+        ),
+    )
+    result = await _import_snapshot(db, raw=raw)
+    assert result.snapshot.indicator_count == 1
+    assert result.snapshot.skipped_count == 1
+    total, indicators = await intel_service.snapshot_indicators(db, result.snapshot.snapshot_id)
+    assert total == 1
+    assert indicators[0].value == "good.example"
 
 
 async def test_only_one_snapshot_is_active_and_indicators_are_listed(db) -> None:
@@ -353,6 +444,118 @@ async def test_matching_without_a_case_graph_is_not_queried(db, case) -> None:
     assert "not a negative result" in result["detail"]
 
 
+async def test_case_matching_finds_an_artifact_sha256_against_hash_indicators(db, case) -> None:
+    bundle = _bundle(
+        _indicator(
+            "00000000-0000-4000-8000-000000000321",
+            f"[file:hashes.'SHA-256' = '{SHA256}']",
+            name="known sample",
+        )
+    )
+    snapshot = await _import_snapshot(db, raw=bundle, activate=True)
+    artifact = Artifact(
+        case_id=case.id,
+        object_id=f"artifact-{uuid.uuid4().hex}",
+        sha256=SHA256,
+        size_bytes=1,
+        original_filename="sample.apk",
+        acquired_by=ADMIN.user_id,
+    )
+    db.add(artifact)
+    await db.flush()
+    graph = GraphSnapshot(
+        case_id=case.id,
+        graph_schema_version="1.0",
+        indicator_normalizer_version="1.0.0",
+        input_digest="6" * 64,
+        policy_digest="7" * 64,
+        node_count=1,
+        edge_count=0,
+        warnings=[],
+        created_by=ADMIN.user_id,
+    )
+    db.add(graph)
+    await db.flush()
+    db.add(
+        GraphNode(
+            snapshot_id=graph.id,
+            case_id=case.id,
+            node_type="artifact",
+            artifact_id=artifact.id,
+            label="artifact sample",
+            attributes={"sha256": SHA256.upper()},
+            evidence=[],
+            node_key="8" * 64,
+        )
+    )
+    await db.commit()
+
+    result = await intel_service.match_case(db, ADMIN, case.id)
+    assert result["status"] == "hit"
+    assert result["snapshot"]["snapshot_id"] == snapshot.snapshot.snapshot_id
+    assert len(result["matches"]) == 1
+    match = result["matches"][0]
+    assert match["indicator_type"] == "artifact_hash"
+    assert match["indicator_value"] == SHA256
+    assert match["indicator_name"] == "known sample"
+    assert match["artifact_id"] == str(artifact.id)
+
+
+async def test_duplicate_indicator_values_keep_deterministic_provenance(db, case) -> None:
+    value = "duplicate.example"
+    bundle = _bundle(
+        _indicator(
+            "00000000-0000-4000-8000-000000000331",
+            f"[domain-name:value = '{value}']",
+            name="first record",
+        ),
+        _indicator(
+            "00000000-0000-4000-8000-000000000332",
+            f"[domain-name:value = '{value}']",
+            name="second record",
+        ),
+    )
+    await _import_snapshot(db, raw=bundle, activate=True)
+    graph = GraphSnapshot(
+        case_id=case.id,
+        graph_schema_version="1.0",
+        indicator_normalizer_version="1.0.0",
+        input_digest="9" * 64,
+        policy_digest="a" * 64,
+        node_count=1,
+        edge_count=0,
+        warnings=[],
+        created_by=ADMIN.user_id,
+    )
+    db.add(graph)
+    await db.flush()
+    db.add(
+        GraphNode(
+            snapshot_id=graph.id,
+            case_id=case.id,
+            node_type="indicator",
+            indicator_type="domain",
+            indicator_digest=indicator_digest("domain", value),
+            label=value,
+            attributes={"value": value},
+            evidence=[],
+            node_key="b" * 64,
+        )
+    )
+    await db.commit()
+
+    result = await intel_service.match_case(db, ADMIN, case.id)
+    assert result["status"] == "hit"
+    assert [match["stix_id"] for match in result["matches"]] == [
+        "indicator--00000000-0000-4000-8000-000000000331",
+        "indicator--00000000-0000-4000-8000-000000000332",
+    ]
+    assert [match["indicator_name"] for match in result["matches"]] == [
+        "first record",
+        "second record",
+    ]
+
+
 # --- providers and lookups --------------------------------------------------
 
 
@@ -381,7 +584,9 @@ def _malwarebazaar_transport(sha256: str) -> httpx.MockTransport:
     return httpx.MockTransport(handler)
 
 
-async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary() -> None:
+async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     answer = await query_provider(
         "malwarebazaar",
         "artifact_hash",
@@ -390,6 +595,7 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary() -> 
         transport=_malwarebazaar_transport(SHA256),
     )
     assert answer.status == "hit"
+    assert answer.http_status == 200
     assert answer.summary["family"] == "FixtureFamily"
     assert answer.summary["tags"] == ["apk", "fixture"]
 
@@ -429,7 +635,7 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary() -> 
     )
     assert miss.status == "miss"
 
-    with pytest.raises(ProviderError, match="rate-limited"):
+    with pytest.raises(ProviderError, match="rate-limited") as rate_limited:
         await query_provider(
             "urlhaus",
             "url",
@@ -437,6 +643,8 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary() -> 
             "uh-key",
             transport=httpx.MockTransport(lambda request: httpx.Response(429)),
         )
+    assert rate_limited.value.status == "rate_limited"
+    assert rate_limited.value.http_status == 429
 
     with pytest.raises(ProviderError, match="different hash"):
         await query_provider(
@@ -448,6 +656,37 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary() -> 
                 lambda request: httpx.Response(
                     200,
                     json={"query_status": "ok", "data": [{"sha256_hash": "f" * 64}]},
+                )
+            ),
+        )
+
+    with pytest.raises(ProviderError, match="different hash"):
+        await query_provider(
+            "malwarebazaar",
+            "artifact_hash",
+            SHA256,
+            "mb-key",
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(
+                    200,
+                    json={"query_status": "ok", "data": [{"signature": "no hash"}]},
+                )
+            ),
+        )
+
+    monkeypatch.setenv("INTEL_PROVIDER_MAX_RESPONSE_BYTES", "32")
+    with pytest.raises(ProviderError, match="exceeds"):
+        await query_provider(
+            "urlhaus",
+            "url",
+            "https://evil.example/x",
+            "uh-key",
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(
+                    200,
+                    content=b"x" * 64,
+                    # A lying Content-Length must not defeat the byte count.
+                    headers={"content-length": "1"},
                 )
             ),
         )
@@ -511,6 +750,8 @@ async def test_lookup_is_consented_case_scoped_and_encrypted(db, case) -> None:
     ).scalar_one()
     assert SHA256.encode() not in cache.ciphertext
     assert b"FixtureFamily" not in cache.ciphertext
+    with pytest.raises(IntelEncryptionError):
+        unseal(cache.ciphertext)
 
     def should_not_run(request: httpx.Request) -> httpx.Response:
         raise AssertionError("a fresh cache must not call the provider")
@@ -543,6 +784,8 @@ async def test_lookup_is_consented_case_scoped_and_encrypted(db, case) -> None:
     )
     assert len(rows) == 2
     assert all(row.query_value_digest == indicator_digest("artifact_hash", SHA256) for row in rows)
+    assert rows[0].http_status == 200
+    assert rows[1].http_status is None
     audits = list(
         (
             await db.execute(
@@ -625,6 +868,31 @@ async def test_a_disabled_provider_returns_stale_cache_never_a_miss(db, case) ->
     )
     assert disabled.status == "disabled"
     assert disabled.cache_hit is False
+
+
+async def test_a_rate_limited_lookup_is_not_a_miss_and_records_http_status(db, case) -> None:
+    await _enable_provider(db)
+    result = await intel_service.lookup(
+        db,
+        ADMIN,
+        case.id,
+        provider="malwarebazaar",
+        query_type="sha256",
+        value=SHA256,
+        consent=True,
+        consent_reference="consent-ticket-rate-limit",
+        transport=httpx.MockTransport(lambda request: httpx.Response(429)),
+    )
+    assert result.status == "rate_limited"
+    assert result.cache_hit is False
+    assert result.stale is False
+
+    row = (
+        await db.execute(select(IntelProviderQuery).where(IntelProviderQuery.case_id == case.id))
+    ).scalar_one()
+    assert row.status == "rate_limited"
+    assert row.http_status == 429
+    assert row.consent_recorded is True
 
 
 async def test_consent_and_an_encryption_key_are_required_before_a_request(
@@ -784,7 +1052,13 @@ async def test_yara_packs_are_versioned_idempotent_and_single_active(db) -> None
 
 @pytest.mark.parametrize(
     "rules",
-    ["", "   ", "rule a { condition: true }\x00", "not valid yara source"],
+    [
+        "",
+        "   ",
+        "rule a { condition: true }\x00",
+        "not valid yara source",
+        "rule a { condition: true } \ud800",
+    ],
 )
 async def test_invalid_yara_source_is_refused(rules: str) -> None:
     with pytest.raises(ServiceError):
@@ -971,3 +1245,18 @@ async def test_the_lookup_api_requires_consent(client, db, case) -> None:
         },
     )
     assert response.status_code == 403
+
+
+async def test_provider_availability_includes_the_cache_key(
+    client, db, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _enable_provider(db)
+    available = await client.get("/api/v1/intel/providers", headers=ADMIN_HEADERS)
+    assert available.status_code == 200
+    assert available.json()["items"][0]["available"] is True
+
+    monkeypatch.delenv("INTEL_CACHE_ENCRYPTION_KEY", raising=False)
+    unavailable = await client.get("/api/v1/intel/providers", headers=ADMIN_HEADERS)
+    assert unavailable.status_code == 200
+    assert unavailable.json()["items"][0]["available"] is False
+    assert unavailable.json()["items"][0]["credential_configured"] is True

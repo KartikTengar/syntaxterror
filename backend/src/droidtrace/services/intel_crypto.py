@@ -24,9 +24,16 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from droidtrace.core.config import get_settings
 from droidtrace.services.errors import ServiceError
 
-_FORMAT_VERSION = "v1"
-_ASSOCIATED_DATA = b"droidtrace-intel-cache-v1"
+_FORMAT_VERSION = "v2"
+_LEGACY_FORMAT_VERSION = "v1"
+_ASSOCIATED_DATA = b"droidtrace-intel-cache-v2"
+_LEGACY_ASSOCIATED_DATA = b"droidtrace-intel-cache-v1"
 _NONCE_BYTES = 12
+
+
+def _associated_data(context: str) -> bytes:
+    """Bind the token to its cache row without putting secrets in the AAD."""
+    return _ASSOCIATED_DATA + b"\x1f" + context.encode("utf-8")
 
 
 class IntelEncryptionError(ServiceError):
@@ -57,14 +64,19 @@ def cache_cipher() -> AESGCM:
     return AESGCM(_decode_key(raw))
 
 
-def seal(payload: dict[str, Any]) -> bytes:
-    """Encrypt a JSON-serializable cache payload."""
+def seal(payload: dict[str, Any], *, context: str = "") -> bytes:
+    """Encrypt a JSON-serializable cache payload.
+
+    ``context`` identifies the cache row the token belongs to. It is
+    authenticated with the ciphertext, so a token moved to a different case,
+    provider or query fails to decrypt instead of disclosing another answer.
+    """
     cipher = cache_cipher()
     nonce = os.urandom(_NONCE_BYTES)
     plaintext = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
-    ciphertext = cipher.encrypt(nonce, plaintext, _ASSOCIATED_DATA)
+    ciphertext = cipher.encrypt(nonce, plaintext, _associated_data(context))
     token = (
         _FORMAT_VERSION
         + "."
@@ -75,23 +87,31 @@ def seal(payload: dict[str, Any]) -> bytes:
     return token.encode("ascii")
 
 
-def unseal(token: bytes) -> dict[str, Any]:
-    """Decrypt a cache payload, refusing an altered token."""
+def unseal(token: bytes, *, context: str = "") -> dict[str, Any]:
+    """Decrypt a cache payload, refusing an altered or relocated token."""
     cipher = cache_cipher()
     try:
         version, nonce_b64, ciphertext_b64 = token.decode("ascii").split(".", 2)
     except (UnicodeDecodeError, ValueError) as exc:
         raise IntelEncryptionError("The cached intelligence response is malformed.") from exc
-    if version != _FORMAT_VERSION:
+    if version == _FORMAT_VERSION:
+        associated_data = _associated_data(context)
+    elif version == _LEGACY_FORMAT_VERSION:
+        # Tokens written before context binding remain readable until their
+        # TTL expires; the next write is bound to its row.
+        associated_data = _LEGACY_ASSOCIATED_DATA
+    else:
         raise IntelEncryptionError("The cached intelligence response has an unknown format.")
     try:
         nonce = base64.b64decode(nonce_b64, validate=True)
         ciphertext = base64.b64decode(ciphertext_b64, validate=True)
     except (binascii.Error, ValueError) as exc:
         raise IntelEncryptionError("The cached intelligence response is malformed.") from exc
+    if len(nonce) != _NONCE_BYTES:
+        raise IntelEncryptionError("The cached intelligence response is malformed.")
     try:
-        plaintext = cipher.decrypt(nonce, ciphertext, _ASSOCIATED_DATA)
-    except InvalidTag as exc:
+        plaintext = cipher.decrypt(nonce, ciphertext, associated_data)
+    except (InvalidTag, ValueError) as exc:
         raise IntelEncryptionError(
             "The cached intelligence response failed authentication."
         ) from exc

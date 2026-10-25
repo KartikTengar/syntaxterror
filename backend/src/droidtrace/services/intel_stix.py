@@ -14,13 +14,19 @@ identity on every machine.
 from __future__ import annotations
 
 import hashlib
-import ipaddress
 import json
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit
+
+from droidtrace_evidence.indicators import (
+    IndicatorType,
+    normalize_host,
+    normalize_ip,
+    normalize_url,
+)
 
 SUPPORTED_SCHEMA_VERSION = "stix-2.1-subset/1.0"
 
@@ -41,9 +47,6 @@ _HASH_ALGORITHMS = {
 }
 _HASH_LENGTHS = {"md5": 32, "sha1": 40, "sha256": 64, "sha512": 128}
 _HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
-_DOMAIN_RE = re.compile(
-    r"^(?=.{1,253}$)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+" r"([A-Za-z]{2,63})$"
-)
 _EMAIL_RE = re.compile(r"^[^@\s]{1,254}@[^@\s]{1,255}$")
 #: A single comparison inside brackets. Anything more expressive (OR, AND,
 #: FOLLOWEDBY, parentheses, object paths) is outside the supported subset.
@@ -116,43 +119,43 @@ def canonical_value(indicator_type: str, value: str) -> tuple[str, str | None]:
         # The caller passes the algorithm as a suffix; handled below.
         raise StixPatternError("a hash indicator must name its algorithm")
 
+    # Hosts, URLs and IP literals use the same normalizer as the case graph.
+    # Keeping one implementation is the only way an imported indicator digest
+    # and a worker-observed digest can be trusted to mean the same value.
     if indicator_type == "domain":
-        domain = value.strip().rstrip(".").lower()
-        try:
-            domain = domain.encode("idna").decode("ascii")
-        except UnicodeError as exc:
-            raise StixPatternError("the domain is not a valid hostname") from exc
-        if not _DOMAIN_RE.match(domain):
-            raise StixPatternError("the domain is not a valid hostname")
-        return domain, None
+        normalized = normalize_host(value)
+        if not normalized.valid:
+            raise StixPatternError(
+                "the domain is not a valid hostname: " + "; ".join(normalized.validation_errors)
+            )
+        return normalized.canonical, None
 
     if indicator_type == "url":
-        parsed = urlsplit(value.strip())
-        if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
-            raise StixPatternError("the URL must be an absolute HTTP(S) URL")
-        host = parsed.hostname.lower()
+        # The shared normalizer preserves an explicit port, including one a
+        # URL parser cannot represent. Reject that form here rather than
+        # storing a value no browser could have used.
         try:
-            host = host.encode("idna").decode("ascii")
-        except UnicodeError as exc:
-            raise StixPatternError("the URL host is not valid") from exc
-        port = parsed.port
-        if (parsed.scheme.lower() == "http" and port == 80) or (
-            parsed.scheme.lower() == "https" and port == 443
-        ):
-            port = None
-        netloc = host if port is None else f"{host}:{port}"
-        canonical = urlunsplit((parsed.scheme.lower(), netloc, parsed.path, parsed.query, ""))
-        return canonical, None
+            _port = urlsplit(value.strip()).port
+        except ValueError as exc:
+            raise StixPatternError("the URL has an invalid port") from exc
+        normalized = normalize_url(value)
+        if not normalized.valid:
+            raise StixPatternError(
+                "the URL is not valid: " + "; ".join(normalized.validation_errors)
+            )
+        scheme = str(normalized.attributes.get("scheme") or "")
+        if scheme not in {"http", "https"}:
+            raise StixPatternError("the URL must be an absolute HTTP(S) URL")
+        return normalized.canonical, None
 
     if indicator_type in {"ipv4", "ipv6"}:
-        try:
-            address = ipaddress.ip_address(value.strip())
-        except ValueError as exc:
-            raise StixPatternError("the value is not a valid IP address") from exc
-        expected = ipaddress.IPv4Address if indicator_type == "ipv4" else ipaddress.IPv6Address
-        if not isinstance(address, expected):
+        normalized = normalize_ip(value)
+        expected = IndicatorType.IPV4 if indicator_type == "ipv4" else IndicatorType.IPV6
+        if not normalized.valid:
+            raise StixPatternError("the value is not a valid IP address")
+        if normalized.indicator_type is not expected:
             raise StixPatternError(f"the value is not an {indicator_type} address")
-        return str(address), None
+        return normalized.canonical, None
 
     if indicator_type == "email":
         email = value.strip().lower()

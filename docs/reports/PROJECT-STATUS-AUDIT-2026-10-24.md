@@ -173,6 +173,13 @@ database, and nothing was deleted.
 
 ### 4.3 Phase 13 — live model and human review
 
+**2026-10-25 update:** the external opt-in path was live-verified once against
+an operator-supplied NVIDIA endpoint (ADR-023). That does not verify the local
+Ollama path or satisfy the human-review gate. The brief now labels a passing
+citation check `citation_resolved`, withholds rejected text by default, and
+the package download re-verifies the recorded digest; reviewer material for the
+8 pending claims is in `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`.
+
 1. Install a local model runtime, e.g.
    `curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.1:8b`
    (or configure a smaller model explicitly and record that decision).

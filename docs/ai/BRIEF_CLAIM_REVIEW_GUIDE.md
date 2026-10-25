@@ -1,6 +1,7 @@
 # Phase 13 Claim-Support Human Review Guide
 
 - **Packet:** [`brief-claim-review-packet-v1.json`](brief-claim-review-packet-v1.json)
+- **Reviewer worksheet:** [`BRIEF_CLAIM_REVIEW_WORKSHEET.md`](BRIEF_CLAIM_REVIEW_WORKSHEET.md) — extracts all 8 pending claims and a blank decision record; it is not a review.
 - **Packet schema:** `shared/evidence-contracts/brief-claim-review-packet-v1.schema.json`
 - **Packet version:** `1.0`
 - **Dataset version:** `2026-10-22.1`
@@ -37,8 +38,8 @@ All case and finding identifiers are synthetic. The packet contains no real APK,
 1. **A real person must review each record independently.** Do not ask an agent, script or model to fill the human fields. Do not use a role name, team name or placeholder as the reviewer identity.
 2. **Read the claim, claim type, allowed findings, citations and fixture note.** Decide what the deterministic support checker *should* do. Do not assume the candidate label is correct.
 3. **Judge citation and claim-type support, not general truth.** This harness checks whether a citation resolves to an allowed finding and whether the evidence classification is compatible. It does not prove semantic entailment.
-4. **Use `manual_review` when the correct harness outcome is "a human must judge this".** The claim is still reviewed; it is excluded from agreement measurement as unresolved.
-5. **Use `unresolved` only when you cannot make a defensible decision from the available context.** Unresolved records block export and cannot become human labels.
+4. **Use `manual_review` when the correct harness outcome is "a human must judge this".** The claim is a recorded judgment and is exported, but it is counted as uncertain/unresolved in the agreement result, not as a supported or rejected label.
+5. **Use `unresolved` only when you cannot make a defensible decision from the available context.** Unresolved records block export and cannot become human labels. This is different from `manual_review`, which is a recorded judgment.
 6. **Explain the decision.** A rationale is mandatory. It is exported as `expected_reason`.
 7. **Handle disagreement explicitly.** If a second reviewer records a different judgment, the packet requires adjudication notes. Both decisions remain in the history.
 8. **Do not hand-edit the packet.** Use the CLI so timestamps, history and validation remain consistent.

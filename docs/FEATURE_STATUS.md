@@ -1,7 +1,7 @@
 # DroidTrace Feature Status
 
-**Version:** 3.1
-**Date:** 2026-10-24
+**Version:** 3.2
+**Date:** 2026-10-25
 **Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08 and 13–20 PARTIAL; Phase 05 completed on 2026-10-24)
 **Status:** Living document — reconciled against executed evidence. The full
 evidence and the remediation for every open item are in
@@ -31,6 +31,34 @@ browser POST). Automated coverage still runs against a deterministic fake;
 one vendor, one configuration is not a claim about all providers. The
 deployed Playwright audit predates this tab (it covered 3 × 11 tabs; the tab
 bar now has 12).
+
+**2026-10-25 Phase 13 remediation:** the brief now labels a passing check
+`citation_resolved` rather than `supported`, rejected brief text is retained
+for audit but withheld from ordinary generate/list/read responses (explicit
+`disclose_withheld=true` on the single-brief read discloses it), and the
+reports page shows rejection metadata without the refused sentence. The
+package verifier reports malformed artifact paths and finding-id lists as
+named failures instead of crashing, and a stored-package download re-verifies
+the recorded digest and refuses a mismatch. Nine backend regressions and one
+frontend regression cover these paths; reviewer material for all 8 pending
+claims is in `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`. Gates at the time of
+that remediation: **1003 backend passed/8 skipped (82.88%)**, **136 frontend
+tests**, backend mypy clean in 103 files, contract in sync. Phase 13 remains
+PARTIAL.
+
+**2026-10-25 Phase 14 offline closure audit:** fixed invalid STIX URL ports
+aborting import, shared-normalizer parity for IPv6/trailing-dot URLs and
+domains, unreachable SHA-256 artifact matching, non-deterministic duplicate
+provenance, malformed cache nonces, cache ciphertext without row-context
+binding, YARA surrogate crashes, missing provider HTTP-status recording,
+MalwareBazaar's invented hash on a hashless record, and unbounded provider-body
+retention; provider availability now includes the cache key. Focused Phase 14
+tests: **42 passed** (from 31). Current gates: **1023 backend passed/8 skipped
+(87%)**, **178 worker passed/1 skipped**, **136 frontend**, backend mypy
+**103 files**, worker mypy **72 files**, contract **67 models**, Ruff/format
+clean. Phase 14 remains **PARTIAL**: live provider evidence is still absent
+(`THREAT_INTEL_ENABLED=false`, no provider/cache keys) and Phase 13 remains
+8 pending/0 reviewed/0 unresolved.
 
 > **Rule:** No feature is marked complete without acceptance evidence (tests,
 > docs, demo). “Code generated” ≠ complete. No phase is upgraded to make the
@@ -68,8 +96,8 @@ bar now has 12).
 | 09 Graph, Indicators, Comparison | 🟢 Complete | Indicator normalization, graph, common-infrastructure policy, comparison, timeline, API, UI |
 | 10 Scoring, Opacity, Coverage | 🟢 Complete | Versioned deterministic score, explainability, opacity and coverage; weights provisional, no calibration claim |
 | 11 API, Workflow, Access Control | 🟢 Complete | OpenAPI contract, RBAC, append-only audit, IDOR/security/posture suites |
-| 12 Frontend Analyst Workbench | 🟢 Complete | 16 routes, credential boundary, accessibility, contract/contrast, **135 tests**, production build |
-| 13 Reports, Evidence Package, AI Brief | 🟡 Partial | Reports/PDF/package/brief complete; AI Analyst (ADR-023) added 2026-10-25 — providers, probe, provenance-labelled assessments, `/cases/{caseId}/ai`; live-verified 2026-10-25 against an opt-in external NVIDIA endpoint (no local model); 8/8 human claim reviews pending. See audit §4.3 |
+| 12 Frontend Analyst Workbench | 🟢 Complete | 16 routes, credential boundary, accessibility, contract/contrast, **136 tests**, production build |
+| 13 Reports, Evidence Package, AI Brief | 🟡 Partial | Reports/PDF/package/brief complete; AI Analyst (ADR-023) added 2026-10-25 — providers, probe, provenance-labelled assessments, `/cases/{caseId}/ai`; live-verified 2026-10-25 against an opt-in external NVIDIA endpoint (no local model); brief claims labelled `citation_resolved` and rejected text withheld; 8/8 human claim reviews pending. See audit §4.3 |
 | 14 Threat Intelligence, Data Lifecycle | 🟡 Partial | Offline STIX, consent-gated providers, retention, YARA pack lifecycle; no live TI credentials/egress. See audit §4.4 |
 | 15 Security Validation, Benchmarking, Quality | 🟡 Partial (technical gates green) | **36/36 quality tests**, mypy green, quality suite enforced in CI; closure also requires Phases 13/14 under the sequential rule. See audit §4.5 |
 | 16 Operations, Deployment, Release | 🟡 Partial | Hosted profile, metrics/Grafana, backup drill, worker/DB/queue drills, SBOM/scans; no Helm/Vault/sigstore/SLSA, disk-pressure drill, secret scan, signed release or CVE policy. See audit §4.6 |
@@ -344,7 +372,7 @@ rate limits are process-local.
 
 ## Phase 12 — Frontend Analyst Workbench
 
-**Outcome: PASS.** 16 routes over real backend state; **135 frontend tests**
+**Outcome: PASS.** 16 routes over real backend state; **136 frontend tests**
 (18 files); production build, lint, typecheck, format, contract (67 models) and
 contrast all clean; the live workflow probe passes 25/25 and the security probe
 11/11.
@@ -375,9 +403,9 @@ contrast all clean; the live workflow probe passes 25/25 and the security probe
 ## Phase 13 — Reports, Evidence Package, AI Brief
 
 **Outcome: PARTIAL.** All executable code and safety criteria pass; the human
-claim review gate (8 records) is still genuinely blocked, and the local-model
-path remains fake-tested (the live gate was discharged against an external
-endpoint on 2026-10-25).
+claim review gate (8 records) is still genuinely blocked. Live model execution
+is now verified against both an external NVIDIA endpoint and a local Ollama
+model, but that does not substitute for human claim labels.
 
 **2026-10-25 update (ADR-023):** the AI subsystem was extended from a single
 brief route into an analyst-facing surface — a provider framework with five
@@ -393,68 +421,105 @@ defects: a 401 reported as “not connected”, and a proxy origin check that
 refused every browser POST. The human claim review gate is unchanged; no
 local model exists here.
 
+**2026-10-25 brief/package remediation:** a passing brief citation check is now
+labelled `citation_resolved`, not `supported`, because it proves resolution and
+classification compatibility rather than semantic entailment. Rejected brief
+text remains in the stored record for audit but is withheld from ordinary
+generate/list/read responses; only `GET .../briefs/{brief_id}?disclose_withheld=true`
+returns it, still inside a rejected record. The reports page shows the reason,
+claimed type and citations without the refused sentence. The package verifier
+now reports malformed artifact paths and finding-id lists as named failures,
+and a stored-package download re-verifies the recorded digest and refuses a
+mismatch. Nine backend regressions and one frontend regression were added;
+the reviewer worksheet is `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`.
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | JSON report | 🟢 Complete | Versioned `1.0`, digest, regeneration reproduces digest |
 | PDF report | 🟢 Complete | ReportLab; escaped, bounded, stored as a derived artifact |
-| Portable case export | 🟢 Complete (unsigned by decision) | Deterministic ZIP, manifest, offline + API verifier; `signed=false` stated |
-| AI brief | 🟢 Complete (bounded context) | Claims cite findings; unsupported claims dropped; insufficient evidence is first-class |
-| AI provider framework | 🟢 Complete (fake-provider tested) | `ollama \| openai_compatible \| openrouter \| nvidia \| groq` behind one client; legacy aliases normalized and always external; SSRF guard; env/`_FILE` config; ADR-023 |
-| Capability + health routes | 🟢 Complete (live call verified 2026-10-25) | `GET /ai/status` does no I/O (`connectivity=not_checked`); `POST /ai/health` is consent-gated for non-local endpoints and reports connectivity, model, generation and listing support separately; 19 route/behaviour tests; live probe answered `available` with a model listing |
-| AI assessments | 🟢 Complete (bounded context) | Claim-level provenance, citation check against the analyzed report, refusals stored as metadata and disclosed only on request, `insufficient_evidence` as a real result, one bounded repair with no auth/rate-limit retry, refusal audit committed before rollback; migration `b7c8d9e0f1a2` |
-| AI Analyst page | 🟢 Complete | `/cases/{caseId}/ai` tab: capability, one probe, statements with provenance badges and refusal records; 6 page tests; contract 67 models; production build; browser run drives a real consent-gated probe and generation |
-| Local Ollama integration | 🔴 Blocked | No binary, service, model or container image exists here; the local path stays fake-tested |
+| Portable case export | 🟢 Complete (unsigned by decision) | Deterministic ZIP, manifest, offline + API verifier; stored download re-verifies the recorded digest; malformed metadata is a named failure; `signed=false` stated |
+| AI brief | 🟢 Complete (bounded, structural label) | Claims cite findings; passing checks are labelled `citation_resolved`; rejected claims are retained for audit but their text is withheld by default; insufficient evidence is first-class |
+| AI provider framework | 🟢 Complete (fake + live local) | `ollama \| openai_compatible \| openrouter \| nvidia \| groq` behind one client; legacy aliases normalized and always external; SSRF guard; env/`_FILE` config; credential redaction for bearer/basic/digest and bare vendor keys; ADR-023 |
+| Capability + health routes | 🟢 Complete (live calls verified 2026-10-25) | `GET /ai/status` does no I/O (`connectivity=not_checked`); `POST /ai/health` is consent-gated for non-local endpoints and reports connectivity, model, generation and listing support separately; 19 route/behaviour tests; live NVIDIA and local-Ollama probes both answered `available` |
+| AI assessments | 🟢 Complete (bounded context) | Claim-level provenance, citation check against the analyzed report, refusals stored as metadata and disclosed only on request, `insufficient_evidence` as a real result, one bounded repair with no auth/rate-limit retry, refusal audit committed before rollback; migration `b7c8d9e0f1a2`; live local assessment saved one cited statement |
+| AI Analyst page | 🟢 Complete | `/cases/{caseId}/ai` tab: capability, one probe, statements with provenance badges, navigable supported citations and refusal records; 6 page tests; contract 67 models; production build; browser run drives a real consent-gated probe and generation |
+| Local Ollama integration | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` served `qwen2.5:0.5b` on the Docker bridge gateway with `OLLAMA_NO_CLOUD=true`; forced health, brief and assessment ran through the API with `external_transfer=false`; stopping Ollama produced `AI_UNAVAILABLE` with no stored brief/assessment and no remote fallback; model files stay outside the repo |
 | External LLM opt-in | 🟢 Complete | Disabled by default; consent + reference + audit; fake-provider tests plus a live NVIDIA run (2026-10-25) |
-| Live provider smoke | 🟢 Complete (opt-in, one vendor) | 2026-10-25: direct probe, HTTP workflow and browser flow all pass against `minimaxai/minimax-m3.1-flash`; refused/withheld statements appear in the audit as `AI_ASSESSMENT_REJECTED`; a local model and other vendors remain unverified |
+| Live provider smoke | 🟢 Complete (opt-in, two paths) | 2026-10-25: direct probe, HTTP workflow and browser flow pass against `minimaxai/minimax-m3.1-flash`; local Ollama health/brief/assessment pass with a no-fallback negative control; OpenRouter, Groq and generic OpenAI-compatible vendors remain unverified |
 | Human claim support | 🔴 Blocked | 8/8 packet records pending; no human-reviewed label set |
 
 **Remediation:** audit §4.3 (complete the 8-record review with
-`python -m droidtrace.tools.review_claims`; install a live local model if the
-local-provider path must be verified).
+`python -m droidtrace.tools.review_claims`; the live local-model path is now
+verified, but the human labels are still absent).
 
 ---
 
 ## Phase 14 — Threat Intelligence, Data Lifecycle
 
 **Outcome: PARTIAL.** Offline matching, consent gating, retention and the YARA
-pack lifecycle have evidence; no live provider call was possible.
+pack lifecycle have executed evidence; no live provider call was possible.
+The 2026-10-25 offline closure audit fixed a set of implementation defects and
+raised the focused suite to 42 tests; it did not create live evidence or close
+Phase 13.
 
 **2026-10-24 update:** A real YARA rule pack "DroidTrace Baseline" (pack `yara_ce462be3ab0c272e2a9e42b8`, 4 rules: `embedded_apk`, `dex_file`, `private_key_marker`, `cleartext_http`) has been created and activated. The YARA engine now scans and reports matches (e.g., cleartext HTTP URLs found in DVBA: `http://www.iec.ch`, `http://ns.adobe.com`, `http://www.w3.org`, `https://plus.google.com/`, `https://www.xe.com/`, `https://damn-vulnerable-bank.firebaseio.com`). The pack uses first-party rules under MIT license.
 
+**2026-10-25 offline closure audit:** STIX URL/domain/IP values now use the
+same shared normalizer as the graph, so graph digests compare exactly; an
+invalid URL port skips one indicator with a warning instead of aborting the
+import; SHA-256 indicators now match graph artifact nodes through their
+artifact SHA-256; duplicate indicators keep deterministic per-record
+provenance; cache tokens are bound to case/provider/query/digest via `v2` AAD
+with legacy `v1` reads until expiry; malformed nonces and YARA surrogates are
+typed errors; provider HTTP status is stored; provider bodies are streamed and
+bounded; a hashless MalwareBazaar success is refused; and provider
+availability includes the cache key. Evidence at that audit: 42 focused tests,
+136 affected regression tests, full backend 1014 passed/8 skipped (83.08%),
+worker 178/1, frontend 136, backend/worker mypy 103/72 files clean.
+
 | Feature | Status | Evidence |
 |---------|--------|----------|
-| Offline STIX matching | 🟢 Complete | Bounded STIX 2.1 subset, one active snapshot, case-scoped matching |
-| External TI opt-in | 🟡 Complete, live call unverified | Fixed MalwareBazaar/URLhaus endpoints, seven states, consent/reference/audit, encrypted cache; fake transports only |
+| Offline STIX matching | 🟢 Complete | Bounded STIX 2.1 subset, one active snapshot, case-scoped matching; shared URL/domain/IP normalizer; graph-artifact SHA-256 matching; deterministic duplicate provenance; malformed URL port skipped with a warning; 42 focused tests |
+| External TI opt-in | 🟡 Complete, live call unverified | Fixed MalwareBazaar/URLhaus endpoints, seven states, consent/reference/audit, encrypted case cache; HTTP status recorded; streamed 1 MiB response bound; `v2` context-bound cache; fake transports only. Live blocked: `THREAT_INTEL_ENABLED=false`, no provider/cache keys |
 | Retention + legal hold | 🟢 Complete | Admin preview/run, per-case policy, durable events |
 | Secure deletion | 🟢 Complete | Tombstones, shared bytes preserved, backup restore refused |
 | Data export | 🟡 Complete, bounded | Intelligence JSON + Phase 13 package; no user accounts |
-| YARA pack lifecycle | 🟢 Complete | Admin publish/activate, worker fetch + digest verification, supervised compile |
+| YARA pack lifecycle | 🟢 Complete | Admin publish/activate, worker fetch + digest verification, supervised compile; invalid UTF-8/surrogates refused |
 | Active YARA pack | 🟢 Complete | "DroidTrace Baseline" v1.0.0 (4 rules, MIT); live matches on DVBA |
 
 **Remediation:** audit §4.4 (credentials, egress approval, one live lookup per
 provider, cache/stale/purge verification; close Phase 13 first under the
-sequential rule).
+sequential rule). Live provider configuration was checked on 2026-10-25:
+`EXTERNAL_CALLS_ENABLED=true` but `THREAT_INTEL_ENABLED=false`, no
+MalwareBazaar/URLhaus credential, no cache-encryption key and no provider
+secret files, so no live call was attempted. Phase 13 packet remains 8
+pending/0 reviewed/0 unresolved.
 
 ---
 
 ## Phase 15 — Security Validation, Benchmarking, Quality
 
 **Outcome: PARTIAL (technical gates green, sequential closure withheld).**
+Live local inference and no-fallback behaviour were verified on 2026-10-25;
+closure remains blocked by the Phase 13 human-review and Phase 14 live-provider
+gates.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Synthetic corpus | 🟢 Complete | 18-entry manifest: 16 generated fixtures + 2 unresolved external entries; no sample bytes committed |
 | False-positive measurement | 🟡 Not claimed | No licensed, human-reviewed corpus; no precision/recall/accuracy/calibration reported |
 | Performance benchmark | 🟢 Complete, descriptive | 48 probe runs, 3 iterations, 0 deterministic failures; not a throughput/SLO claim |
-| Security testing | 🟢 Complete for tested surfaces | 8 fuzz, 9 cross-surface security, 6 package-guard tests; no external pen test |
+| Security testing | 🟢 Complete for tested surfaces | 8 fuzz, 9 cross-surface security, 6 package-guard tests, 58 focused AI tests; live local-AI positive path and stopped-Ollama negative control; no external pen test |
 | Known limitations registry | 🟢 Complete | Threat model, residual-risk register, protocol, demo |
 | Clean-room rehearsal | 🟢 Complete | Upload → analysis → findings → report → PDF → package → verify |
-| Regression sensitivity | 🟢 Complete and enforced | The quality suite now runs as a CI step and fails the workflow on a regression |
-| Quality gates | 🟢 Complete | Backend **966 passed/8 skipped**; worker **178/1**; frontend **114**; mypy **95 + 72, 0 issues**; ruff/format clean; quality **36/36**; contract 61; contrast; build |
-| Sequential closure | 🔴 Blocked | The phase’s own exit gate also requires Phases 13/14 to close; both are PARTIAL |
+| Regression sensitivity | 🟢 Complete and enforced | The quality suite runs as a CI step; run `40193638691` passed all six jobs; the local mutation test detects a seeded regression (positive-only CI evidence; no negative hosted run) |
+| Local inference | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` + `qwen2.5:0.5b` on the bridge gateway with cloud disabled; forced health `available` in 1.69 s; brief 201 in 20.9 s (3 sections/1 cited claim); assessment 201 in 13.2 s (1 cited statement); report digest unchanged; stopped-server control returned `AI_UNAVAILABLE` and stored nothing |
+| Quality gates | 🟢 Complete | Backend **1023 passed/8 skipped (87%)**; worker **178/1**; frontend **136**; backend mypy **103 files, 0 issues**, worker **72 files, 0 issues**; ruff/format clean; quality **36/36** (2026-10-25); frontend contract **67**; contrast; build; OpenAPI/evidence contracts in sync |
+| Sequential closure | 🔴 Blocked | The phase’s own exit gate also requires Phases 13/14 to close; Phase 13 still has 8 pending human claim reviews and Phase 14 lacks a live TI provider call |
 
-**Remediation:** close or explicitly waive Phases 13/14 (audit §4.5). Do not
-report a detection rate without a licensed corpus.
+**Remediation:** complete the eight Phase 13 human reviews, close Phase 14 with
+one live provider call, then commit the current diff and run the hosted workflow
+against it. Do not report a detection rate without a licensed corpus.
 
 ---
 

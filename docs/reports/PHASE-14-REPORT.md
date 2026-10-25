@@ -1,15 +1,30 @@
 # Phase 14 — Threat Intelligence and Data Lifecycle
 
 - **Phase:** P14
-- **Date:** 2026-10-23
-- **Status:** **PARTIAL (closure withheld)** — the Phase 14 implementation is complete and all applicable acceptance criteria pass; the conditional full-binary item is N/A because no such capability exists, but the project's phase-order rule still has Phase 13 at PARTIAL, and no live provider credential/call was available. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
+- **Date:** 2026-10-23 (offline closure audit 2026-10-25)
+- **Status:** **PARTIAL (closure withheld)** — the Phase 14 implementation and the 2026-10-25 offline closure audit are complete; every applicable offline acceptance criterion has executed evidence. The conditional full-binary item is N/A because no such capability exists. Closure is still withheld because no live provider credential/call was available and the project's phase-order rule still has Phase 13 at PARTIAL. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
 
 > **Reconciliation note (2026-10-24).** The live-provider and Phase 13 blockers
 > are unchanged. The “no hosted CI / no Git repository” statements later in the
-> report are historical; GitHub Actions now runs. Current gates: 966 backend
-> passed/8 skipped, 178 worker passed/1 skipped, 114 frontend, 36/36 quality,
-> mypy clean (95 + 72 files). Remediation is in
-> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.4.
+> report are historical; GitHub Actions now runs. The 2026-10-24 gate counts in
+> this note are historical; current counts are in §4.1.
+
+> **2026-10-25 offline closure audit.** The audit found and fixed a set of
+> concrete defects that the implementation tests did not exercise: invalid URL
+> ports escaped as raw `ValueError` and could abort a STIX import; IPv6 URL
+> hosts and trailing-dot hosts were canonicalized differently from graph
+> indicators; SHA-256 indicators could never match an artifact node because
+> artifact hashes live in node attributes rather than `indicator_digest`;
+> duplicate indicator values collapsed provenance non-deterministically; the
+> latest graph selection lacked a tie-break; a malformed cache nonce raised a
+> raw `ValueError`; cache ciphertext was not actually bound to its
+> case/provider/query context; lone surrogates in YARA text raised
+> `UnicodeEncodeError`; provider HTTP status was never stored despite the schema
+> claim; MalwareBazaar success without a hash invented the queried hash; and
+> provider bodies were fully downloaded before the size limit was checked.
+> Provider availability also now includes the required cache-encryption key.
+> The focused suite grew from 31 to **42 tests**; current gates are in §4.1.
+> Live providers remain **UNVERIFIED** and Phase 13 remains **PARTIAL**.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md)
 - **Decisions:** [ADR-018](../decisions/ADR-018-offline-first-threat-intelligence.md), [ADR-019](../decisions/ADR-019-yara-pack-lifecycle.md)
 
@@ -34,7 +49,7 @@ Three things are true at once:
 2. **No live provider call was possible.** There are no MalwareBazaar/URLhaus credentials in this environment and no approved egress. The adapters were exercised with deterministic fake HTTP transports that assert the exact fixed URL, credential header and request body. Live provider terms, schema drift, real latency and real rate limiting are **unverified**.
 3. **Phase 13 is still PARTIAL.** Its closure audit explicitly says Phase 14 should not close before Phase 13's live-model and human-review gates. Those gates are unrelated to Phase 14 and were not reopened. The Phase 14 plan itself lists only Phase 2 + Phase 11 as prerequisites, both accepted; this report therefore distinguishes **implementation complete** from **project closure gate**.
 
-If the project owner closes Phase 13 or records a waiver, Phase 14 can be re-classified as PASS with the documented live-provider limitation. This report does not silently waive either gate.
+Phase 14 therefore remains **PARTIAL**. It can be reclassified as PASS only when **both** outstanding gates are satisfied: (a) an authorized live lookup per provider is recorded without sample bytes, and (b) Phase 13 is closed or explicitly waived by the owner. A Phase 13 waiver alone does not supply live-provider evidence, and a live call alone does not close the phase-order gate. This report does not silently waive either gate.
 
 ---
 
@@ -46,11 +61,11 @@ If the project owner closes Phase 13 or records a waiver, Phase 14 can be re-cla
   - `file:hashes.'SHA-256'` (also MD5/SHA-1/SHA-512),
   - `url:value`, `domain-name:value`, `ipv4-addr:value`, `ipv6-addr:value`, `email-addr:value`.
 - Compound patterns (OR/AND/FOLLOWEDBY/parentheses), unsupported object types and unsupported algorithms are **skipped and counted**, with warnings. The parser never approximates a pattern it does not understand.
-- The comparison digest is the Phase 9 indicator digest (`droidtrace-indicator-v1\x1f<type>\x1f<canonical>`). SDK/API code and the graph normalizer therefore agree on identity. URL canonicalisation removes default ports and fragments; domains are IDNA-normalised; hashes are lower-case.
+- The comparison digest is the Phase 9 indicator digest (`droidtrace-indicator-v1\x1f<type>\x1f<canonical>`). SDK/API code and the graph normalizer therefore agree on identity. Hosts, URLs and IP literals are canonicalized by the **same shared `droidtrace_evidence` normalizer used to build the case graph**: URL default ports and fragments are removed, domains are IDNA-normalised with one trailing dot removed, IPv6 literals keep their brackets, and hashes are lower-case. A URL whose explicit port cannot be represented (`:notaport`, `:99999`) is skipped as one malformed object with a warning, not allowed to abort the bundle.
 - Import is bounded by `INTEL_SNAPSHOT_MAX_BYTES` (32 MiB) and `INTEL_SNAPSHOT_MAX_OBJECTS` (50,000), deterministic, and idempotent by bundle SHA-256. An optional `expected_sha256` becomes `checksum_verified`; otherwise `signature_status=not_provided`. No signature verification is claimed.
 - One snapshot is active. Import and activation are separate; activation is admin-only, audited and transactional. The previous active snapshot is deactivated.
 - A snapshot records source, source version, licence, redistribution notes, schema version, bundle digest, validity window, object/indicator/skipped counts and importer actor.
-- Case matching uses the **latest graph snapshot's indicator digests** and the active snapshot. It returns:
+- Case matching uses the **latest graph snapshot's indicator digests and artifact SHA-256 values**, and the active snapshot. The latest graph is selected deterministically by `created_at desc, id desc`. Artifact nodes are matched through the SHA-256 in their attributes because that is where the graph stores the artifact digest; without that path a file-hash indicator could never match a real case. Duplicate indicator values keep one match per source record, ordered by digest and STIX id, so provenance does not collapse or reorder between runs. It returns:
   - `not_queried` when no snapshot is active, or when the case has no graph indicator digests (the detail says no comparison was performed);
   - `hit`/`miss` only after a comparison;
   - `stale` when the snapshot or a matched indicator is outside its validity window, with the timing reason in `detail`. Stale matches remain visible with that warning.
@@ -60,17 +75,17 @@ If the project owner closes Phase 13 or records a waiver, Phase 14 can be re-cla
 
 - `intel_providers.py` supports exactly two providers. Endpoints are constants; the caller cannot provide a URL, path or query template. There is no plug-in registry, no upload, no redirect following and no binary field.
 - MalwareBazaar is POSTed `query=get_info&hash=<sha256>` with `Auth-Key`. URLhaus is POSTed `url=<value>` or `host=<value>`. The response summary is a fixed, bounded projection (family, tags, file type/times for MalwareBazaar; host/URL status, tags, payload hashes, blacklists for URLhaus). The full third-party document is not retained.
-- Timeouts, maximum response bytes, HTTP status handling and provider-status mapping are bounded. An unrecognised provider status is an error, not a miss. A MalwareBazaar record for a different hash is refused.
-- Two deployment switches (`EXTERNAL_CALLS_ENABLED`, `THREAT_INTEL_ENABLED`), a provider enable flag and a credential are all required. Each lookup also requires `consent=true` and a reference of 8–255 characters. Enabling a provider requires terms acceptance (`terms_version` is recorded).
-- Query history stores the query **digest**, not the raw value, plus provider/version, HTTP status, duration, response digest, cache/stale flags, consent flag/reference and expiry.
-- Cache is scoped by `(case, provider, query_type, query_value_digest)`. Ciphertext is AES-256-GCM (`v1.<nonce>.<ciphertext>`) with AAD `droidtrace-intel-cache-v1`; the key is a base64 32-byte deployment secret. A missing/malformed key refuses the external call instead of writing plaintext.
+- Timeouts, maximum response bytes, HTTP status handling and provider-status mapping are bounded. The response body is **streamed and counted as it arrives**; a lying `Content-Length` cannot force an over-limit body to be retained, and a body over `INTEL_PROVIDER_MAX_RESPONSE_BYTES` (1 MiB) is refused before parsing. An unrecognised provider status is an error, not a miss. A MalwareBazaar record for a different hash is refused, and a success record with no `sha256_hash` is refused rather than back-filled with the queried value.
+- Two deployment switches (`EXTERNAL_CALLS_ENABLED`, `THREAT_INTEL_ENABLED`), a provider enable flag, a credential and the cache-encryption key are all required. Each lookup also requires `consent=true` and a reference of 8–255 characters. Enabling a provider requires terms acceptance (`terms_version` is recorded).
+- Query history stores the query **digest**, not the raw value, plus provider/version, HTTP status, duration, response digest, cache/stale flags, consent flag/reference and expiry. HTTP status is recorded from real 2xx/429/4xx responses and from provider errors.
+- Cache is scoped by `(case, provider, query_type, query_value_digest)`. Ciphertext is AES-256-GCM (`v2.<nonce>.<ciphertext>`) with associated data `droidtrace-intel-cache-v2` **plus the case/provider/query/digest context**, so a token moved to another cache row fails authentication. `v1` tokens remain readable with their original format AAD until their TTL expires; the next write is `v2`. The key is a base64 32-byte deployment secret. A missing/malformed key or a malformed nonce refuses the external call instead of writing plaintext or raising a raw library error.
 - A fresh cache hit is returned without a provider call and without fresh consent (nothing leaves the deployment), but it is still recorded. Once the cache expires, disabling the provider returns `stale` from that cache; disabling it with no cache returns `disabled`. Rate-limit/error uses the stale cache when one exists.
 - Cache purge deletes only cache rows for the case and is audited; query history and the original evidence are untouched.
 
 ### 2.3 YARA pack lifecycle and worker integration
 
 - `intel_yara_service.py` stores exact rule text plus name/version/source/licence/SHA-256. Creation and activation are admin-only and audited. Re-posting the same exact bytes is idempotent. Activation deactivates the previous pack atomically and handles a concurrent activation conflict.
-- Rule text is bounded to 2 MiB, rejected if empty, NUL-containing or non-text-shaped. The API never imports `yara`.
+- Rule text is bounded to 2 MiB, rejected if empty, NUL-containing, non-text or not valid UTF-8 (including lone surrogates), and otherwise stored byte-for-byte. The API never imports `yara`.
 - The worker obtains the active pack from `GET /api/v1/internal/worker/intel/yara-pack` with its existing `X-Worker-Token`. It writes the text to its per-task scratch directory and verifies the digest.
 - `yara_runner.py` compiles the file with `includes=False` and reports pack identity/digest, input digest, loaded rule count, bounded match strings/instances and tags. It runs inside the existing supervised process envelope.
 - The adapter binds one pack per task and refuses execution without one. Findings are `heuristic` observations: a match is not a malware verdict and a no-match is not a clean verdict.
@@ -92,7 +107,7 @@ If the project owner closes Phase 13 or records a waiver, Phase 14 can be re-cla
 
 ### 2.5 API and frontend
 
-Eighteen new paths / nineteen operations (OpenAPI total 93 paths / 101 operations):
+Eighteen new paths / nineteen operations (current full OpenAPI document: 101 paths / 110 operations):
 
 | Group | Routes |
 |---|---|
@@ -104,7 +119,7 @@ Eighteen new paths / nineteen operations (OpenAPI total 93 paths / 101 operation
 
 All case routes go through the Phase 11 authorization service. Provider/snapshot/YARA configuration is admin-only. The worker route uses the worker token, not a case principal.
 
-The Intelligence tab (`frontend/src/app/cases/[caseId]/intelligence/page.tsx`) provides offline match display (hit/miss/not-queried/stale), snapshot import/activation, provider enablement with terms, consented lookup, query history, cache purge, YARA pack publish/activate, export and retention preview/run. Controls that need admin rights are rendered disabled with an explicit reason. The page and its 8 tests cover the separation of these states.
+The Intelligence tab (`frontend/src/app/cases/[caseId]/intelligence/page.tsx`) provides offline match display (hit/miss/not-queried/stale), snapshot import/activation, provider enablement with terms, consented lookup, query history, cache purge, YARA pack publish/activate, export and retention preview/run. Controls that need admin rights are rendered disabled with an explicit reason. The page and its 9 tests cover the separation of these states.
 
 ---
 
@@ -112,12 +127,12 @@ The Intelligence tab (`frontend/src/app/cases/[caseId]/intelligence/page.tsx`) p
 
 | Contract / model | Change | Compatibility |
 |---|---|---|
-| OpenAPI | 18 paths / 19 operations added; total **93 / 101** | Additive; generated contract drift-tested |
-| Database migration | `a9b0c1d2e3f4_phase14_threat_intel_and_lifecycle.py` (head) | Additive tables/enum values; downgrade removes Phase 14 objects |
+| OpenAPI | 18 paths / 19 operations added by Phase 14; current full document **101 paths / 110 operations** after later phases | Additive; generated contract drift-tested |
+| Database migration | `a9b0c1d2e3f4_phase14_threat_intel_and_lifecycle.py`; current repository head is `b7c8d9e0f1a2` after the Phase 13 AI migration | Additive tables/enum values; downgrade removes Phase 14 objects |
 | New tables | `intel_snapshots`, `intel_indicators`, `intel_provider_configs`, `intel_provider_queries`, `intel_provider_cache`, `yara_packs`, `data_tombstones` | New; no existing table shape changed |
 | New audit values | snapshot import/activate, lookup, provider config, cache purge, export, YARA create/activate, retention pruned, tombstone | Additive enum values |
 | Evidence contract | YARA raw format `droidtrace.yara/1.0` and YARA normalizer; Phase 9 indicator digest reused | Contract remains `1.0`; normalizer version `1.0.0`; generated copies in sync |
-| Frontend | 61 models compared against OpenAPI | Additive |
+| Frontend | 67 models compared against OpenAPI in the current contract check | Additive |
 
 Configuration added/documented in `infra/.env.example` and `infra/docker-compose.yml`:
 
@@ -129,7 +144,46 @@ No existing response or table was destructively changed. `docker compose config 
 
 ## 4. Verification actually run
 
-All results below were produced in this workspace on 2026-10-23. The full backend suite was run twice because the first attempt exceeded a 10-minute shell timeout; the successful run is the one reported. An 8-skip set is the live object-store tests that require an endpoint, unchanged from earlier phases.
+### 4.1 2026-10-25 offline closure audit (current)
+
+All commands below were executed in this workspace on 2026-10-25. The focused suite includes the eight new test functions and three new parametrized edge cases added by the audit. No live provider call was made; see §4.3.
+
+| Check | Command | Actual result |
+|---|---|---|
+| Phase 14 backend tests | `cd backend && POSTGRES_PASSWORD=$(cat ../infra/secrets/postgres_password.txt) .venv/bin/python -m pytest tests/test_phase14_intel.py -q` | **42 passed in 19.12s** |
+| Affected regression set | `cd backend && POSTGRES_PASSWORD=$(cat ../infra/secrets/postgres_password.txt) .venv/bin/python -m pytest tests/test_graph_service.py tests/test_graph_persistence.py tests/test_graph_contract.py tests/test_phase17_stix_export.py tests/test_api_contract.py tests/test_analysis_lifecycle.py tests/test_exit_gate.py -q` | **136 passed in 59.14s** |
+| Backend full suite + coverage | `cd backend && POSTGRES_PASSWORD=$(cat ../infra/secrets/postgres_password.txt) .venv/bin/python -m pytest tests -q --cov=src/droidtrace --cov-report=term --cov-fail-under=80` | **1014 passed, 8 skipped, 1 warning in 534.60s; 83.08% coverage** |
+| Worker full suite | `cd worker && .venv/bin/python -m pytest tests -q` | **178 passed, 1 skipped in 22.10s** |
+| Frontend tests | `cd frontend && npm test -- --run` | **136 passed in 18 files** (Intelligence page: 9) |
+| Frontend types | `cd frontend && npm run typecheck` | **Pass** |
+| Frontend lint | `cd frontend && npm run lint` | **0 errors, 4 pre-existing `no-img-element` warnings** in `sign-in/page.tsx`, `app-shell.tsx`, `sidebar.tsx` (not Phase 14 files) |
+| Frontend format | `cd frontend && npm run format:check` | **All matched files use Prettier style** |
+| Contract check | `cd frontend && npm run contract:check` | **67 models compared, 0 disagreements** |
+| Contrast | `cd frontend && npm run contrast:check` | **70 checks, 0 failures** |
+| Frontend build | `cd frontend && npm run build` | **Compiled successfully** (Next.js 16.4.2; all 28 routes generated) |
+| Backend Ruff | `cd backend && .venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests` | **All checks passed; 153 files already formatted** |
+| Backend strict mypy | `uv run --project backend mypy backend/src` from repo root | **Success: no issues in 103 source files** |
+| Worker Ruff | `cd worker && .venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests` | **All checks passed; 86 files already formatted** |
+| Worker strict mypy | `uv run --project worker mypy --config-file worker/mypy.ini worker/src` from repo root | **Success: no issues in 72 source files** |
+| Evidence contract | `cd backend && .venv/bin/python ../scripts/generate_evidence_contract.py --check` | **Copies are in sync** |
+| API contract count | generated OpenAPI document | **101 paths / 110 operations** (Phase 14 subset 18/19) |
+| Alembic head | `cd backend && .venv/bin/python -m alembic heads` | **`b7c8d9e0f1a2 (head)`**, single head |
+| Phase 13 gate (unchanged) | `cd backend && .venv/bin/python -m droidtrace.tools.review_claims status --packet ../docs/ai/brief-claim-review-packet-v1.json` | **8 pending, 0 reviewed, 0 unresolved**; packet mtime still 2026-10-22 |
+
+Environment note: the first worker and mypy invocations failed because the
+checked-out `.venv` console scripts still had shebangs pointing at the
+pre-rename path `/run/media/.../College & Tools/droidtrace-project`. The
+shebangs were repaired in the local, uncommitted virtual environments only;
+the reruns above are the actual gate results. No test was skipped, weakened or
+edited to accommodate the path change.
+
+### 4.2 2026-10-23 implementation run (historical)
+
+The results in this subsection were produced on 2026-10-23 and are retained for
+the implementation record. They are superseded by §4.1 for current counts. The
+full backend suite was run twice because the first attempt exceeded a 10-minute
+shell timeout; the successful run is the one reported. An 8-skip set is the
+live object-store tests that require an endpoint, unchanged from earlier phases.
 
 | Check | Command | Actual result |
 |---|---|---|
@@ -152,15 +206,38 @@ All results below were produced in this workspace on 2026-10-23. The full backen
 
 Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypto.py` 82%, `intel_providers.py` 75%, `intel_service.py` 78%, `intel_stix.py` 76%, `intel_yara_service.py` 86%. `retention_service.py` overall is 63% (Phase 2 code plus the new run path; the new paths are covered by the focused tests and the full retention/backup tests).
 
-**Not run / not evidenced:**
+**Not run / not evidenced (historical section; current status in §4.3):**
 
 - No live MalwareBazaar or URLhaus call. No provider credential exists in this environment and egress is not approved; the fake transport assertions are the provider evidence.
 - No live Compose rebuild/API/worker run for Phase 14. PostgreSQL and Redis were used by the tests; the API/worker/frontend were not rebuilt. The compose configuration was validated.
 - No real third-party STIX bundle outside the synthetic fixtures. A licensed feed's size, schema variations and signature scheme are unverified.
 - No signature verification for snapshots (checksum-only where supplied).
 - No browser end-to-end suite or screen-reader pass; Vitest/build and contrast checks only.
-- Full worker mypy still has the pre-existing baseline debt in modules such as `manifest.py`; only the touched Phase 14 files are claimed clean. The targeted command must pass `--config-file pyproject.toml` from the repo root.
-- No hosted CI and no Git repository, so there is no staged diff/CI evidence.
+- At the time, full worker mypy had pre-existing baseline debt; the 2026-10-25 audit in §4.1 reports a clean 72-file worker run.
+- At the time there was no hosted CI or Git repository in this workspace; the repository is now a Git checkout and GitHub Actions runs. This does not change the Phase 14 gate evidence.
+
+### 4.3 Live-provider gate status (2026-10-25)
+
+Live provider verification is **BLOCKED / UNVERIFIED**, not passed. The running
+API container was inspected for presence only; no secret value was printed. It
+reports:
+
+- `EXTERNAL_CALLS_ENABLED=true`;
+- `THREAT_INTEL_ENABLED=false`;
+- `INTEL_CACHE_ENCRYPTION_KEY` absent/empty;
+- `INTEL_MALWAREBAZAAR_API_KEY` and `INTEL_URLHAUS_API_KEY` absent/empty;
+- no `*_FILE` provider-key or cache-key secret paths configured;
+- `infra/secrets/` contains PostgreSQL, Redis, MinIO, worker and metrics
+  secrets only — no MalwareBazaar, URLhaus or intelligence cache key.
+
+The lookup path therefore cannot leave the deployment: the threat-intelligence
+switch is off, no provider credential exists, and a lookup would refuse before
+HTTP because the cache key is missing. No live request was attempted and no
+live evidence is claimed. A fake transport is not live evidence.
+
+The Phase 13 dependency remains unchanged: the authoritative packet reports
+**8 pending, 0 reviewed, 0 unresolved**, and its file mtime is still
+2026-10-22. No synthetic reviewer, AI judgment or status edit was introduced.
 
 ---
 
@@ -170,17 +247,19 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 |---|---|
 | No binary egress | Provider adapters accept only a canonical indicator and credential; fake transports assert the exact form body. There is no code path that uploads APK/DEX/trace/report bytes. |
 | Offline-first | Snapshot import is an operator upload; matching reads PostgreSQL/graph rows; no feed fetch or provider call is made by analysis. |
-| Egress gating | Both deployment switches, provider enablement, credential and per-request consent/reference are checked before the request. Provider endpoints are constants, redirects are disabled. |
+| Egress gating | Both deployment switches, provider enablement, credential, cache key and per-request consent/reference are checked before the request. Provider endpoints are constants, redirects are disabled, and caller input cannot change the URL. |
 | Consent audit | Every lookup writes query metadata and an `intel_lookup` event with the query digest, provider, status and consent flag; the consent reference is on the query row. |
-| Cache confidentiality | AES-256-GCM, case-scoped, AAD-bound; missing key refuses the call; tests assert the plaintext digest and family are absent from ciphertext. |
+| Cache confidentiality | AES-256-GCM `v2`, case-scoped and context-bound AAD (case ID, provider, query type, digest); missing/malformed key refuses the call; tests assert the plaintext digest and family are absent from ciphertext and that a token moved to another context fails authentication. Legacy `v1` rows remain readable until expiry. |
+| Provider metadata | Query rows record provider/version, search time, duration, response digest, cache/stale/consent flags, and the actual HTTP status for 2xx, 429 and error responses. |
 | Existence privacy | Cache is never shared across cases; a second case gets no cache and must consent. Query history/export omit raw lookup values. |
-| Snapshot integrity | Bundle SHA-256, bounded parser, idempotent import, explicit activation, stored licence/source/version, optional checksum verification. No signature claim. |
-| YARA isolation | API stores text only; worker compiles in the supervised process with includes disabled; pack/artifact digests verified; scratch removed. |
+| Snapshot integrity | Bundle SHA-256, bounded parser, idempotent import, explicit activation, stored licence/source/version, optional checksum verification. No signature claim. URL/domain/IP identity is shared with the graph normalizer; malformed URL ports skip one object rather than aborting the import. |
+| Hash provenance | Artifact SHA-256 values are read from graph artifact attributes and matched with the same `artifact_hash` indicator digest as STIX; each match cites its node and STIX record. Duplicate values produce deterministically ordered provenance. |
+| YARA isolation | API stores text only and rejects invalid UTF-8/surrogates; worker compiles in the supervised process with includes disabled; pack/artifact digests verified; scratch removed. |
 | Honest states | `hit`, `miss`, `not_queried`, `disabled`, `stale`, `rate_limited`, `error`; expired snapshot/indicator is stale; no active YARA pack is `unsupported_capability`; no failure becomes a clean scan. |
 | Authorization | Case routes use ownership+role; snapshot/provider/YARA admin operations require admin; worker pack route requires the worker token; cross-case cache/history inaccessible. |
 | Deletion integrity | Legal hold blocks deletion; tombstones survive the case; shared bytes are preserved; backup restore refuses tombstoned cases/artifacts; events are append-only. |
 | Export minimization | Intelligence export contains digests and licences, not raw lookup values or cache ciphertext. Existing packages are digest-verified and unsigned by ADR-017. |
-| Input bounds | 32 MiB/50k object snapshots, 1 MiB provider responses, 2 MiB rule packs, 2048-char queried values, 1,000 YARA matches, 50 strings, 20 instances. |
+| Input bounds | 32 MiB/50k object snapshots, 1 MiB provider responses **streamed and aborted while reading**, 2 MiB rule packs, 2048-char queried values, 1,000 YARA matches, 50 strings, 20 instances. |
 
 ---
 
@@ -191,7 +270,7 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 3. **No snapshot signature verification.** `expected_sha256` is a checksum, not an authenticity proof; `signature_status` is `not_provided` or `checksum_verified`.
 4. **Provider summaries only.** The full third-party record is not stored, so an analyst cannot inspect every provider field. The summary digest preserves integrity of what was retained.
 5. **Live provider path is synchronous.** A lookup waits up to the configured timeout. This does not block local analysis because lookups are separate user actions, but it is not a background enrichment queue.
-6. **Cache key rotation invalidates cache rows.** There is no re-encryption migration; missing/malformed keys refuse calls.
+6. **Cache key rotation invalidates cache rows.** There is no re-encryption migration; missing/malformed keys refuse calls. `v2` tokens are context-bound and cannot be moved between cache rows; legacy `v1` tokens remain readable with their original format AAD until their TTL expires.
 7. **Backups are not rewritten by retention.** A pre-deletion backup remains on backup storage, but its restore is refused by the tombstone check. An operator must purge backup storage under the deployment's own policy; downloaded/exported copies cannot be recalled.
 8. **Retention has no built-in scheduler.** Preview/run are explicit admin routes; scheduling is deployment tooling. There is no automatic nightly job in the repository.
 9. **YARA packs are global.** No per-case or per-profile pack selection; one active pack applies to all tasks. The API validates text shape, not YARA semantics; a bad pack fails in the worker.
@@ -199,8 +278,9 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 11. **No live Compose/browser E2E for this phase.** Compose config validation passes, but the API/worker images were not rebuilt and no browser walked the Intelligence page.
 12. **Provider history is case-scoped but global feed snapshots are deployment-wide.** Any authenticated principal can read snapshot/indicator metadata; import/activation/YARA changes are admin-only.
 13. **No user accounts.** "User data export" is not applicable; case data is exported by the Phase 13 package plus the intelligence JSON.
-14. **Worker mypy baseline debt remains** outside the touched Phase 14 modules.
-15. **Phase 13 remains PARTIAL** (live local model and human review), independent of this implementation.
+14. **Hash matching is SHA-256 only for artifact nodes.** STIX MD5/SHA-1/SHA-512 indicators are imported and can match a graph node whose digest was built for that type, but the current graph artifact nodes expose only SHA-256, so those algorithms cannot match an artifact node. Email indicators are imported but the graph currently has no email indicator producer; only SHA-256 can match artifact nodes through the artifact-attribute path.
+15. **Worker mypy is clean in the current audit.** The historical baseline debt noted in earlier reports no longer blocks the 72-file strict run; this does not imply that every third-party library has complete stubs.
+16. **Phase 13 remains PARTIAL** (live local model and human review), independent of this implementation.
 
 ---
 
@@ -254,7 +334,7 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 
 **Tests**
 
-- `backend/tests/test_phase14_intel.py` (31)
+- `backend/tests/test_phase14_intel.py` (42)
 - `backend/tests/conftest.py` (Phase 14 tables in cleanup)
 - `backend/tests/test_api_contract.py` (generated contract drift)
 - `backend/tests/test_exit_gate.py` and backup/retention tests (tombstone restore)
@@ -293,30 +373,41 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
 | 1 | Core analysis works with all external providers disabled and network unavailable | **PASS** | Offline snapshots and matching require no provider; provider switches default false; worker has no egress; tests never require live network. Not a live air-gap run. |
-| 2 | Hash lookup sends only the documented lookup value, not sample bytes | **PASS** | `test_provider_adapters_use_fixed_endpoints_and_bound_the_summary` asserts exact URL, auth header and form body; URLhaus asserts `host`/`url` body. |
+| 2 | Hash lookup sends only the documented lookup value, not sample bytes | **PASS** | `test_provider_adapters_use_fixed_endpoints_and_bound_the_summary` asserts exact URL, auth header and form body; URLhaus asserts `host`/`url` body. The response is streamed and bounded at 1 MiB, including a test where `Content-Length` lies. There is no file/multipart field. |
 | 3 | Full-binary transfer requires explicit consent and is audited | **N/A (stronger)** | No full-binary transfer endpoint exists; hash/indicator lookups require consent and are audited. The conditional capability was not added. |
-| 4 | Offline/stale/rate-limited/failed/not-queried/no-match states remain distinct | **PASS** | `hit/miss/not_queried/disabled/stale/rate_limited/error` in service/API/UI; tests for disabled + cache, stale fallback, consent, expired snapshot, no graph; frontend stale test. |
+| 4 | Offline/stale/rate-limited/failed/not-queried/no-match states remain distinct | **PASS** | `hit/miss/not_queried/disabled/stale/rate_limited/error` in service/API/UI; tests for disabled + cache, stale fallback, consent, expired snapshot, no graph, rate-limit (not a miss), artifact-hash hit and deterministic duplicate provenance; frontend stale test. |
 | 5 | Deletion and retention account for cache/derived/report/backup rules | **PASS (with limitation §6.7)** | Case cascade removes cache/queries; case-owned artifacts (PDF/package) follow artifact deletion and the saved JSON report row cascades; tombstones survive; backup restore refuses tombstoned cases/artifacts; shared bytes preserved. Backups are not rewritten, only made non-restorable. |
-| 6 | Provider response version/time/digest is recorded | **PASS** | Query row records provider version, search time, duration, response digest, HTTP status, cache/stale/consent flags; cache stores provider version/digest/TTL. |
+| 6 | Provider response version/time/digest is recorded | **PASS** | Query row records provider version, search time, duration, response digest, HTTP status, cache/stale/consent flags; tests assert HTTP 200 on a hit and HTTP 429 on a rate-limited row; cache stores provider version/digest/TTL. |
 
 ### 8.3 Deliverables
 
 | Deliverable | Status | Note |
 |---|---|---|
 | Provider interface + offline snapshot importer | **PASS** | Fixed adapters + bounded STIX subset importer |
-| Opt-in provider clients | **PASS (live unverified)** | MalwareBazaar/URLhaus; deterministic fakes only |
+| Opt-in provider clients | **IMPLEMENTED; live UNVERIFIED** | MalwareBazaar/URLhaus; deterministic fakes only; live gate remains open (§8.4) |
 | Consent/transfer audit trail and privacy policy | **PASS** | Per-lookup consent/reference; audit events; privacy/audit docs updated |
 | Cache/freshness/error semantics | **PASS** | TTL, stale fallback, seven states, encrypted case cache |
 | Retention/deletion and data export | **PASS (with §6.7–6.8)** | Preview/run, legal hold, tombstones, restore refusal, intelligence JSON + existing package |
 | Privacy and outage tests | **PASS** | Disabled provider never contacted; missing key refuses before HTTP; no binary body; stale/outage tests |
 | YARA pack storage and worker scanning | **PASS** | Admin text packs, internal delivery, `includes=False`, no-pack outcome |
 
+### 8.4 Remaining closure gates (2026-10-25)
+
+| Gate | Status | Why it cannot be marked PASS |
+|---|---|---|
+| Live provider verification | **BLOCKED / UNVERIFIED** | `THREAT_INTEL_ENABLED=false`, no MalwareBazaar/URLhaus credential, no cache-encryption key and no provider secret files; no live request was made (§4.3). Mocks are not live evidence. |
+| Phase 13 closure | **BLOCKED** | Human-review packet remains 8 pending, 0 reviewed, 0 unresolved; local Ollama also remains unverified. The phase-order rule requires Phase 13 to close first. |
+| Live Compose/build walkthrough | **NOT RUN (current audit)** | The running Compose services were not rebuilt for this audit; the source-level and test evidence above is current, but no browser/API walkthrough of the rebuilt images was performed. |
+| Full-binary consent flow | **N/A** | No full-binary transfer capability exists; adding and auditing one is explicit future work, not a hidden implementation. |
+
+Phase 14 therefore remains **PARTIAL** even though its offline criteria and deliverables have executed evidence.
+
 ---
 
 ## 9. Handoff
 
-1. **Project closure:** Phase 13 must be closed or explicitly waived by the owner before Phase 14 can be marked PASS. This report deliberately does not reopen Phase 13's live-model or human-review gates.
-2. **Live provider validation:** with an approved credential and egress, run one consented MalwareBazaar SHA-256 lookup and one URLhaus URL/domain lookup; record request/response metadata and provider schema drift. Do not send sample bytes. Add the result to this report.
+1. **Project closure:** Phase 13 must be closed or explicitly waived by the owner **and** live provider verification in item 2 must be recorded before Phase 14 can be marked PASS. This report deliberately does not reopen Phase 13's live-model or human-review gates.
+2. **Live provider validation (blocked on configuration and owner approval):** current runtime has `THREAT_INTEL_ENABLED=false`, no MalwareBazaar/URLhaus credential and no cache-encryption key, so no call was attempted. After the owner supplies credentials/egress approval and enables the switches, run one consented MalwareBazaar SHA-256 lookup and one URLhaus URL/domain lookup; record request/response metadata and provider schema drift. Do not send sample bytes. Add the result to this report. A mocked transport does not satisfy this gate.
 3. **Live Compose validation:** rebuild API/worker with the new `yara` engine and Phase 14 settings, import a synthetic snapshot, publish/activate a synthetic YARA pack, run an analysis, and exercise preview/run against a disposable case. This would close the "not run" gaps in §4.
 4. **Production secret handling:** create `INTEL_CACHE_ENCRYPTION_KEY` with `openssl rand -base64 32` and store provider keys via `_FILE` secrets, not plaintext `.env`.
 5. **Backup storage policy:** decide how long pre-deletion backup bundles are retained and how they are purged; tombstone refusal prevents restore but does not erase those bytes.

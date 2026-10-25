@@ -80,6 +80,42 @@ function shortDigest(value: string): string {
 }
 
 /**
+ * A citation that resolves to the finding it names.
+ *
+ * The assessment is generated from one analysis run, so the link carries that
+ * run and the finding id: the findings page selects both, which means the
+ * analyst lands on the exact evidence instead of a filtered list. Refused
+ * statements deliberately do not use this component — their citations may
+ * name findings that are not in the report, and a link would imply they do.
+ */
+function CitationLinks({
+  caseId,
+  analysisRunId,
+  findingIds,
+}: {
+  caseId: string;
+  analysisRunId: string;
+  findingIds: string[];
+}) {
+  if (findingIds.length === 0) return <>no finding citation</>;
+  return (
+    <>
+      {findingIds.map((findingId, index) => (
+        <React.Fragment key={`${findingId}-${index}`}>
+          {index > 0 ? ", " : null}
+          <a
+            className="dt-focus-ring underline underline-offset-2"
+            href={`/cases/${encodeURIComponent(caseId)}/findings?job=${encodeURIComponent(analysisRunId)}&finding=${encodeURIComponent(findingId)}`}
+          >
+            {findingId}
+          </a>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+/**
  * One consent capture: a checkbox and the reference that makes the consent
  * auditable. It is rendered only when the configured endpoint is external.
  */
@@ -770,9 +806,11 @@ function AssessmentView({
                 <p className="mt-1 text-xs leading-relaxed">{statement.text}</p>
                 <p className="mt-1 text-2xs text-muted-foreground">
                   Cites:{" "}
-                  {statement.evidence_refs.length > 0
-                    ? statement.evidence_refs.join(", ")
-                    : "no finding citation"}
+                  <CitationLinks
+                    caseId={caseId}
+                    analysisRunId={assessment.analysis_run_id}
+                    findingIds={statement.evidence_refs}
+                  />
                 </p>
               </li>
             ))}

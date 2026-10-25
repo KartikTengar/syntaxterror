@@ -889,7 +889,8 @@ export interface BriefClaim {
 /** A claim or section removed by the citation check. */
 export interface BriefRejectedItem {
   kind: string;
-  text: string;
+  text: string | null;
+  claimed_type: string;
   reason: string;
   evidence_refs: string[];
 }

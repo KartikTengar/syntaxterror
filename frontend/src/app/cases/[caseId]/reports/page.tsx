@@ -1022,11 +1022,24 @@ function BriefPanel({
                   title={`${brief.rejected_claims.length} item(s) failed the citation check`}
                   tone="warning"
                 >
-                  <ul className="space-y-1">
+                  <p className="text-2xs text-muted-foreground">
+                    These are refusals, not weaker claims. The model text is
+                    withheld from this view; it remains in the audit record and
+                    is available only through an explicit disclosure request.
+                  </p>
+                  <ul className="mt-1 space-y-1">
                     {brief.rejected_claims.map((item, index) => (
                       <li key={`${item.kind}-${index}`}>
-                        <span className="font-medium">{item.kind}:</span>{" "}
-                        {item.text} — {item.reason}
+                        <span className="font-medium">{item.kind}</span>
+                        {item.claimed_type
+                          ? ` (${item.claimed_type})`
+                          : null}: {item.reason}
+                        {item.evidence_refs.length > 0 ? (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            — cited {item.evidence_refs.join(", ")}
+                          </span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -1035,8 +1048,13 @@ function BriefPanel({
 
               <div className="space-y-1">
                 <h5 className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Claims
+                  Claims (structurally checked)
                 </h5>
+                <p className="text-2xs text-muted-foreground">
+                  A resolved citation is not a fact-check: it means the cited
+                  finding exists in this report and its classification is
+                  compatible with the claim type.
+                </p>
                 {brief.claims.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
                     The brief contains no claims that passed the citation check.
@@ -1050,7 +1068,11 @@ function BriefPanel({
                       >
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge variant="neutral">{claim.claim_type}</Badge>
-                          <Badge variant="outline">{claim.support_state}</Badge>
+                          <Badge variant="outline">
+                            {claim.support_state === "citation_resolved"
+                              ? "citations resolved"
+                              : claim.support_state}
+                          </Badge>
                           {claim.confidence === null ? (
                             <span className="text-2xs text-muted-foreground">
                               confidence not reported

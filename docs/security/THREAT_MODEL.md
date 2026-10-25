@@ -247,13 +247,15 @@ The identifiers below are referenced by the residual risk register.
 
 - **Impact:** forensic integrity loss.
 - **Controls:** AI brief is read-only and insert-only; claims must cite existing
-  findings; rejected claims are retained; AI has no update path to findings,
+  findings; rejected claims are retained as audit metadata, with their text
+  withheld from ordinary responses; AI has no update path to findings,
   scores, coverage, opacity, graph or artifacts; scoring is deterministic and
   versioned.
 - **Evidence:** `backend/tests/test_brief_service.py`,
   `backend/tests/test_scoring_*`, Phase 13 regression snapshots.
-- **Residual:** no live model was available, so model behaviour remains
-  unverified. See R-06.
+- **Residual:** local Ollama was unavailable, so local model behaviour remains
+  unverified; one external NVIDIA configuration was live-verified once on
+  2026-10-25 (ADR-023). See R-06.
 
 ### T-14: Dependency, engine or rule-pack supply-chain compromise
 

@@ -41,6 +41,7 @@ from droidtrace.services.brief_service import (
     ProviderInfo,
     ai_capability_status,
     generate_brief,
+    get_brief,
     resolve_provider,
 )
 from droidtrace.services.report_service import build_report
@@ -104,6 +105,7 @@ async def _seed(
     title: str = "an observation",
     evidence: list[dict] | None = None,
     classification: str = "observed",
+    finding_id: str = FINDING_ID,
 ):
     artifact = Artifact(
         id=uuid.uuid4(),
@@ -155,7 +157,7 @@ async def _seed(
             artifact_id=artifact.id,
             contract_version="1.0",
             normalizer_version="1.0.0",
-            finding_id=FINDING_ID,
+            finding_id=finding_id,
             engine="androguard",
             engine_version="3.3.5",
             ruleset_version="androguard-rules-1.0",
@@ -239,6 +241,80 @@ def test_status_does_not_claim_a_non_local_local_provider(monkeypatch):
     status = ai_capability_status()
     assert status["enabled"] is False
     assert "non-local address" in status["reason"]
+
+
+def test_status_uses_the_effective_fast_profile_provider(monkeypatch):
+    # AI_PROVIDER names the quality/fallback provider. The fast profile is
+    # what this deployment actually uses, so status must report that profile,
+    # not disable itself because a different provider is external.
+    monkeypatch.setenv("AI_BRIEF_ENABLED", "true")
+    monkeypatch.setenv("AI_MODE", "fast")
+    monkeypatch.setenv("AI_PROVIDER", "nvidia")
+    monkeypatch.setenv("AI_FAST_PROVIDER", "ollama")
+    monkeypatch.setenv("AI_FAST_MODEL", "llama3.1:8b")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    monkeypatch.delenv("EXTERNAL_CALLS_ENABLED", raising=False)
+    monkeypatch.delenv("AI_EXTERNAL_PROVIDER_ENABLED", raising=False)
+
+    status = ai_capability_status()
+    assert status["enabled"] is True
+    assert status["reason"] is None
+    assert status["provider"] == "ollama"
+    assert status["model"] == "llama3.1:8b"
+    assert status["local_only"] is True
+    assert status["base_url_host"] == "127.0.0.1"
+
+
+def test_status_disables_an_effective_external_profile_without_switches(monkeypatch):
+    monkeypatch.setenv("AI_BRIEF_ENABLED", "true")
+    monkeypatch.setenv("AI_MODE", "fast")
+    monkeypatch.setenv("AI_PROVIDER", "ollama")
+    monkeypatch.setenv("AI_FAST_PROVIDER", "nvidia")
+    monkeypatch.setenv("AI_FAST_MODEL", "minimaxai/minimax-m3.1-flash")
+    monkeypatch.setenv("NVIDIA_API_KEY", "nvapi-synthetic-test-key-00000000")
+    monkeypatch.delenv("EXTERNAL_CALLS_ENABLED", raising=False)
+    monkeypatch.delenv("AI_EXTERNAL_PROVIDER_ENABLED", raising=False)
+
+    status = ai_capability_status()
+    assert status["enabled"] is False
+    assert status["provider"] == "nvidia"
+    assert "external provider is not enabled" in status["reason"]
+
+
+def test_the_effective_fast_profile_provider_is_used_for_generation(monkeypatch):
+    # AI_PROVIDER may name a different fallback than the active fast profile.
+    # Generation must use the profile the status page reports, not refuse
+    # because the fallback happens to be disabled.
+    monkeypatch.setenv("AI_BRIEF_ENABLED", "true")
+    monkeypatch.setenv("AI_MODE", "fast")
+    monkeypatch.setenv("AI_PROVIDER", "disabled")
+    monkeypatch.setenv("AI_FAST_PROVIDER", "ollama")
+    monkeypatch.setenv("AI_FAST_MODEL", "llama3.1:8b")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1")
+
+    provider, info = resolve_provider(requested=None, consent=False, consent_reference=None)
+    assert info.name == "ollama"
+    assert info.model == "llama3.1:8b"
+    assert info.external is False
+
+
+def test_an_explicit_provider_request_wins_over_the_profile(monkeypatch):
+    monkeypatch.setenv("AI_BRIEF_ENABLED", "true")
+    monkeypatch.setenv("AI_MODE", "fast")
+    monkeypatch.setenv("AI_PROVIDER", "nvidia")
+    monkeypatch.setenv("AI_FAST_PROVIDER", "ollama")
+    monkeypatch.setenv("AI_FAST_MODEL", "llama3.1:8b")
+    monkeypatch.setenv("NVIDIA_MODEL", "minimaxai/minimax-m3.1-flash")
+    monkeypatch.setenv("NVIDIA_API_KEY", "nvapi-synthetic-test-key-00000000")
+    monkeypatch.setenv("AI_EXTERNAL_PROVIDER_ENABLED", "true")
+    monkeypatch.setenv("EXTERNAL_CALLS_ENABLED", "true")
+
+    provider, info = resolve_provider(
+        requested="nvidia", consent=True, consent_reference="consent-1"
+    )
+    assert info.name == "nvidia"
+    assert info.model == "minimaxai/minimax-m3.1-flash"
 
 
 def test_an_external_provider_requires_consent_and_a_reference(monkeypatch):
@@ -379,6 +455,137 @@ async def test_a_claim_with_an_unknown_citation_is_rejected(db, case):
         )
     )
     assert len(list(audits.scalars().all())) == 1
+
+
+async def test_a_finding_from_another_case_cannot_be_cited(db, case):
+    other_case = Case(id=uuid.uuid4(), name="another case", created_by="test-user")
+    db.add(other_case)
+    await db.commit()
+    other_finding_id = "2" * 64
+    await _seed(
+        db,
+        case_id=other_case.id,
+        title="a finding in another case",
+        finding_id=other_finding_id,
+    )
+    _, row = await _report_row(db, case)
+
+    fake = FakeProvider(_valid_response(refs=[other_finding_id]))
+    brief = await generate_brief(
+        db,
+        report_id=row.report_id,
+        principal=PRINCIPAL,
+        actor="test-user",
+        provider_override=fake,
+    )
+
+    assert brief.claims == []
+    assert brief.sections == []
+    assert all("does not resolve" in item.reason for item in brief.rejected_claims)
+    assert other_finding_id not in fake.calls[0][1]
+    assert FINDING_ID in fake.calls[0][1]
+
+
+async def test_rejected_text_is_withheld_from_the_returned_and_read_brief(db, case):
+    sentinel = "SENTINEL rejected model text that must not be rendered."
+    _, row = await _report_row(db, case)
+    response = json.dumps(
+        {
+            "sections": [],
+            "claims": [
+                {
+                    "text": sentinel,
+                    "claim_type": "observed",
+                    "evidence_refs": ["f" * 64],
+                }
+            ],
+        }
+    )
+    brief = await generate_brief(
+        db,
+        report_id=row.report_id,
+        principal=PRINCIPAL,
+        actor="test-user",
+        provider_override=FakeProvider(response),
+    )
+    assert brief.rejected_claims[0].text is None
+
+    default_read = await get_brief(db, brief_id=brief.brief_id, principal=PRINCIPAL)
+    assert default_read.rejected_claims[0].text is None
+    disclosed = await get_brief(
+        db,
+        brief_id=brief.brief_id,
+        principal=PRINCIPAL,
+        disclose_withheld=True,
+    )
+    assert disclosed.rejected_claims[0].text == sentinel
+
+    stored = (
+        (await db.execute(select(AIBrief).where(AIBrief.brief_id == brief.brief_id)))
+        .scalars()
+        .one()
+    )
+    assert stored.payload["rejected_claims"][0]["text"] == sentinel
+
+    audits = await db.execute(
+        select(AuditEvent).where(
+            AuditEvent.case_id == case.id,
+            AuditEvent.action == AuditAction.BRIEF_REJECTED,
+        )
+    )
+    audit_details = json.dumps(
+        [event.details for event in audits.scalars().all()], ensure_ascii=True
+    )
+    assert sentinel not in audit_details
+
+
+async def test_an_overlong_model_citation_is_bounded_in_the_refusal_record(db, case):
+    _, row = await _report_row(db, case)
+    response = json.dumps(
+        {
+            "sections": [],
+            "claims": [
+                {
+                    "text": "A claim with a hostile citation.",
+                    "claim_type": "observed",
+                    "evidence_refs": ["x" * 2000],
+                }
+            ],
+        }
+    )
+    brief = await generate_brief(
+        db,
+        report_id=row.report_id,
+        principal=PRINCIPAL,
+        actor="test-user",
+        provider_override=FakeProvider(response),
+    )
+    rejection = brief.rejected_claims[0]
+    assert len(rejection.reason) <= 500
+    assert len(rejection.evidence_refs[0]) == 128
+
+
+async def test_a_legacy_supported_state_is_read_as_citation_resolved(db, case):
+    _, row = await _report_row(db, case)
+    brief = await generate_brief(
+        db,
+        report_id=row.report_id,
+        principal=PRINCIPAL,
+        actor="test-user",
+        provider_override=FakeProvider(_valid_response()),
+    )
+    stored = (
+        (await db.execute(select(AIBrief).where(AIBrief.brief_id == brief.brief_id)))
+        .scalars()
+        .one()
+    )
+    legacy_payload = json.loads(json.dumps(stored.payload))
+    legacy_payload["claims"][0]["support_state"] = "supported"
+    stored.payload = legacy_payload
+    await db.commit()
+
+    read = await get_brief(db, brief_id=brief.brief_id, principal=PRINCIPAL)
+    assert read.claims[0].support_state == "citation_resolved"
 
 
 async def test_a_claim_without_a_citation_is_rejected(db, case):

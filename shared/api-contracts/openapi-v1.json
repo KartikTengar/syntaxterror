@@ -959,7 +959,7 @@
             "type": "string"
           },
           "prompt_template_version": {
-            "default": "1.0",
+            "default": "1.1",
             "title": "Prompt Template Version",
             "type": "string"
           },
@@ -1741,9 +1741,9 @@
             "type": "array"
           },
           "support_state": {
-            "default": "supported",
+            "default": "citation_resolved",
             "enum": [
-              "supported",
+              "citation_resolved",
               "rejected"
             ],
             "title": "Support State",
@@ -1831,8 +1831,14 @@
         "type": "object"
       },
       "BriefRejectedItem": {
-        "description": "A claim or section that failed the evidence-reference check.",
+        "description": "A claim or section that failed the evidence-reference check.\n\nThe record keeps enough metadata for a reviewer to audit the refusal:\nits kind, what the model claimed it was, its citations and the reason.\n``text`` stays in the stored payload but is withheld (``None``) in\nordinary API responses; it is returned only for an explicit disclosure\nrequest.",
         "properties": {
+          "claimed_type": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Claimed Type",
+            "type": "string"
+          },
           "evidence_refs": {
             "items": {
               "type": "string"
@@ -1855,14 +1861,20 @@
             "type": "string"
           },
           "text": {
-            "maxLength": 4000,
-            "title": "Text",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
           }
         },
         "required": [
           "kind",
-          "text",
           "reason"
         ],
         "title": "BriefRejectedItem",
@@ -22656,7 +22668,7 @@
     },
     "/api/v1/reports/cases/{case_id}/{report_id}/briefs/{brief_id}": {
       "get": {
-        "description": "One saved brief, only when it belongs to the named report and case.",
+        "description": "One saved brief, only when it belongs to the named report and case.\n\nRejected items are metadata by default: their text is withheld because a\nrefused sentence must not read as a weaker claim. Disclosure is explicit.",
         "operationId": "read_brief_api_v1_reports_cases__case_id___report_id__briefs__brief_id__get",
         "parameters": [
           {
@@ -22685,6 +22697,18 @@
             "schema": {
               "title": "Brief Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Include the text of claims and sections that failed the citation check. They are returned only as rejected items, with their reason.",
+            "in": "query",
+            "name": "disclose_withheld",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Include the text of claims and sections that failed the citation check. They are returned only as rejected items, with their reason.",
+              "title": "Disclose Withheld",
+              "type": "boolean"
             }
           }
         ],
@@ -22961,7 +22985,7 @@
     },
     "/api/v1/reports/cases/{case_id}/{report_id}/package/download": {
       "get": {
-        "description": "Download the stored package exactly as it was built.\n\nThe bytes are not rebuilt: the recorded package digest describes this\ndownload, and a changed object would be a different package.",
+        "description": "Download the stored package exactly as it was built.\n\nThe bytes are not rebuilt. They are served only if they still match the\nrecorded package digest; a changed object is refused, not returned under\na digest it no longer has.",
         "operationId": "download_evidence_package_api_v1_reports_cases__case_id___report_id__package_download_get",
         "parameters": [
           {

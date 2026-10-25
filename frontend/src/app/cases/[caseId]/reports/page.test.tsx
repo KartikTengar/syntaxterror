@@ -242,7 +242,7 @@ const BRIEF = {
       claim_type: "observed",
       evidence_refs: ["finding-1"],
       confidence: 0.9,
-      support_state: "supported",
+      support_state: "citation_resolved",
     },
   ],
   rejected_claims: [],
@@ -273,6 +273,14 @@ function mockRoutes({
   ai = AI_DISABLED,
   generated = { value: false },
   briefGenerated = { value: false },
+  brief = BRIEF,
+}: {
+  reports?: ReturnType<typeof summary>[];
+  jobs?: (typeof JOB)[];
+  ai?: typeof AI_DISABLED | typeof AI_EXTERNAL;
+  generated?: { value: boolean };
+  briefGenerated?: { value: boolean };
+  brief?: Record<string, unknown>;
 } = {}) {
   return mockFetch({
     "/api/v1/reports": (url: string, init?: RequestInit) => {
@@ -306,7 +314,7 @@ function mockRoutes({
           total: briefGenerated.value ? 1 : 0,
           limit: 50,
           offset: 0,
-          items: briefGenerated.value ? [BRIEF] : [],
+          items: briefGenerated.value ? [brief] : [],
         };
       }
       if (path.endsWith(`/reports/cases/${CASE_ID}`)) {
@@ -402,6 +410,38 @@ describe("the reports page", () => {
     expect(
       screen.queryByText("The stored package verified"),
     ).not.toBeInTheDocument();
+  });
+
+  it("withholds rejected brief text and labels support as structural", async () => {
+    const withheldText = "SHOULD NOT BE RENDERED MODEL TEXT";
+    mockRoutes({
+      briefGenerated: { value: true },
+      brief: {
+        ...BRIEF,
+        rejected_claims: [
+          {
+            kind: "claim",
+            text: withheldText,
+            claimed_type: "observed",
+            reason: "citation does not resolve to a finding in this report",
+            evidence_refs: ["9".repeat(64)],
+          },
+        ],
+      },
+    });
+    renderWithProviders(<ReportsPage params={{ caseId: CASE_ID }} />);
+
+    expect(await screen.findByText(/citations resolved/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/A resolved citation is not a fact-check/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/text is withheld from this view/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/citation does not resolve to a finding/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(withheldText)).not.toBeInTheDocument();
   });
 
   it("states why AI brief generation is unavailable and offers no button", async () => {

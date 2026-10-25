@@ -1,8 +1,8 @@
 # Phase 15 — Security Validation, Benchmarking and Quality Engineering
 
 - **Phase:** P15
-- **Date:** 2026-10-23
-- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written were resolved on 2026-10-24: GitHub Actions runs the quality suite and fails the workflow on a regression, and worker mypy is clean (72 files, 0 issues). The remaining blocker is the project's phase-order rule: the exit gate also requires Phases 13 and 14 to close, and both are still PARTIAL. The 36/36 quality suite, 966/8 backend, 178/1 worker, 114 frontend, and 95+72 mypy results are recorded in `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
+- **Date:** 2026-10-23 (technical evidence refreshed 2026-10-25)
+- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. The remaining blocker is the project's sequential rule: Phase 13 still has eight pending human claim reviews and Phase 14 still lacks a live threat-intelligence provider call. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md)
 - **Threat model:** [`docs/security/THREAT_MODEL.md`](../security/THREAT_MODEL.md)
 - **Residual risks:** [`docs/security/RESIDUAL_RISK_REGISTER.md`](../security/RESIDUAL_RISK_REGISTER.md)
@@ -28,23 +28,45 @@ Phase 15 has been implemented and exercised locally:
 - Threat model, residual-risk register, test/benchmark protocol, demo and
   known-limitations documentation.
 - A report/export defect found by the clean-room run and regression-tested.
+- A live local Ollama run through the existing API workflows: forced health
+  probe, one saved brief, one saved assessment, and a citation check against
+  the saved report.
+- A negative control: with Ollama stopped, the same routes returned typed
+  `AI_UNAVAILABLE` failures, stored no brief or assessment, and did not fall
+  back to the configured remote provider.
 
-The phase is **not PASS** for three reasons:
+The technical blockers recorded when this report was first written are
+resolved or re-scoped:
 
-1. **No hosted-CI evidence.** This workspace is not a Git repository. The
-   workflow file and local regression commands exist, but there is no commit,
-   remote, branch protection or CI run proving that a regression fails CI.
-2. **The full Python type gate is not green.** Backend mypy passes, but worker
-   mypy reports **34 errors in 17 source files**. This is pre-existing worker
-   debt recorded by earlier phases; it is not hidden or waived here.
-3. **Predecessors remain partial.** Phase 13 is PARTIAL pending a live model and
-   human claim review; Phase 14 is PARTIAL pending a live provider call. Phase
-   15 cannot close those gates.
+1. **Hosted CI exists and passes.** GitHub Actions run `40193638691` on `main`
+   at `e0f7571` completed successfully in all six jobs (`Lint & Typecheck`,
+   `Dependency Audit`, `Tests`, `License Check`, `Build Images`, `Compose Smoke
+   Test`). The `Tests` job runs `pytest tests/quality`, the component suites and
+   the `fail_under=80` coverage gate. The run predates the current uncommitted
+   diff; that diff was verified locally with the commands in §4. No deliberately
+   failing hosted run was produced, so negative CI evidence is limited to the
+   local mutation-sensitivity test.
+2. **The full Python type gate is green.** Backend mypy reports 0 issues in
+   **103 files**; worker mypy reports 0 issues in **72 files** using the locked
+   `uv` environment.
+3. **A live local model now exists.** Ollama `v0.40.11` served
+   `qwen2.5:0.5b` on the Docker bridge gateway with `OLLAMA_NO_CLOUD=true`.
+   The successful path used the existing `/ai/health`, brief and assessment
+   API routes, not a direct model call.
 
-**Decision:** `PARTIAL`. The Phase 15 test/evaluation implementation is
-complete, the local evidence is reproducible, and no unsupported detection rate
-is claimed. Closure waits on CI evidence, worker typing remediation and the
-predecessor gates.
+The phase remains **PARTIAL** for one program-level reason:
+
+1. **Predecessors remain partial.** Phase 13 is PARTIAL pending eight human
+   claim reviews (the packet is still **8 pending / 0 reviewed / 0
+   unresolved**); Phase 14 is PARTIAL pending a live threat-intelligence
+   provider call. The repository's sequential phase rule does not allow Phase
+   15 to close while those gates are open. The local-model gap recorded for
+   Phase 13 is now closed; the human-review gate is not.
+
+**Decision:** `PARTIAL`. The Phase 15 implementation and its technical gates
+are green for the tested surfaces, and no unsupported detection rate is
+claimed. Closure waits on the Phase 13 human-review and Phase 14 live-provider
+gates; the remaining Phase 15 caveats are recorded in §6.
 
 ---
 
@@ -256,31 +278,64 @@ manifest_element: AndroidManifest.xml <uses-permission> @name
 ```
 
 Unavailable locations become `null`. `backend/tests/test_reports_api.py` now
-seeds a structured location and asserts successful generation. The selected
-report/package suite passed **57 tests**; the backend full suite then passed
-**925 tests with 8 skipped**.
+seeds a structured location and asserts successful generation. At the time of
+the original run, the selected report/package suite passed **57 tests** and the
+backend full suite passed **925 tests with 8 skipped**.
+
+**2026-10-25 follow-up defects.** The Phase 15 review also found and fixed:
+
+- **Credential redaction could leak the token it redacted.** Bare `sk-`,
+  `nvapi-` and `gsk_` tokens and the credential in `Authorization: Basic ...`
+  were not sanitized correctly. `services/ai/provider.py` now replaces the
+  whole credential context with a fixed marker; regressions cover bearer,
+  basic, digest and bare-key forms (`test_ai_provider.py`, 11 tests).
+- **Capability status and provider resolution used the raw provider instead of
+  the effective fast/quality profile.** A local fast profile could be reported
+  as disabled, or refused, when `AI_PROVIDER` was `disabled`. Status and
+  resolution now agree (`test_brief_service.py`, 26 tests).
+- **An explicit provider request could inherit the profile's model.** An
+  explicit request now clears the profile provider/model so the named
+  provider's own configuration is used; the profile remains a fallback only
+  when no provider is named.
+- **The assessment prompt did not explicitly frame the evidence as untrusted
+  data.** The prompt now delimits the evidence and forbids following
+  instructions inside it; `ASSESSMENT_PROMPT_TEMPLATE_VERSION` is `1.1`.
+  Injection and canonical-immutability regressions were added
+  (`test_ai_assessment.py`, 21 tests).
+- **The Phase 15 mutation-sensitivity test targeted the removed pre-Phase-14
+  inline normalizer.** It now mutates the current shared-normalizer call path
+  and still detects the regression (`test_phase15_regression_sensitivity.py`,
+  2 tests).
+- **AI brief citations were not navigable.** Supported claims now link to the
+  exact finding (`analysis_run_id` + `finding_id`); refused claims are rendered
+  without a link. The AI page test covers both (`page.test.tsx`, 6 tests).
+
+The OpenAPI document was regenerated after these changes: it now records the
+assessment prompt default `1.1` and the brief support state
+`citation_resolved`.
 
 ### 2.7 Quality gates
 
-| Gate | Result |
+| Gate | Result (2026-10-25 unless noted) |
 |---|---|
-| Python lint | Pass (`ruff check`, both components) |
-| Python format | Pass after formatting the new package-guard test |
-| Backend mypy | Pass, 90 source files |
-| Worker mypy | **Fail, 34 errors in 17 files** |
-| Backend tests | **925 passed, 8 skipped, 1 warning in 574.00s** |
-| Backend coverage | **89% total**, fail-under 80% enforced |
-| Worker tests | **165 passed, 1 skipped in 22.06s** |
-| Worker coverage | **39% lower bound**, informational (`fail_under=0`) |
-| Phase 15 quality suite | **36 passed in 13.59s** |
-| Frontend tests | **106 passed in 12 files** |
-| Frontend lint/typecheck | Pass |
-| Frontend contract | 61 models, 0 disagreements |
-| Frontend contrast | 70 checks, 0 failures |
-| Frontend production build | Pass |
+| Python lint | Pass (`ruff check`, backend/worker/shared) |
+| Python format | Pass (`ruff format --check`: 176 backend/shared + 86 worker files) |
+| Backend mypy | **Pass, 103 source files, 0 issues** |
+| Worker mypy | **Pass, 72 source files, 0 issues** |
+| Backend tests | **1023 passed, 8 skipped in 463.36s** |
+| Backend coverage | **87% total**, fail-under 80% enforced |
+| Worker tests | **178 passed, 1 skipped in 21.80s** |
+| Worker coverage | **39% lower bound**, informational (`fail_under=0`; retained from the original run) |
+| Phase 15 quality suite | **36 passed in 22.05s** |
+| Frontend tests | **136 passed in 18 files** |
+| Frontend lint/typecheck | 0 errors, 4 pre-existing `<img>` warnings; typecheck and format pass |
+| Frontend contract | **67 models**, 0 disagreements |
+| Frontend contrast | All pairs pass WCAG 2.2 |
+| Frontend production build | Pass (exit 0) |
 | Evidence contract sync | Pass |
+| OpenAPI contract sync | Pass (`generate_api_contract.py --check`) |
 | Compose configuration | Pass |
-| Clean-room demo | 36/36 checks |
+| Clean-room demo | 36/36 checks (retained from the original run) |
 
 The worker coverage figure is not presented as a component pass. The worker
 coverage configuration explicitly declares it informational and lower-bound;
@@ -290,18 +345,18 @@ the enforced threshold is the backend's 80%.
 
 ## 3. Contracts, data model and configuration
 
-No production API, database schema, migration or external contract changed in
-Phase 15.
+The Phase 15 follow-up changed the published OpenAPI contract and records the
+Phase 15 assessment table; no existing table or evidence schema was rewritten.
 
 | Area | Change | Compatibility |
 |---|---|---|
-| OpenAPI | None | 93 paths / 101 operations unchanged |
-| Database | None | No migration; head remains `a9b0c1d2e3f4` |
+| OpenAPI | Regenerated: **101 paths / 110 operations**; assessment prompt default `1.1`; brief support state `citation_resolved` | Backward-compatible reads; the stored legacy value `supported` is normalized to `citation_resolved` |
+| Database | Migration `b7c8d9e0f1a2` adds `ai_assessments` and two audit enum values; head is `b7c8d9e0f1a2` | Additive only |
 | Evidence contract | No schema semantic change; generated copies re-synced after the bounded parser fix | Contract version unchanged |
 | Report format | Internal location rendering fix only; no report schema change | Existing saved reports remain readable |
 | Test-only corpus contract | New manifest schema 1.0 (`tests/quality/corpus-manifest.json`) | No production impact; generated fixtures gitignored |
 | Benchmark protocol | New test-only evidence format | No production impact |
-| Configuration | No production default changed | Existing deployments unchanged |
+| Configuration | No production provider default changed; the local verification used an explicit Ollama configuration with external switches off | Existing deployments unchanged |
 
 The repository already ignores `tests/fixtures/phase15/`; no APK or sample bytes
 are committed.
@@ -310,45 +365,80 @@ are committed.
 
 ## 4. Verification actually run
 
-All commands below were executed in this workspace on 2026-10-22/23. Values are
-actual results, not estimates.
+All commands below were executed in this workspace on 2026-10-25 unless a row
+says the result is retained from the original Phase 15 run. Values are actual
+results, not estimates.
 
 | Check | Command | Actual result |
 |---|---|---|
-| Corpus regeneration/validation | `PYTHONPATH=tests:shared/evidence-contracts/python:worker/src worker/.venv/bin/python -m tests.quality.corpus` | 16 generated fixtures + 2 unresolved entries; manifest and fixtures validate |
-| Phase 15 quality tests | `PYTHONPATH=tests:shared/evidence-contracts/python:worker/src worker/.venv/bin/python -m pytest tests/quality -q` | **36 passed in 13.59s** |
-| Benchmark | `PYTHONPATH=tests:shared/evidence-contracts/python:worker/src worker/.venv/bin/python -m tests.quality.benchmark --iterations 3 --output artifacts/phase15/benchmark` | **48 probe runs, 39 completed, 9 rejected, 0 failed, 48/48 expected checks, 0 deterministic failures** |
-| Recovery backend | `pytest backend/tests/test_analysis_lifecycle.py backend/tests/test_reconciler.py backend/tests/test_analysis_api.py -q` | **76 passed in 46.94s** |
-| Recovery worker | `pytest worker/tests/test_orchestrator.py worker/tests/test_supervisor.py worker/tests/test_engine_plan.py -q` | **46 passed in 12.54s** |
-| Backend full suite + coverage | `coverage run --source=backend/src/droidtrace -m pytest backend/tests -q`; `coverage report` | **925 passed, 8 skipped, 1 warning in 574.00s; 89%** |
-| Selected report/package suites | `pytest backend/tests/test_reports_api.py backend/tests/test_report_schema.py backend/tests/test_report_export_service.py backend/tests/test_pdf_service.py backend/tests/test_phase15_package_guards.py -q` | **57 passed, 1 warning in 39.48s** |
-| Worker full suite | `pytest worker/tests -q` | **165 passed, 1 skipped in 22.06s** |
-| Worker coverage | `coverage run --rcfile=worker/coverage.rcfile -m pytest worker/tests -q`; `coverage report` | **39% lower bound** |
-| Backend Ruff | `npm run lint:python` | Pass, both components |
-| Python format | `npm run format:python:check` | Pass, 158 backend/shared + 81 worker files |
-| Backend mypy | `npm run typecheck:python` (backend stage) | **Success, 90 source files** |
-| Worker mypy | `npm run typecheck:python` (worker stage) | **34 errors in 17 files** |
-| Frontend tests | `npm run test:frontend` | **106 passed in 12 files** |
-| Frontend lint/typecheck | `npm run lint:frontend`, `npm run typecheck:frontend` | Pass |
-| Frontend contract | `npm run check:frontend:contract` | 61 models compared, pass |
-| Frontend contrast | `npm run check:frontend:contrast` | 70 checks, pass |
-| Frontend build | `npm run build:frontend` | Pass; 8 static pages |
+| Corpus regeneration/validation | `PYTHONPATH="tests:shared/evidence-contracts/python:shared/static-rules/python:worker/src" uv run --project worker python -m tests.quality.corpus` | 16 fixtures generated; corpus `droidtrace-phase15-corpus v1.0.0` validated |
+| Phase 15 quality tests | same `PYTHONPATH`; `uv run --project worker pytest tests/quality -q` | **36 passed in 22.05s** |
+| Benchmark | same `PYTHONPATH`; `uv run --project worker python -m tests.quality.benchmark --iterations 3 --output /tmp/opencode/phase15-benchmark-2026-10-25` | **48 probe runs, 39 completed, 9 rejected, 0 failed, 48/48 expected checks, 0 deterministic failures** |
+| Backend full suite | `POSTGRES_PASSWORD=$(cat infra/secrets/postgres_password.txt) backend/.venv/bin/python -m pytest backend/tests -q` | **1023 passed, 8 skipped in 463.36s** |
+| Backend full suite + coverage | `POSTGRES_PASSWORD=$(cat infra/secrets/postgres_password.txt) backend/.venv/bin/coverage run --source=backend/src/droidtrace -m pytest backend/tests -q`; `backend/.venv/bin/coverage report` | **1023 passed, 8 skipped in 524.12s; 87% total** |
+| Focused AI suites | `uv run --project backend pytest backend/tests/test_ai_provider.py backend/tests/test_brief_service.py backend/tests/test_ai_assessment.py -q` | **58 passed in 52.79s** |
+| Worker full suite | `worker/.venv/bin/python -m pytest worker/tests -q` | **178 passed, 1 skipped in 21.80s** |
+| Backend mypy | `uv run --project backend mypy backend/src` | **Success, 103 source files** |
+| Worker mypy | `uv run --project worker mypy --config-file worker/mypy.ini worker/src` | **Success, 72 source files** |
+| Python Ruff | `uv run --project backend ruff check backend/src backend/tests shared/evidence-contracts/python`; same for worker | Pass, both components |
+| Python format | `ruff format --check` for backend/shared and worker | Pass, **176 + 86 files** already formatted |
+| Frontend tests | `npm test -- --run` (frontend) | **136 passed in 18 files** |
+| Frontend AI page citation test | `npm test -- --run 'src/app/cases/[caseId]/ai/page.test.tsx'` | **6 passed** |
+| Frontend lint/typecheck/format | `npm run lint`, `npm run typecheck`, `npm run format:check` | 0 errors, 4 pre-existing `<img>` warnings; typecheck and format pass |
+| Frontend contract | `npm run check:frontend:contract` | **67 models compared**, pass |
+| Frontend contrast | `npm run check:frontend:contrast` | Every pair passes WCAG 2.2 |
+| Frontend build | `npm run build` (frontend) | **exit 0** |
+| OpenAPI contract sync | `backend/.venv/bin/python scripts/generate_api_contract.py --check` | In sync |
 | Evidence-contract sync | `backend/.venv/bin/python scripts/generate_evidence_contract.py --check` | Copies are in sync |
-| Compose config | `docker compose -f infra/docker-compose.yml config --quiet` | Pass |
-| Clean-room demo | `scripts/phase15_cleanroom_demo.py ...` | **36/36 checks passed** |
+| Compose config | `docker compose -f infra/docker-compose.yml -f infra/docker-compose.s3-fallback.yml -f infra/docker-compose.override.yml config --quiet` | **exit 0** |
+| Hosted CI | GitHub Actions run `40193638691`, `main` at `e0f7571` | **six jobs succeeded**: Lint & Typecheck, Dependency Audit, Tests, License Check, Build Images, Compose Smoke Test |
+| Clean-room demo | `scripts/phase15_cleanroom_demo.py ...` | 36/36 checks (retained from the original run) |
+
+### 4.1 Live local Ollama verification
+
+The one-off API container mounted the working-tree source, stayed on the
+Compose `infra_frontend`/`infra_internal` networks, and published only
+`127.0.0.1:8011`. Ollama `v0.40.11` was bound to `172.20.0.1:11434` (the
+bridge gateway; not a public interface) with `OLLAMA_NO_CLOUD=true` and
+`qwen2.5:0.5b`. External AI switches were off:
+
+```text
+AI_PROVIDER=ollama            AI_MODE=fast
+OLLAMA_BASE_URL=http://172.20.0.1:11434/v1
+OLLAMA_MODEL=qwen2.5:0.5b     EXTERNAL_CALLS_ENABLED=false
+AI_EXTERNAL_PROVIDER_ENABLED=false
+```
+
+| Step | Request | Actual result |
+|---|---|---|
+| Capability | `GET /api/v1/ai/status` | `enabled=true`, `provider=ollama`, `model=qwen2.5:0.5b`, `local_only=true`, `external_provider_enabled=false`, `connectivity=not_checked`; brief prompt `1.0`, assessment prompt `1.1` |
+| Health | `POST /api/v1/ai/health {"force":true}` | HTTP 200, `status=available`, `connectivity_ok=true`, `generation_ok=true`, `model_available=true`, `latency_ms=1687.6`, no error code |
+| Brief | `POST /api/v1/reports/cases/{case}/{report}/briefs` (no provider override) | HTTP 201 in **20.905s**; `status=generated`, provider `ollama`, model `qwen2.5:0.5b`; 3 sections, 1 claim, 0 rejected; the claim cites finding `6f297893…e2020a9f`; `external_transfer=false` |
+| Assessment | `POST /api/v1/cases/{case}/ai/assessments {"report_id":"8663a3d…"}` | HTTP 201 in **13.210s**; `status=generated`, provider `ollama`, prompt `1.1`; 1 statement, 0 withheld; the statement cites the same finding; `external_transfer=false` |
+| Canonical immutability | report fetched before and after | SHA-256 `647c190e…f2cd4` before and after; unchanged |
+| Persistence | `ai_briefs`, `ai_assessments`, `audit_events` | saved brief `7975d587…`, assessment `36e89f4b…`; audit rows `BRIEF_GENERATE`/`AI_ASSESSMENT_GENERATE` record `provider=ollama` and `model=qwen2.5:0.5b`; the application log records `external=false` |
+| Negative control | stop Ollama, repeat health + both generators | health HTTP 200 with `status=unavailable`, `connectivity_ok=false`, `generation_ok=false`, `error_code=AI_UNAVAILABLE`; brief HTTP 502 and assessment HTTP 503 with `provider_code=AI_UNAVAILABLE`; no brief or assessment row was stored (only a rejection audit row), and no remote provider succeeded |
+| Recovery | restart Ollama, forced health | HTTP 200, `status=available`, `generation_ok=true`, `latency_ms=1670.5` |
 
 **Not run / not evidenced:**
 
-- No hosted GitHub Actions run, commit or branch-protection check.
-- No full `npm run ci` run because worker mypy is red and no hosted runner
-  exists.
+- No deliberately failing hosted-CI run. The workflow includes the quality
+  suite and the coverage gate, the positive run passed all six jobs, and the
+  local mutation-sensitivity test detects a seeded regression; a negative
+  hosted run was not produced because this workspace's changes are uncommitted.
+- No external AI provider call in this pass. The 2026-10-25 NVIDIA evidence is
+  reused as recorded in ADR-023 and the Phase 13 report; no remote call was
+  repeated.
+- No live MalwareBazaar/URLhaus call or approved threat-intelligence egress
+  (Phase 14 remains partial).
+- No full Compose image rebuild or browser E2E for this phase. The local AI
+  run used a one-off Compose API container with the current source bind-mounted.
 - No external penetration test.
-- No live MalwareBazaar/URLhaus, external AI provider or approved egress.
-- No live Compose API/worker rebuild or browser E2E for Phase 15.
 - No real-world labelled corpus, so no precision/recall/accuracy measurement.
 - No coverage-guided fuzzing or sanitizer build.
 - No sustained concurrency/soak benchmark on pinned hardware.
-- No human review of AI brief claims (Phase 13 remains blocked).
+- No human review of AI brief claims (Phase 13 packet remains 8 pending / 0
+  reviewed / 0 unresolved).
 
 ---
 
@@ -365,12 +455,28 @@ actual results, not estimates.
 | Authorization | Ownership-before-role, admin gates, worker token, IDOR and security suites |
 | Export integrity | Manifest, inventory, report-link and per-file SHA-256 checks; malformed/tampered package refused |
 | Package authenticity | Explicitly unsigned; SHA-256 integrity only |
-| External transfer | Off by default, fixed endpoints, indicator-only bodies, consent/reference and audit; live path unverified |
-| AI boundary | Read-only, citation-required, rejected claims retained; no canonical mutation |
-| Logs and secrets | No browser API key; secrets in env/Docker secrets; worker token absent from clean-room logs; no generic redaction filter |
+| External transfer | Off by default, fixed endpoints, indicator-only bodies, consent/reference and audit; the live external AI path was verified once against NVIDIA on 2026-10-25 (reused, not rerun); MalwareBazaar/URLhaus remains unverified |
+| AI boundary | Read-only, citation-required, rejected claims retained; the live local run left the saved report digest unchanged; assessment evidence is explicitly framed as untrusted data |
+| Logs and secrets | No browser API key; secrets in env/Docker secrets; worker token absent from clean-room logs; provider exception text is now sanitized for bearer/basic/digest credentials and bare vendor keys, with regressions |
 | Resource bounds | Archive/report/package/engine limits and compression-bomb tests; no formal DoS proof |
-| Recovery | 76 backend + 46 worker recovery/idempotency tests pass |
+| Recovery | 76 backend + 46 worker recovery/idempotency tests pass (retained from the original run; the full suites also pass) |
 | Residual risks | 20 entries with owners and status in the residual-risk register |
+
+**Security finding fixed during this pass.** The provider exception sanitizer
+did not redact a bare `sk-`/`nvapi-`/`gsk_` token, and it left the credential in
+`Authorization: Basic ...` intact. Both would have leaked a credential if a
+provider echoed it in an error. `services/ai/provider.py` now replaces the
+whole credential context with a fixed marker, and `test_ai_provider.py` covers
+bearer, basic, digest and bare-key forms. No such leak was observed in the
+recorded logs; the defect was found by review and closed before it could be.
+
+The local run itself was constrained: Ollama listened only on the Docker
+bridge gateway, `OLLAMA_NO_CLOUD=true` disabled its hosted feature, the API
+container had `EXTERNAL_CALLS_ENABLED=false` and
+`AI_EXTERNAL_PROVIDER_ENABLED=false`, and the stored records report
+`external_transfer=false`. The temporary API container and Ollama process were
+removed after the run; the 380 MB model remains in the external-drive staging
+directory for reproducibility.
 
 ---
 
@@ -381,39 +487,50 @@ actual results, not estimates.
    probability is claimed.
 2. **MASTG and DroidBench are unresolved.** No licence review, bytes, hashes or
    split exist; they contribute to no denominator.
-3. **No hosted CI/Git evidence.** The repository is not a Git repository; the
-   "regressions fail CI" gate is blocked. The mutation-sensitivity test shows one
-   regression is detectable by the harness, not that CI is enforced.
-4. **Worker mypy is red.** 34 errors in 17 worker source files remain. Backend
-   mypy passes.
-5. **Worker coverage is a 39% lower bound.** The worker suite does not execute
-   several adapters/programs; the enforced gate is the backend's 89%.
-6. **`droidtrace-static` is not in the live worker catalogue.** The clean-room
+3. **CI evidence is positive-only.** Hosted run `40193638691` passed all six
+   jobs, and the workflow includes the Phase 15 quality suite and the coverage
+   gate. The mutation-sensitivity test shows the suite detects a seeded
+   regression, but no deliberately failing commit was pushed, so a negative
+   hosted run is not evidenced. The current working-tree diff is uncommitted
+   and was verified locally.
+4. **Coverage is not uniform.** Backend coverage is **87%** and passes the
+   enforced 80% threshold. Worker coverage remains a **39% lower bound** and is
+   explicitly informational: the worker suite does not execute several
+   adapters/programs.
+5. **`droidtrace-static` is not in the live worker catalogue.** The clean-room
    live run used `harness`, `androguard` and `apkid`; the static runner is
    benchmarked directly.
-7. **Package is unsigned.** Integrity is relative to a recorded digest; no
+6. **Package is unsigned.** Integrity is relative to a recorded digest; no
    signer identity or origin authenticity.
-8. **No external penetration test.** The threat review is internal and
+7. **No external penetration test.** The threat review is internal and
    test-assisted.
-9. **No live provider/model.** Provider schema/terms/latency and live model
-   behaviour are unverified.
-10. **No live Compose rebuild/browser E2E for this phase.** The API/worker
-    rehearsal was a dedicated local stack; Compose config only was validated.
-11. **Fuzzing is not coverage-guided.** It is deterministic and structure-aware;
+8. **Live external AI coverage is partial.** Local Ollama `qwen2.5:0.5b` was
+   verified through the API. The external-provider evidence is the 2026-10-25
+   NVIDIA run, reused rather than repeated; OpenRouter, Groq and generic
+   OpenAI-compatible endpoints remain unverified, as do their terms and latency.
+9. **No full Compose rebuild/browser E2E for this phase.** Local AI evidence
+   used a one-off Compose API container with the current source bind-mounted;
+   the Compose configuration was validated separately.
+10. **Fuzzing is not coverage-guided.** It is deterministic and structure-aware;
     no sanitizer or corpus minimisation.
-12. **Performance is one host, three iterations.** No throughput, concurrency,
+11. **Performance is one host, three iterations.** No throughput, concurrency,
     soak, CPU pinning or comparison on a second named environment.
-13. **Resource bounds are not a DoS proof.** Limits exist and are tested against
+12. **Resource bounds are not a DoS proof.** Limits exist and are tested against
     selected hostile inputs.
-14. **Corpus metadata inconsistency.** `probe_versions` lists
+13. **Corpus metadata inconsistency.** `probe_versions` lists
     `nested.discovery` but no active benchmark probe exists for it (R-18).
-15. **Report/PDF/package generation remains bounded.** Very large cases are
+14. **Report/PDF/package generation remains bounded.** Very large cases are
     truncated with stated limits; new evidence-location shapes need regressions.
-16. **API keys are the identity model.** No user accounts/OIDC/RLS/hash chain;
+15. **API keys are the identity model.** No user accounts/OIDC/RLS/hash chain;
     key distribution and rotation are deployment controls.
-17. **No generic log redaction filter.** No header/secret logging was observed,
-    but future code must not log raw credentials.
-18. **Phase 13 and 14 remain PARTIAL.** Phase 15 cannot waive their gates.
+16. **Secret redaction is pattern-based.** Provider exception text now sanitizes
+    bearer/basic/digest Authorization values and bare vendor keys, but there is
+    no universal structured-log filter; new credential formats need rules and
+    tests.
+17. **Phase 13 and 14 remain PARTIAL.** Phase 13 still has eight pending human
+    claim reviews even though the local-model gap is closed; Phase 14 still
+    lacks a live threat-intelligence provider call. Phase 15 cannot waive their
+    gates.
 
 ---
 
@@ -447,6 +564,27 @@ actual results, not estimates.
 - `backend/src/droidtrace/services/report_service.py` (structured evidence
   location rendering)
 - `backend/tests/test_reports_api.py` (regression coverage)
+
+### 2026-10-25 follow-up changes
+
+- `backend/src/droidtrace/services/ai/provider.py` (credential redaction)
+- `backend/src/droidtrace/services/brief_service.py` (effective-profile status,
+  explicit-provider resolution)
+- `backend/src/droidtrace/services/ai_assessment_schema.py` and
+  `ai_assessment_service.py` (untrusted-evidence prompt framing, version `1.1`)
+- `backend/tests/test_ai_provider.py`, `test_brief_service.py`,
+  `test_ai_assessment.py` (regressions)
+- `frontend/src/app/cases/[caseId]/ai/page.tsx` and `page.test.tsx`
+  (navigable citations)
+- `tests/quality/test_phase15_regression_sensitivity.py` (current normalizer
+  call path)
+- `shared/api-contracts/openapi-v1.json` (regenerated)
+- `docs/reports/PHASE-15-REPORT.md` and `docs/FEATURE_STATUS.md` (this evidence)
+
+The local model and its evidence were kept outside the repository: models under
+`/run/media/ma1nduck/College & Tools1/.droidtrace-ollama/models` (~380 MB) and
+the transient request/response captures under `/tmp/opencode/local-ai-evidence`.
+No model weights, APK bytes or secrets are committed.
 
 ### Documentation
 
@@ -483,7 +621,7 @@ actual results, not estimates.
 |---|---|---|
 | Corpus manifest and licence/safety notes | **Pass** | 18-entry manifest, 16 generated, 2 unresolved, synthetic labels and safety flags |
 | Test strategy and benchmark protocol | **Pass** | `docs/testing/PHASE-15_TEST_AND_BENCHMARK_PROTOCOL.md` |
-| Security regression/fuzz harnesses | **Pass** | 36 quality tests; package guards; recovery suites |
+| Security regression/fuzz harnesses | **Pass** | 36 quality tests; package guards; 58 focused AI tests; live local-AI positive and negative controls |
 | Reproducible raw benchmark results and summaries | **Pass** | 48 probe runs, raw JSONL/JSON, environment manifest, 0 deterministic failures |
 | Updated threat model and residual risk register | **Pass** | `docs/security/THREAT_MODEL.md`, `RESIDUAL_RISK_REGISTER.md` |
 | Demo scenario and known-limitations page | **Pass** | `docs/testing/PHASE-15_CLEANROOM_DEMO.md` |
@@ -492,20 +630,21 @@ actual results, not estimates.
 
 | Criterion | Status | Evidence / caveat |
 |---|---|---|
-| CI catches known regressions and fixtures are reproducible | **Blocked (partial evidence)** | Fixtures regenerate to the same digests; mutation sensitivity is detected. No Git/hosted CI exists, so CI enforcement is not evidenced. |
+| CI catches known regressions and fixtures are reproducible | **Pass, positive-only** | Hosted run `40193638691` passed all six jobs, including the quality suite and coverage gate; fixtures regenerate deterministically; the local mutation test detects a seeded regression. No negative hosted run was produced. |
 | Metrics report dataset scope and hardware; claims bounded | **Pass** | Environment manifest, synthetic labels, `accuracy_claimed=false`, no real-malware claim |
-| Security tests cover uploads, subprocesses, auth, exports, LLM boundary, external network and resource exhaustion | **Pass, with live limits** | All surfaces have tests; live provider/model and formal DoS proof are unverified |
+| Security tests cover uploads, subprocesses, auth, exports, LLM boundary, external network and resource exhaustion | **Pass, with live limits** | All surfaces have tests; local Ollama was live-verified, while external TI, other AI vendors and a formal DoS proof remain unverified |
 | False-positive and engine-failure paths tested, not only positive findings | **Pass** | Benign/suspicious controls, partial DEX, malformed archive, corrupt report and failed-engine recovery tests |
 | No "100% detection", "100% coverage" or ungrounded accuracy promise | **Pass** | Report, benchmark protocol, manifest and demo all state the limits |
-| Phase exit gate: results reproducible | **Pass for local evidence** | Corpus digest, benchmark signatures, clean-room rerun script and fixed environment manifest |
+| Phase exit gate: results reproducible | **Pass for local evidence** | Corpus digest, benchmark signatures, clean-room rerun script, fixed environment manifest, and a saved local brief/assessment with typed negative control |
 | Phase exit gate: known limitations documented | **Pass** | This report, threat model, residual register and demo page |
-| Phase exit gate: regressions fail CI | **Blocked** | No hosted CI/Git; worker mypy is red |
-| Phase exit gate: performance/resource assumptions measured on a named environment | **Pass, descriptive only** | `local-linux-x86_64`, 8 CPUs, kernel/package versions recorded; no throughput claim |
+| Phase exit gate: regressions fail CI | **Pass for the configured workflow** | The workflow runs the quality suite and fails on a test failure; the positive hosted run and local mutation test support enforcement. A negative hosted run is not evidenced. |
+| Phase exit gate: performance/resource assumptions measured on a named environment | **Pass, descriptive only** | `local-linux-x86_64`, 8 CPUs, kernel/package versions recorded; local model latency recorded descriptively (health ~1.7 s, brief 20.9 s, assessment 13.2 s); no throughput claim |
 
-**Overall:** **PARTIAL**. The local Phase 15 implementation and evidence are
-complete enough to demonstrate the intended quality controls, but the phase
-cannot be marked PASS without CI enforcement, a green full type gate and
-predecessor-gate closure.
+**Overall:** **PARTIAL**. The Phase 15 implementation and technical gates are
+green for the tested surfaces, including live local inference and a no-fallback
+negative control. The phase cannot be marked PASS because Phases 13 and 14
+remain PARTIAL under the repository's sequential rule: eight human claim
+reviews are still pending and no live threat-intelligence provider call exists.
 
 ---
 
@@ -513,21 +652,30 @@ predecessor-gate closure.
 
 Next work in dependency order:
 
-1. **Create the Git remote and run the existing CI workflow.** Record a real CI
-   run with backend, worker, frontend, coverage and contract jobs. Fix the worker
-   mypy debt in a separately scoped change so `npm run ci` is green.
-2. **Close or explicitly waive Phase 13 and Phase 14.** Run a live local AI
-   model and complete the human claim-review packet; make a live-provider
-   decision for Phase 14. Record the decisions rather than silently proceeding.
-3. **Register and validate `droidtrace-static` in the live worker catalogue**,
+1. **Complete the eight Phase 13 human claim reviews.** A real person must
+   review each record independently with
+   `python -m droidtrace.tools.review_claims`; do not fill the human fields by
+   script, model or placeholder. The packet is still 8 pending / 0 reviewed /
+   0 unresolved.
+2. **Close Phase 14 with a live threat-intelligence call.** Obtain the provider
+   credential, cache key and egress approval, then perform one bounded
+   MalwareBazaar/URLhaus lookup with consent and audit; verify cache, stale and
+   purge behaviour.
+3. **Commit the current diff and run the hosted workflow on it.** The recorded
+   CI run predates these changes. Ideally add a throwaway negative run (a known
+   failing test on a scratch branch) to evidence that CI catches a regression;
+   do not merge it.
+4. **Register and validate `droidtrace-static` in the live worker catalogue**,
    then re-run the clean-room demo and update the live evidence.
-4. **Acquire a licensed, human-reviewed corpus** before reporting any detection
+5. **Acquire a licensed, human-reviewed corpus** before reporting any detection
    metric. Keep the synthetic suite as a deterministic regression harness.
-5. **Add package signing** only with a scoped trust anchor; until then keep the
+6. **Add package signing** only with a scoped trust anchor; until then keep the
    unsigned notice on every surface.
-6. **Add coverage-guided fuzzing, an external security review, a rebuilt
+7. **Add coverage-guided fuzzing, an external security review, a rebuilt
    Compose/browser E2E run and a pinned-hardware concurrency benchmark** before
    making production-readiness claims.
 
-No Phase 16 work should be marked complete by treating this partial status as a
-pass. The evidence is reproducible; the programme gates are not yet closed.
+The local model remains outside the repository under
+`/run/media/ma1nduck/College & Tools1/.droidtrace-ollama`; it is not a build
+dependency and must not be committed. No Phase 16 work should be marked
+complete by treating this partial status as a pass.

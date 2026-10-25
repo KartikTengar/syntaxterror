@@ -270,7 +270,21 @@ describe("the AI analyst page", () => {
     expect(screen.getByText("observed")).toBeInTheDocument();
     expect(screen.getByText("hypothesis")).toBeInTheDocument();
     expect(screen.getByText("limitation")).toBeInTheDocument();
-    expect(screen.getAllByText(`Cites: ${FINDING_ID}`)).toHaveLength(2);
+    // A citation navigates to the exact finding in the run the assessment
+    // read; the limitation has no citation to link.
+    const citations = screen.getAllByRole("link", { name: FINDING_ID });
+    expect(citations).toHaveLength(2);
+    for (const citation of citations) {
+      expect(citation).toHaveAttribute(
+        "href",
+        `/cases/${CASE_ID}/findings?job=${RUN_ID}&finding=${FINDING_ID}`,
+      );
+    }
+    expect(screen.getByText("Cites: no finding citation")).toBeInTheDocument();
+    // A refused citation is audit material, never a link to evidence.
+    expect(
+      screen.queryByRole("link", { name: REFUSED_CITATION }),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByText("confidence not reported")).toHaveLength(2);
 
     // The refused statement is a record of a refusal, not analysis.

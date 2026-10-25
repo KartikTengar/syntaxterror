@@ -360,6 +360,32 @@ async def test_a_package_cannot_be_downloaded_before_it_is_built(client, db, cas
     assert response.status_code == 404
 
 
+async def test_a_stored_package_whose_digest_changed_is_not_downloaded(client, db, case):
+    from droidtrace.db.models import ReportRecord
+
+    run_id = await _seed(db, case_id=case.id)
+    report = await _generate_report(client, case.id, run_id)
+    base = f"/api/v1/reports/cases/{case.id}/{report['report_id']}"
+    assert (await client.post(f"{base}/package")).status_code == 201
+
+    row = (
+        (
+            await db.execute(
+                select(ReportRecord).where(ReportRecord.report_id == report["report_id"])
+            )
+        )
+        .scalars()
+        .one()
+    )
+    row.package_digest = "0" * 64
+    await db.commit()
+
+    response = await client.get(f"{base}/package/download")
+    assert response.status_code == 422
+    assert "recorded digest" in response.text
+    assert response.content[:2] != b"PK"
+
+
 # ── AI brief routes ───────────────────────────────────────────────────
 
 
@@ -381,7 +407,7 @@ async def test_a_brief_is_generated_with_verified_citations(client, db, case, mo
     brief = response.json()
     assert brief["status"] == "generated"
     assert brief["claims"][0]["evidence_refs"] == [FINDING_ID]
-    assert brief["claims"][0]["support_state"] == "supported"
+    assert brief["claims"][0]["support_state"] == "citation_resolved"
     assert brief["report_digest"] == report["digest"]
     assert brief["external_transfer"] is False
 
@@ -401,6 +427,55 @@ async def test_a_brief_is_generated_with_verified_citations(client, db, case, mo
         f"{brief['brief_id']}"
     )
     assert wrong.status_code == 404
+
+
+async def test_rejected_brief_text_is_withheld_until_explicitly_disclosed(
+    client, db, case, monkeypatch
+):
+    sentinel = "Rejected model sentence that must not appear in a normal view."
+
+    async def fake_generate(self, system_prompt, user_prompt, timeout):
+        return json.dumps(
+            {
+                "sections": [],
+                "claims": [
+                    {
+                        "text": sentinel,
+                        "claim_type": "observed",
+                        "evidence_refs": ["9" * 64],
+                    }
+                ],
+            }
+        )
+
+    monkeypatch.setenv("AI_BRIEF_ENABLED", "true")
+    monkeypatch.setenv("AI_PROVIDER", "ollama")
+    monkeypatch.setenv("AI_PROVIDER_BASE_URL", "http://127.0.0.1:11434")
+    monkeypatch.setattr(OllamaBriefProvider, "generate", fake_generate)
+
+    run_id = await _seed(db, case_id=case.id)
+    report = await _generate_report(client, case.id, run_id)
+    base = f"/api/v1/reports/cases/{case.id}/{report['report_id']}"
+
+    created = await client.post(f"{base}/briefs", json={"consent": False})
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["status"] == "insufficient_evidence"
+    assert body["rejected_claims"][0]["text"] is None
+    assert "does not resolve" in body["rejected_claims"][0]["reason"]
+
+    listing = await client.get(f"{base}/briefs")
+    assert listing.json()["items"][0]["rejected_claims"][0]["text"] is None
+
+    read = await client.get(f"{base}/briefs/{body['brief_id']}")
+    assert read.json()["rejected_claims"][0]["text"] is None
+
+    disclosed = await client.get(
+        f"{base}/briefs/{body['brief_id']}",
+        params={"disclose_withheld": "true"},
+    )
+    assert disclosed.status_code == 200
+    assert disclosed.json()["rejected_claims"][0]["text"] == sentinel
 
 
 async def test_a_brief_is_refused_when_ai_is_disabled(client, db, case):

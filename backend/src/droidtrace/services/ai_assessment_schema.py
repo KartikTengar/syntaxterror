@@ -28,7 +28,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 ASSESSMENT_SCHEMA_VERSION = "1.0"
-ASSESSMENT_PROMPT_TEMPLATE_VERSION = "1.0"
+#: Bumped when the assessment prompt changes. Stored assessments keep the
+#: version they were generated with; new rows record the new one.
+ASSESSMENT_PROMPT_TEMPLATE_VERSION = "1.1"
 
 #: How a statement relates to the evidence it was derived from.
 #:
