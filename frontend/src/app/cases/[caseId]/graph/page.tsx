@@ -135,7 +135,11 @@ function GraphView({ caseId }: { caseId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <SectionHeading id="graph-heading">Evidence graph</SectionHeading>
           {!snapshot && !buildGraph.isPending && !graph.isPending && (
-            <Button onClick={handleBuild} disabled={buildGraph.isPending} size="sm">
+            <Button
+              onClick={handleBuild}
+              disabled={buildGraph.isPending}
+              size="sm"
+            >
               {buildGraph.isPending ? "Building…" : "Build graph"}
             </Button>
           )}

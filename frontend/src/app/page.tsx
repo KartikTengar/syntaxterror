@@ -2,10 +2,19 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  CircleDashed,
+  FolderOpen,
+  Plus,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,16 +23,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  PageBody,
-  PageHeader,
-  SectionHeading,
-} from "@/components/forensic/page-header";
+import { PageBody, PageHeader } from "@/components/forensic/page-header";
 import { StatePanel } from "@/components/forensic/state-panel";
-import { MetricTile } from "@/components/forensic/identifiers";
-import { StatusBadge, OutcomeBadge } from "@/components/forensic/status-badge";
+import { StatusBadge } from "@/components/forensic/status-badge";
 import {
-  useAnalysisSurface,
   useCases,
   useHealth,
   useJobs,
@@ -35,14 +38,16 @@ import { ApiError } from "@/lib/api/errors";
 /**
  * The dashboard.
  *
- * Everything on it is read from the API, and every number says where it
- * came from. There is no activity chart that is not data, no total that
- * was counted by the interface, and no "0 issues" that means "the
- * request failed".
+ * The composition is the reference's: four summary cards, a recent-work
+ * card beside the service state, and a recent-cases card beside the
+ * reading guide. Everything on it is read from the API, and every number
+ * says where it came from. There is no activity chart that is not data,
+ * no total that was counted by the interface, and no "0 issues" that
+ * means "the request failed".
  */
 export default function DashboardPage() {
   const session = useSession();
-  const cases = useCases({ limit: 1 });
+  const cases = useCases({ limit: 3 });
   const jobs = useJobs(
     { limit: 10 },
     { enabled: session.status === "authenticated" },
@@ -55,11 +60,14 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Dashboard"
-        description="The state of the deployment: the cases you can reach, the work in flight, and the health of the services behind them."
+        title="Investigation overview"
+        description="A focused view of active DroidTrace work: the cases you can reach, the work in flight, and the health of the services behind them."
         actions={
-          <Button asChild size="sm">
-            <Link href="/cases/new">New case</Link>
+          <Button asChild size="sm" className="gap-2">
+            <Link href="/cases/new">
+              <Plus className="size-4" aria-hidden="true" />
+              New case
+            </Link>
           </Button>
         }
       />
@@ -80,10 +88,13 @@ export default function DashboardPage() {
           </StatePanel>
         ) : null}
 
-        <section aria-labelledby="dashboard-metrics" className="space-y-2">
-          <SectionHeading id="dashboard-metrics">Cases and work</SectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricTile
+        <section aria-labelledby="dashboard-metrics" className="space-y-3">
+          <h2 id="dashboard-metrics" className="sr-only">
+            Cases and work
+          </h2>
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              icon={FolderOpen}
               label="Cases you can reach"
               value={
                 cases.isPending
@@ -98,7 +109,8 @@ export default function DashboardPage() {
                   : "The total of GET /api/v1/cases, which is filtered by ownership before it is counted."
               }
             />
-            <MetricTile
+            <StatCard
+              icon={Activity}
               label="Jobs in the queue"
               value={
                 queue.isPending
@@ -113,7 +125,8 @@ export default function DashboardPage() {
                   : "The depth reported by GET /api/v1/analysis/queue for the caller."
               }
             />
-            <MetricTile
+            <StatCard
+              icon={Activity}
               label="Jobs running"
               value={
                 queue.isPending
@@ -128,8 +141,10 @@ export default function DashboardPage() {
                   : "The active count of the same queue response."
               }
             />
-            <MetricTile
+            <StatCard
+              icon={AlertTriangle}
               label="Failed jobs"
+              tone={queue.data?.failed_jobs ? "warning" : "neutral"}
               value={
                 queue.isPending
                   ? "…"
@@ -137,7 +152,6 @@ export default function DashboardPage() {
                     ? "Unavailable"
                     : queue.data?.failed_jobs
               }
-              tone={queue.data?.failed_jobs ? "warning" : "neutral"}
               source={
                 queue.error
                   ? "The queue endpoint did not answer."
@@ -147,51 +161,57 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <section aria-labelledby="recent-runs" className="space-y-2 rounded border border-border bg-surface-raised">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
-              <h2 id="recent-runs" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Recent analysis runs
-              </h2>
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/cases">
-                  All cases
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-            <div className="p-3">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <Card className="min-w-0">
+            <CardHeader className="border-b pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>Recent analysis runs</CardTitle>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href="/cases">
+                    All cases
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
               {jobs.isPending ? (
-                <StatePanel kind="loading" title="Loading the recent runs…" />
+                <div className="p-6">
+                  <StatePanel kind="loading" title="Loading the recent runs…" />
+                </div>
               ) : jobs.error ? (
-                <StatePanel
-                  kind={
-                    jobs.error instanceof ApiError &&
-                    jobs.error.isUnauthenticated
-                      ? "unauthorized"
-                      : "error"
-                  }
-                  title={
-                    jobs.error instanceof ApiError
-                      ? jobs.error.displayMessage
-                      : "The runs could not be loaded."
-                  }
-                  action={
-                    jobs.error instanceof ApiError &&
-                    jobs.error.isWorthRetrying
-                      ? {
-                          label: "Try again",
-                          onClick: () => void jobs.refetch(),
-                        }
-                      : undefined
-                  }
-                />
+                <div className="p-6">
+                  <StatePanel
+                    kind={
+                      jobs.error instanceof ApiError &&
+                      jobs.error.isUnauthenticated
+                        ? "unauthorized"
+                        : "error"
+                    }
+                    title={
+                      jobs.error instanceof ApiError
+                        ? jobs.error.displayMessage
+                        : "The runs could not be loaded."
+                    }
+                    action={
+                      jobs.error instanceof ApiError &&
+                      jobs.error.isWorthRetrying
+                        ? {
+                            label: "Try again",
+                            onClick: () => void jobs.refetch(),
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
               ) : jobs.data.items.length === 0 ? (
-                <StatePanel
-                  kind="empty"
-                  title="No analysis has been submitted."
-                  description="Nothing has run yet. That is not the same as a run that found nothing."
-                />
+                <div className="p-6">
+                  <StatePanel
+                    kind="empty"
+                    title="No analysis has been submitted."
+                    description="Nothing has run yet. That is not the same as a run that found nothing."
+                  />
+                </div>
               ) : (
                 <Table>
                   <TableHeader>
@@ -199,7 +219,6 @@ export default function DashboardPage() {
                       <TableHead>Job</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Engines</TableHead>
-                      <TableHead className="text-right">Findings</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -208,10 +227,23 @@ export default function DashboardPage() {
                         <TableCell>
                           <Link
                             href={`/cases/${encodeURIComponent(job.case_id)}/analysis`}
-                            className="dt-mono text-primary underline-offset-2 hover:underline dt-focus-ring rounded"
+                            className="dt-mono rounded text-primary underline-offset-2 hover:underline dt-focus-ring"
                           >
                             {job.id.slice(0, 8)}
                           </Link>
+                          <p className="mt-0.5 text-2xs text-muted-foreground">
+                            {job.tasks.reduce(
+                              (total, task) => total + task.findings_count,
+                              0,
+                            )}{" "}
+                            finding
+                            {job.tasks.reduce(
+                              (total, task) => total + task.findings_count,
+                              0,
+                            ) === 1
+                              ? ""
+                              : "s"}
+                          </p>
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={job.status} />
@@ -226,7 +258,7 @@ export default function DashboardPage() {
                               job.tasks.map((task) => (
                                 <Badge
                                   key={task.id}
-                                  variant="neutral"
+                                  variant="secondary"
                                   title={`${task.engine} ${task.engine_version} — ${task.outcome}`}
                                 >
                                   {task.engine}:{" "}
@@ -236,58 +268,146 @@ export default function DashboardPage() {
                             )}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {job.tasks.reduce(
-                            (total, task) => total + task.findings_count,
-                            0,
-                          )}
-                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               )}
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
-          <div className="space-y-4">
-            <ServiceHealthCard health={health} />
-            <section aria-labelledby="outcome-vocab" className="space-y-2 rounded border border-border bg-surface-raised">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
-                <h2 id="outcome-vocab" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Outcome vocabulary
-                </h2>
+          <ServiceHealthCard health={health} />
+        </div>
+
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <Card className="min-w-0">
+            <CardHeader className="border-b pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>Recent cases</CardTitle>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href="/cases">All cases</Link>
+                </Button>
               </div>
-              <div className="p-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
-                <p>
-                  An engine that <strong>ran and reported nothing</strong> is
-                  not an engine that failed. The interface keeps the two apart,
-                  and it never renders a failed engine as a clean one.
-                </p>
-                <ul className="space-y-1">
-                  <li>
-                    <OutcomeBadge outcome="succeeded_no_findings" /> — the
-                    engine worked and observed nothing.
-                  </li>
-                  <li>
-                    <OutcomeBadge outcome="tool_failure" /> — the engine did not
-                    produce a result.
-                  </li>
-                  <li>
-                    <OutcomeBadge outcome="unsupported_input" /> — the input was
-                    outside what the engine can read.
-                  </li>
-                  <li>
-                    <OutcomeBadge outcome="partial" /> — some of the analysis
-                    completed.
-                  </li>
+            </CardHeader>
+            <CardContent className="p-0">
+              {cases.isPending ? (
+                <div className="p-6">
+                  <StatePanel kind="loading" title="Loading the cases…" />
+                </div>
+              ) : cases.error ? (
+                <div className="p-6">
+                  <StatePanel
+                    kind="error"
+                    title={
+                      cases.error instanceof ApiError
+                        ? cases.error.displayMessage
+                        : "The cases could not be loaded."
+                    }
+                  />
+                </div>
+              ) : cases.data.items.length === 0 ? (
+                <div className="p-6">
+                  <StatePanel
+                    kind="empty"
+                    title="No case has been created yet."
+                    description="A case holds the evidence of one investigation. Create one, then upload an artifact into it."
+                  >
+                    <Button asChild size="sm" variant="secondary">
+                      <Link href="/cases/new">Create a case</Link>
+                    </Button>
+                  </StatePanel>
+                </div>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {cases.data.items.map((record) => (
+                    <li key={record.id}>
+                      <Link
+                        href={`/cases/${encodeURIComponent(record.id)}`}
+                        className="flex items-center gap-3 px-6 py-4 transition-colors hover:bg-muted/40 dt-focus-ring"
+                      >
+                        <FolderOpen
+                          className="size-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">
+                            {record.name}
+                          </p>
+                          <p className="truncate font-mono text-xs text-muted-foreground">
+                            {record.id} · updated{" "}
+                            {formatDate(record.updated_at)}
+                          </p>
+                        </div>
+                        {record.deleted_at ? (
+                          <Badge variant="statusSkipped">Archived</Badge>
+                        ) : (
+                          <Badge variant="statusSucceeded">Active</Badge>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>How to read this page</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              <p className="leading-relaxed text-muted-foreground">
+                Every figure is the API&rsquo;s. A count is only rendered when
+                its endpoint answered; a request that failed is never shown as a
+                zero.
+              </p>
+              <div className="flex items-center gap-2 text-success">
+                <CheckCircle2 className="size-4" aria-hidden="true" />
+                Counts come from the persisted state.
               </div>
-            </section>
-          </div>
+              <div className="flex items-center gap-2 text-warning">
+                <CircleDashed className="size-4" aria-hidden="true" />
+                Unavailable is not the same as none.
+              </div>
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <Link href="/health">Open service health</Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </PageBody>
     </>
+  );
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  source,
+  tone = "neutral",
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: React.ReactNode;
+  source: string;
+  tone?: "neutral" | "warning";
+}) {
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <Icon
+          className={
+            tone === "warning" ? "size-5 text-warning" : "size-5 text-primary"
+          }
+        />
+        <p className="mt-4 text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="mt-2 text-2xs leading-snug text-muted-foreground">
+          {source}
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -305,16 +425,16 @@ function ServiceHealthCard({
 }) {
   const services = health.data?.services ?? null;
   return (
-    <section aria-labelledby="service-health" className="space-y-2 rounded border border-border bg-surface-raised">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
-        <h2 id="service-health" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Service health
-        </h2>
-        <Button asChild size="sm" variant="ghost">
-          <Link href="/health">Details</Link>
-        </Button>
-      </div>
-      <div className="p-3 space-y-2">
+    <Card>
+      <CardHeader className="border-b pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Service health</CardTitle>
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/health">Details</Link>
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2 pt-0">
         {health.isPending ? (
           <StatePanel kind="loading" title="Checking the services…" />
         ) : health.error ? (
@@ -342,7 +462,7 @@ function ServiceHealthCard({
                 version {health.data?.version ?? "unrecorded"}
               </span>
             </div>
-            <ul className="space-y-1 text-xs">
+            <ul className="space-y-2 text-sm">
               {services ? (
                 Object.entries(services).map(([name, status]) => (
                   <li key={name} className="flex items-center justify-between">
@@ -366,7 +486,13 @@ function ServiceHealthCard({
             </ul>
           </>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toISOString().replace("T", " ").slice(0, 16) + "Z";
 }

@@ -23,7 +23,10 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("fixed inset-0 z-50 bg-[hsl(222_30%_10%_/_0.45)]", className)}
+    className={cn(
+      "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      className,
+    )}
     {...props}
   />
 ));
@@ -39,14 +42,14 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed left-1/2 top-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2",
-        "rounded border border-line-strong bg-surface-raised shadow-overlay",
+        "rounded-xl border border-border bg-card p-0 shadow-lg",
         className,
       )}
       {...props}
     >
       {children}
       <DialogPrimitive.Close
-        className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:bg-surface-muted hover:text-foreground dt-focus-ring"
+        className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground dt-focus-ring"
         aria-label="Close"
       >
         <X className="h-4 w-4" aria-hidden="true" />
@@ -62,7 +65,7 @@ function DialogHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("border-b border-border px-4 py-3", className)}
+      className={cn("border-b border-border px-6 py-4", className)}
       {...props}
     />
   );
@@ -74,7 +77,10 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-sm font-semibold text-foreground", className)}
+    className={cn(
+      "text-base font-semibold leading-none tracking-tight text-foreground",
+      className,
+    )}
     {...props}
   />
 ));
@@ -86,7 +92,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("mt-1 text-xs text-muted-foreground", className)}
+    className={cn("mt-1.5 text-sm text-muted-foreground", className)}
     {...props}
   />
 ));
@@ -99,7 +105,7 @@ function DialogFooter({
   return (
     <div
       className={cn(
-        "flex items-center justify-end gap-2 border-t border-border px-4 py-3",
+        "flex items-center justify-end gap-2 border-t border-border px-6 py-4",
         className,
       )}
       {...props}

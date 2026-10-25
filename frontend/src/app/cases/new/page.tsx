@@ -2,14 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { FolderPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { PageBody, PageHeader, SectionHeading } from "@/components/forensic/page-header";
+import {
+  PageBody,
+  PageHeader,
+  SectionHeading,
+} from "@/components/forensic/page-header";
 import { StatePanel } from "@/components/forensic/state-panel";
 import { Identifier } from "@/components/forensic/identifiers";
 import { createCase } from "@/lib/api/endpoints";
@@ -28,7 +32,6 @@ import { ApiError } from "@/lib/api/errors";
  * The case is only announced as created once the API has confirmed it.
  */
 export default function NewCasePage() {
-  const router = useRouter();
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [tags, setTags] = React.useState("");
@@ -113,27 +116,31 @@ export default function NewCasePage() {
           description="The case is persisted. Its identifier is below, and it is the identifier every other screen of this case uses."
         />
         <PageBody className="max-w-2xl">
-          <StatePanel
-            kind="empty"
-            title={`The case “${created.name}” exists.`}
-            description="Nothing has been uploaded into it yet. The next step is to add an artifact."
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <Identifier value={created.id} kind="case" />
-              <Button asChild size="sm">
-                <Link
-                  href={`/cases/${encodeURIComponent(created.id)}/artifacts`}
-                >
-                  Open the artifacts
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="secondary">
-                <Link href={`/cases/${encodeURIComponent(created.id)}`}>
-                  Open the case
-                </Link>
-              </Button>
-            </div>
-          </StatePanel>
+          <Card>
+            <CardContent>
+              <StatePanel
+                kind="empty"
+                title={`The case “${created.name}” exists.`}
+                description="Nothing has been uploaded into it yet. The next step is to add an artifact."
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Identifier value={created.id} kind="case" />
+                  <Button asChild size="sm">
+                    <Link
+                      href={`/cases/${encodeURIComponent(created.id)}/artifacts`}
+                    >
+                      Open the artifacts
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href={`/cases/${encodeURIComponent(created.id)}`}>
+                      Open the case
+                    </Link>
+                  </Button>
+                </div>
+              </StatePanel>
+            </CardContent>
+          </Card>
         </PageBody>
       </>
     );
@@ -145,110 +152,127 @@ export default function NewCasePage() {
         title="New case"
         description="A case is the unit of ownership: the evidence of one investigation, and the boundary every authorization decision is made against."
       />
-      <PageBody className="max-w-2xl">
-        <form onSubmit={submit} className="space-y-6" noValidate>
-          {formError ? <StatePanel kind="error" title={formError} /> : null}
+      <PageBody className="max-w-3xl">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Case details</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              The name is required. Everything else can be left empty and
+              recorded later.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={submit} className="space-y-6" noValidate>
+              {formError ? <StatePanel kind="error" title={formError} /> : null}
 
-          <section className="space-y-4">
-            <SectionHeading>Basic information</SectionHeading>
+              <section className="space-y-4">
+                <SectionHeading>Basic information</SectionHeading>
 
-            <Field
-              id="case-name"
-              label="Name"
-              required
-              error={fieldErrors["name"]}
-              description="What the investigation is called. It is shown in the case list."
-            >
-              {(props) => (
-                <Input
-                  {...props}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Suspicious installer — March"
-                  maxLength={255}
-                />
-              )}
-            </Field>
+                <Field
+                  id="case-name"
+                  label="Name"
+                  required
+                  error={fieldErrors["name"]}
+                  description="What the investigation is called. It is shown in the case list."
+                >
+                  {(props) => (
+                    <Input
+                      {...props}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      placeholder="Suspicious installer — March"
+                      maxLength={255}
+                    />
+                  )}
+                </Field>
 
-            <Field
-              id="case-description"
-              label="Description"
-              error={fieldErrors["description"]}
-              description="What the question is. Optional, and it is never analysed."
-            >
-              {(props) => (
-                <Textarea
-                  {...props}
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  rows={4}
-                />
-              )}
-            </Field>
-          </section>
+                <Field
+                  id="case-description"
+                  label="Description"
+                  error={fieldErrors["description"]}
+                  description="What the question is. Optional, and it is never analysed."
+                >
+                  {(props) => (
+                    <Textarea
+                      {...props}
+                      value={description}
+                      onChange={(event) => setDescription(event.target.value)}
+                      rows={4}
+                    />
+                  )}
+                </Field>
+              </section>
 
-          <section className="space-y-4">
-            <SectionHeading>Classification</SectionHeading>
+              <section className="space-y-4">
+                <SectionHeading>Classification</SectionHeading>
 
-            <Field
-              id="case-tags"
-              label="Tags"
-              error={fieldErrors["tags"]}
-              description="Comma separated. They are labels for the analyst, and nothing else."
-            >
-              {(props) => (
-                <Input
-                  {...props}
-                  value={tags}
-                  onChange={(event) => setTags(event.target.value)}
-                  placeholder="phishing, sideload"
-                />
-              )}
-            </Field>
+                <Field
+                  id="case-tags"
+                  label="Tags"
+                  error={fieldErrors["tags"]}
+                  description="Comma separated. They are labels for the analyst, and nothing else."
+                >
+                  {(props) => (
+                    <Input
+                      {...props}
+                      value={tags}
+                      onChange={(event) => setTags(event.target.value)}
+                      placeholder="phishing, sideload"
+                    />
+                  )}
+                </Field>
 
-            <Field
-              id="case-retention"
-              label="Retention policy"
-              error={fieldErrors["retention_policy"]}
-              description="How long the evidence is kept. Optional."
-            >
-              {(props) => (
-                <Input
-                  {...props}
-                  value={retentionPolicy}
-                  onChange={(event) => setRetentionPolicy(event.target.value)}
-                  placeholder="default"
-                />
-              )}
-            </Field>
+                <Field
+                  id="case-retention"
+                  label="Retention policy"
+                  error={fieldErrors["retention_policy"]}
+                  description="How long the evidence is kept. Optional."
+                >
+                  {(props) => (
+                    <Input
+                      {...props}
+                      value={retentionPolicy}
+                      onChange={(event) =>
+                        setRetentionPolicy(event.target.value)
+                      }
+                      placeholder="default"
+                    />
+                  )}
+                </Field>
 
-            <label className="flex items-start gap-2 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={legalHold}
-                onChange={(event) => setLegalHold(event.target.checked)}
-                className="mt-0.5 h-3.5 w-3.5 rounded border-border dt-focus-ring"
-              />
-              <span>
-                Legal hold
-                <span className="block text-xs text-muted-foreground">
-                  The retention workflow will not remove this case while the hold
-                  stands.
-                </span>
-              </span>
-            </label>
-          </section>
+                <label className="flex items-start gap-2 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={legalHold}
+                    onChange={(event) => setLegalHold(event.target.checked)}
+                    className="mt-0.5 size-4 rounded border-border dt-focus-ring"
+                  />
+                  <span>
+                    Legal hold
+                    <span className="block text-xs text-muted-foreground">
+                      The retention workflow will not remove this case while the
+                      hold stands.
+                    </span>
+                  </span>
+                </label>
+              </section>
 
-          <div className="flex items-center gap-2 pt-4 border-t border-border">
-            <Button type="submit" disabled={mutation.isPending}>
-              <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
-              {mutation.isPending ? "Creating…" : "Create the case"}
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/cases">Cancel</Link>
-            </Button>
-          </div>
-        </form>
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                <Button
+                  type="submit"
+                  disabled={mutation.isPending}
+                  className="gap-2"
+                >
+                  <FolderPlus className="size-4" aria-hidden="true" />
+                  {mutation.isPending ? "Creating…" : "Create the case"}
+                </Button>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/cases">Cancel</Link>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </PageBody>
     </>
   );

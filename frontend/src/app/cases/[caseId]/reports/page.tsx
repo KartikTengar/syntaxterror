@@ -304,7 +304,7 @@ function ReportList({
 
   return (
     <div className="space-y-2">
-      <ul className="divide-y divide-[hsl(var(--dt-border-subtle))] rounded border border-border bg-surface-raised">
+      <ul className="divide-y divide-border rounded border border-border bg-surface-raised">
         {reports.data.items.map((summary) => {
           const active = summary.report_id === selectedReportId;
           return (
@@ -535,7 +535,7 @@ function ReportSnapshot({ report }: { report: Report }) {
             description="No findings is not the same as no risk: read the coverage and opacity sections before drawing a conclusion."
           />
         ) : (
-          <ul className="divide-y divide-[hsl(var(--dt-border-subtle))]">
+          <ul className="divide-y divide-border">
             {report.findings.map((finding) => (
               <li key={finding.finding_id} className="space-y-1 py-2">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -576,7 +576,7 @@ function ReportSnapshot({ report }: { report: Report }) {
             The report records no engine runs.
           </p>
         ) : (
-          <ul className="divide-y divide-[hsl(var(--dt-border-subtle))]">
+          <ul className="divide-y divide-border">
             {report.engine_runs.map((run) => (
               <li
                 key={`${run.engine}-${run.engine_version}-${run.config_digest}`}

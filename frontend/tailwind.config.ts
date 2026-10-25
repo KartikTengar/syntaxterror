@@ -2,16 +2,23 @@ import type { Config } from "tailwindcss";
 
 /**
  * The Tailwind theme is a *projection* of the semantic tokens in
- * `src/styles/tokens.css`. A component uses the semantic name
- * (`bg-surface-muted`, `text-severity-high-fg`) and never a raw colour,
- * so a palette change is a change of the token file alone.
+ * `src/styles/tokens.css`.
  *
- * The font stack prefers IBM Plex Sans and IBM Plex Mono when the
- * workstation has them installed, and falls back through the usual
- * system faces. Nothing is fetched from a font CDN: the interface has to
- * work in an air-gapped deployment (ADR-007), and a page that renders
- * after a failed font request is a page that fails.
+ * The names are the reference export's names (`background`, `card`,
+ * `muted-foreground`, `sidebar-accent`, …) plus the names the existing
+ * production screens already use (`surface-raised`, `line-strong`,
+ * `severity-critical-fg`, …). The second group is mapped onto the same
+ * reference tokens, so a production screen does not need a second colour
+ * system to keep working.
+ *
+ * Fonts are the reference fonts: DM Sans for the interface, Source Serif
+ * 4 for editorial text and JetBrains Mono for identifiers and digests.
+ * `next/font` self-hosts them at build time, so the running application
+ * makes no request to a font CDN.
  */
+const channel = (name: string) =>
+  `oklch(var(--${name}-channels) / <alpha-value>)`;
+
 const config: Config = {
   darkMode: ["class"],
   content: [
@@ -23,8 +30,8 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
-          "IBM Plex Sans",
-          "Inter",
+          "var(--font-dm-sans)",
+          "DM Sans",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -34,8 +41,15 @@ const config: Config = {
           "Arial",
           "sans-serif",
         ],
+        serif: [
+          "var(--font-source-serif)",
+          "Source Serif 4",
+          "Georgia",
+          "serif",
+        ],
         mono: [
-          "IBM Plex Mono",
+          "var(--font-jetbrains)",
+          "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
@@ -46,147 +60,187 @@ const config: Config = {
         ],
       },
       colors: {
-        border: "hsl(var(--dt-border))",
+        border: {
+          DEFAULT: channel("border"),
+          strong: channel("border-strong"),
+          subtle: channel("border-subtle"),
+        },
         line: {
-          strong: "hsl(var(--dt-border-strong))",
-          subtle: "hsl(var(--dt-border-subtle))",
+          strong: channel("border-strong"),
+          subtle: channel("border-subtle"),
         },
-        input: "hsl(var(--dt-border))",
-        ring: "hsl(var(--dt-focus))",
-        background: "hsl(var(--dt-background))",
-        foreground: "hsl(var(--dt-foreground))",
-        surface: {
-          DEFAULT: "hsl(var(--dt-surface))",
-          raised: "hsl(var(--dt-surface-raised))",
-          sunken: "hsl(var(--dt-surface-sunken))",
-          muted: "hsl(var(--dt-surface-muted))",
-          hover: "hsl(var(--dt-surface-hover))",
-          selected: "hsl(var(--dt-surface-selected))",
+        input: channel("input"),
+        ring: channel("ring"),
+        background: channel("background"),
+        foreground: channel("foreground"),
+        card: {
+          DEFAULT: channel("card"),
+          foreground: channel("card-foreground"),
         },
-        nav: {
-          DEFAULT: "hsl(var(--dt-nav))",
-          raised: "hsl(var(--dt-nav-raised))",
-          foreground: "hsl(var(--dt-nav-foreground))",
-          muted: "hsl(var(--dt-nav-foreground-muted))",
-          border: "hsl(var(--dt-nav-border))",
+        popover: {
+          DEFAULT: channel("popover"),
+          foreground: channel("popover-foreground"),
         },
         primary: {
-          DEFAULT: "hsl(var(--dt-accent))",
-          hover: "hsl(var(--dt-accent-hover))",
-          foreground: "hsl(var(--dt-accent-foreground))",
-          subtle: "hsl(var(--dt-accent-subtle))",
+          DEFAULT: channel("primary"),
+          foreground: channel("primary-foreground"),
+          hover: "var(--primary-hover)",
+          subtle: "var(--primary-subtle)",
+        },
+        secondary: {
+          DEFAULT: channel("secondary"),
+          foreground: channel("secondary-foreground"),
         },
         muted: {
-          DEFAULT: "hsl(var(--dt-surface-muted))",
-          foreground: "hsl(var(--dt-foreground-muted))",
+          DEFAULT: channel("muted"),
+          foreground: channel("muted-foreground"),
         },
-        subtle: {
-          DEFAULT: "hsl(var(--dt-foreground-subtle))",
-          foreground: "hsl(var(--dt-foreground-subtle))",
+        accent: {
+          DEFAULT: channel("accent"),
+          foreground: channel("accent-foreground"),
         },
         destructive: {
-          DEFAULT: "hsl(var(--dt-destructive))",
-          foreground: "hsl(var(--dt-destructive-foreground))",
-          subtle: "hsl(var(--dt-destructive-subtle))",
+          DEFAULT: channel("destructive"),
+          foreground: channel("destructive-foreground"),
+          subtle: "var(--destructive-subtle)",
+        },
+        success: channel("success"),
+        warning: channel("warning"),
+        info: channel("info"),
+        surface: {
+          DEFAULT: "var(--card)",
+          raised: "var(--card)",
+          sunken: "var(--background)",
+          muted: "var(--muted)",
+          hover: "var(--accent)",
+          selected: "var(--sidebar-accent)",
+        },
+        subtle: {
+          DEFAULT: channel("muted-foreground"),
+          foreground: channel("muted-foreground"),
+        },
+        nav: {
+          DEFAULT: "var(--sidebar)",
+          raised: "var(--sidebar-accent)",
+          foreground: "var(--sidebar-foreground)",
+          muted: "var(--sidebar-foreground)",
+          border: "var(--sidebar-border)",
+        },
+        chart: {
+          1: channel("chart-1"),
+          2: channel("chart-2"),
+          3: channel("chart-3"),
+          4: channel("chart-4"),
+          5: channel("chart-5"),
+        },
+        sidebar: {
+          DEFAULT: channel("sidebar"),
+          foreground: channel("sidebar-foreground"),
+          primary: channel("sidebar-primary"),
+          "primary-foreground": channel("sidebar-primary-foreground"),
+          accent: channel("sidebar-accent"),
+          "accent-foreground": channel("sidebar-accent-foreground"),
+          border: channel("sidebar-border"),
+          ring: channel("sidebar-ring"),
         },
         severity: {
           critical: {
-            fg: "hsl(var(--dt-severity-critical-fg))",
-            bg: "hsl(var(--dt-severity-critical-bg))",
+            fg: channel("destructive"),
+            bg: "var(--severity-critical-bg)",
           },
           high: {
-            fg: "hsl(var(--dt-severity-high-fg))",
-            bg: "hsl(var(--dt-severity-high-bg))",
+            fg: channel("warning"),
+            bg: "var(--severity-high-bg)",
           },
           medium: {
-            fg: "hsl(var(--dt-severity-medium-fg))",
-            bg: "hsl(var(--dt-severity-medium-bg))",
+            fg: channel("warning"),
+            bg: "var(--severity-medium-bg)",
           },
           low: {
-            fg: "hsl(var(--dt-severity-low-fg))",
-            bg: "hsl(var(--dt-severity-low-bg))",
+            fg: channel("primary"),
+            bg: "var(--severity-low-bg)",
           },
           info: {
-            fg: "hsl(var(--dt-severity-info-fg))",
-            bg: "hsl(var(--dt-severity-info-bg))",
+            fg: channel("info"),
+            bg: "var(--severity-info-bg)",
           },
           none: {
-            fg: "hsl(var(--dt-severity-none-fg))",
-            bg: "hsl(var(--dt-severity-none-bg))",
+            fg: channel("muted-foreground"),
+            bg: "var(--severity-none-bg)",
           },
         },
         status: {
           succeeded: {
-            fg: "hsl(var(--dt-status-succeeded-fg))",
-            bg: "hsl(var(--dt-status-succeeded-bg))",
+            fg: channel("success"),
+            bg: "var(--status-succeeded-bg)",
           },
           partial: {
-            fg: "hsl(var(--dt-status-partial-fg))",
-            bg: "hsl(var(--dt-status-partial-bg))",
+            fg: channel("warning"),
+            bg: "var(--status-partial-bg)",
           },
           failed: {
-            fg: "hsl(var(--dt-status-failed-fg))",
-            bg: "hsl(var(--dt-status-failed-bg))",
+            fg: channel("destructive"),
+            bg: "var(--status-failed-bg)",
           },
           running: {
-            fg: "hsl(var(--dt-status-running-fg))",
-            bg: "hsl(var(--dt-status-running-bg))",
+            fg: channel("primary"),
+            bg: "var(--status-running-bg)",
           },
           pending: {
-            fg: "hsl(var(--dt-status-pending-fg))",
-            bg: "hsl(var(--dt-status-pending-bg))",
+            fg: channel("muted-foreground"),
+            bg: "var(--status-pending-bg)",
           },
           skipped: {
-            fg: "hsl(var(--dt-status-skipped-fg))",
-            bg: "hsl(var(--dt-status-skipped-bg))",
+            fg: channel("muted-foreground"),
+            bg: "var(--status-skipped-bg)",
           },
           unknown: {
-            fg: "hsl(var(--dt-status-unknown-fg))",
-            bg: "hsl(var(--dt-status-unknown-bg))",
+            fg: channel("muted-foreground"),
+            bg: "var(--status-unknown-bg)",
           },
           timeout: {
-            fg: "hsl(var(--dt-status-timeout-fg))",
-            bg: "hsl(var(--dt-status-timeout-bg))",
+            fg: channel("warning"),
+            bg: "var(--status-timeout-bg)",
           },
         },
         provenance: {
           observed: {
-            fg: "hsl(var(--dt-provenance-observed-fg))",
-            bg: "hsl(var(--dt-provenance-observed-bg))",
+            fg: channel("success"),
+            bg: "var(--provenance-observed-bg)",
           },
           inferred: {
-            fg: "hsl(var(--dt-provenance-inferred-fg))",
-            bg: "hsl(var(--dt-provenance-inferred-bg))",
+            fg: "var(--provenance-inferred-fg)",
+            bg: "var(--provenance-inferred-bg)",
           },
           imported: {
-            fg: "hsl(var(--dt-provenance-imported-fg))",
-            bg: "hsl(var(--dt-provenance-imported-bg))",
+            fg: channel("primary"),
+            bg: "var(--provenance-imported-bg)",
           },
           synthetic: {
-            fg: "hsl(var(--dt-provenance-synthetic-fg))",
-            bg: "hsl(var(--dt-provenance-synthetic-bg))",
+            fg: channel("warning"),
+            bg: "var(--provenance-synthetic-bg)",
           },
           heuristic: {
-            fg: "hsl(var(--dt-provenance-heuristic-fg))",
-            bg: "hsl(var(--dt-provenance-heuristic-bg))",
+            fg: channel("warning"),
+            bg: "var(--provenance-heuristic-bg)",
           },
         },
         code: {
-          DEFAULT: "hsl(var(--dt-code-fg))",
-          bg: "hsl(var(--dt-code-bg))",
-          border: "hsl(var(--dt-code-border))",
+          DEFAULT: "var(--code-fg)",
+          bg: "var(--code-bg)",
+          border: "var(--code-border)",
         },
         evidence: {
-          DEFAULT: "hsl(var(--dt-evidence-fg))",
-          bg: "hsl(var(--dt-evidence-bg))",
+          DEFAULT: "var(--evidence-fg)",
+          bg: "var(--evidence-bg)",
         },
       },
       borderRadius: {
-        sm: "var(--dt-radius-sm)",
-        DEFAULT: "var(--dt-radius)",
-        md: "var(--dt-radius)",
-        lg: "var(--dt-radius-lg)",
-        xl: "var(--dt-radius-xl)",
+        sm: "calc(var(--radius) - 4px)",
+        DEFAULT: "calc(var(--radius) - 2px)",
+        md: "calc(var(--radius) - 2px)",
+        lg: "var(--radius)",
+        xl: "calc(var(--radius) + 4px)",
       },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
@@ -199,15 +253,36 @@ const config: Config = {
         header: "var(--dt-header-height)",
       },
       boxShadow: {
+        xs: "0 1px 2px 0 oklch(0 0 0 / 0.05)",
         overlay: "var(--dt-shadow-overlay)",
         sm: "var(--dt-shadow-sm)",
         DEFAULT: "var(--dt-shadow)",
         lg: "var(--dt-shadow-lg)",
       },
       transitionDuration: {
-        DEFAULT: "120ms",
+        DEFAULT: "160ms",
       },
       keyframes: {
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "slide-in-left": {
+          from: { opacity: "0", transform: "translateX(-12px)" },
+          to: { opacity: "1", transform: "translateX(0)" },
+        },
+        "scale-in": {
+          from: { opacity: "0", transform: "scale(0.96)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -218,6 +293,12 @@ const config: Config = {
         },
       },
       animation: {
+        "fade-in": "fade-in 0.4s ease-out forwards",
+        "slide-up": "slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-in-left":
+          "slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "scale-in": "scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        shimmer: "shimmer 1.5s infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },

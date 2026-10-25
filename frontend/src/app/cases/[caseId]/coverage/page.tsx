@@ -51,12 +51,22 @@ export default function CoveragePage({
     <PageBody>
       <section aria-labelledby="coverage-heading" className="space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <SectionHeading id="coverage-heading">Analysis surface</SectionHeading>
-          {latestJob && !surface.data?.triage_score && !computeSurface.isPending && (
-            <Button onClick={handleCompute} disabled={computeSurface.isPending} size="sm">
-              {computeSurface.isPending ? "Computing…" : "Compute analysis surface"}
-            </Button>
-          )}
+          <SectionHeading id="coverage-heading">
+            Analysis surface
+          </SectionHeading>
+          {latestJob &&
+            !surface.data?.triage_score &&
+            !computeSurface.isPending && (
+              <Button
+                onClick={handleCompute}
+                disabled={computeSurface.isPending}
+                size="sm"
+              >
+                {computeSurface.isPending
+                  ? "Computing…"
+                  : "Compute analysis surface"}
+              </Button>
+            )}
         </div>
 
         {surface.isPending ? (

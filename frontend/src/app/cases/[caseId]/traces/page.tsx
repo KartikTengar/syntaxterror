@@ -142,7 +142,9 @@ export default function TracesPage({ params }: { params: { caseId: string } }) {
                 {data.entries.map((entry) => (
                   <TableRow key={entry.entry_id}>
                     <TableCell>
-                      <span className="dt-mono text-xs">{entry.event_type}</span>
+                      <span className="dt-mono text-xs">
+                        {entry.event_type}
+                      </span>
                       {entry.event_id ? (
                         <span className="mt-0.5 block text-2xs text-muted-foreground">
                           {entry.event_id}

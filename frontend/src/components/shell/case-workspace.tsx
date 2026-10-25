@@ -30,7 +30,7 @@ export function CaseWorkspaceShell({
 
   if (query.isPending) {
     return (
-      <div className="p-4">
+      <div className="p-6">
         <StatePanel kind="loading" title="Loading the case…" />
       </div>
     );
@@ -38,7 +38,7 @@ export function CaseWorkspaceShell({
 
   if (query.error instanceof ApiError && query.error.isNotFound) {
     return (
-      <div className="p-4">
+      <div className="p-6">
         <StatePanel
           kind="not_found"
           title="This case does not exist, or it belongs to another case."
@@ -57,7 +57,7 @@ export function CaseWorkspaceShell({
   if (query.error) {
     const error = query.error;
     return (
-      <div className="p-4">
+      <div className="p-6">
         <StatePanel
           kind={
             error instanceof ApiError && error.isUnauthenticated
@@ -87,11 +87,11 @@ export function CaseWorkspaceShell({
   const record = query.data;
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-surface px-4 py-3">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-16 shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border bg-card px-6 py-4">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-base font-semibold tracking-tight">
+            <h1 className="truncate text-lg font-semibold tracking-tight">
               {record.name}
             </h1>
             {record.legal_hold ? (
@@ -127,7 +127,7 @@ export function CaseWorkspaceShell({
         </div>
       </div>
       <CaseTabBar caseId={caseId} />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
     </div>
   );
 }

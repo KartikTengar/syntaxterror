@@ -1,245 +1,299 @@
 /**
- * The DroidTrace forensic design tokens.
+ * The DroidTrace design tokens.
  *
- * These are the *semantic* tokens of the interface. A component never
- * reaches for a raw colour: it asks for a surface, a text colour, a
- * severity or a status, and the token decides what that means. The
- * tokens are the only place where a hex value is written down, so a
- * change of palette is a change of this file and nothing else.
+ * These are the semantic tokens of the interface. They are a direct port
+ * of the supplied Stitch export's `app/globals.css`: the palette, the
+ * radii and the custom surface tokens are the reference values, written
+ * in OKLCH exactly as the export writes them.
  *
- * The direction is light-first and neutral: white and near-white work
- * surfaces, a restrained charcoal navigation rail, deep-neutral text, and
- * thin borders. Severity and status carry meaning, so they are the only
- * places where colour is allowed to be loud — and every one of them is
- * paired with a word or an icon, because colour alone is never the
- * message.
+ * Colour channels are stored separately (`--x-channels`) and projected
+ * into a complete colour (`--x`). Tailwind reads the channel triplets so
+ * that opacity modifiers such as `bg-primary/10` keep working; plain CSS
+ * reads the complete colour. The reference is a dark workspace, so
+ * `:root` *is* the dark theme. The production light appearance is an
+ * explicit `.light` override: the same token names, the same structure.
  *
- * The values are HSL triplets so that Tailwind can apply opacity
- * modifiers to them (`bg-surface-muted/60`).
- *
- * Inspired by Linear's design language: restrained, precise, dense.
+ * A component never reaches for a raw colour: it asks for a surface, a
+ * text colour, a severity or a status, and the token decides what that
+ * means. The values here are the only place a colour is written down.
  */
 
 :root {
-  /* ------------------------------------------------------------------
-     * Surfaces
-     * ---------------------------------------------------------------- */
-  --dt-background: 0 0% 100%;
-  --dt-surface: 210 20% 99%;
-  --dt-surface-raised: 0 0% 100%;
-  --dt-surface-sunken: 210 22% 96.5%;
-  --dt-surface-muted: 210 20% 96%;
-  --dt-surface-hover: 210 24% 94.5%;
-  --dt-surface-selected: 213 62% 95%;
+  /* The reference workspace palette. */
+  --background-channels: 0.07 0.008 250;
+  --background: oklch(var(--background-channels));
+  --foreground-channels: 0.94 0.008 250;
+  --foreground: oklch(var(--foreground-channels));
+  --card-channels: 0.18 0.004 250;
+  --card: oklch(var(--card-channels));
+  --card-foreground-channels: 0.95 0.004 250;
+  --card-foreground: oklch(var(--card-foreground-channels));
+  --popover-channels: 0.21 0.005 250;
+  --popover: oklch(var(--popover-channels));
+  --popover-foreground-channels: 0.95 0.004 250;
+  --popover-foreground: oklch(var(--popover-foreground-channels));
+  --secondary-channels: 0.22 0.005 250;
+  --secondary: oklch(var(--secondary-channels));
+  --secondary-foreground-channels: 0.92 0.004 250;
+  --secondary-foreground: oklch(var(--secondary-foreground-channels));
+  --muted-channels: 0.19 0.004 250;
+  --muted: oklch(var(--muted-channels));
+  --muted-foreground-channels: 0.73 0.004 250;
+  --muted-foreground: oklch(var(--muted-foreground-channels));
+  --accent-channels: 0.7 0.1 72;
+  --accent: oklch(var(--accent-channels));
+  --accent-foreground-channels: 0.14 0.012 250;
+  --accent-foreground: oklch(var(--accent-foreground-channels));
+  --destructive-channels: 0.64 0.2 25;
+  --destructive: oklch(var(--destructive-channels));
+  /* The dark theme's red and blue are light enough to be read as text on
+     a dark surface. Their button labels are therefore dark, not white:
+     white on these fills would be 3.3–3.6:1. */
+  --destructive-foreground-channels: 0.12 0.012 25;
+  --destructive-foreground: oklch(var(--destructive-foreground-channels));
+  --border-channels: 0.32 0.006 250;
+  --border: oklch(var(--border-channels));
+  --input-channels: 0.2 0.004 250;
+  --input: oklch(var(--input-channels));
+  --ring-channels: 0.67 0.09 245;
+  --ring: oklch(var(--ring-channels));
+  --chart-1-channels: 0.63 0.09 245;
+  --chart-1: oklch(var(--chart-1-channels));
+  --chart-2-channels: 0.67 0.09 155;
+  --chart-2: oklch(var(--chart-2-channels));
+  --chart-3-channels: 0.67 0.1 28;
+  --chart-3: oklch(var(--chart-3-channels));
+  --chart-4-channels: 0.7 0.1 72;
+  --chart-4: oklch(var(--chart-4-channels));
+  --chart-5-channels: 0.63 0.07 205;
+  --chart-5: oklch(var(--chart-5-channels));
+  --radius: 0.875rem;
+  --sidebar-channels: 0.07 0.008 250;
+  --sidebar: oklch(var(--sidebar-channels));
+  --sidebar-foreground-channels: 0.94 0.008 250;
+  --sidebar-foreground: oklch(var(--sidebar-foreground-channels));
+  --sidebar-primary-channels: 0.63 0.09 245;
+  --sidebar-primary: oklch(var(--sidebar-primary-channels));
+  --sidebar-primary-foreground-channels: 0.98 0.004 250;
+  --sidebar-primary-foreground: oklch(
+    var(--sidebar-primary-foreground-channels)
+  );
+  --sidebar-accent-channels: 0.18 0.014 250;
+  --sidebar-accent: oklch(var(--sidebar-accent-channels));
+  --sidebar-accent-foreground-channels: 0.95 0.008 250;
+  --sidebar-accent-foreground: oklch(var(--sidebar-accent-foreground-channels));
+  --sidebar-border-channels: 0.28 0.018 250;
+  --sidebar-border: oklch(var(--sidebar-border-channels));
+  --sidebar-ring-channels: 0.67 0.09 245;
+  --sidebar-ring: oklch(var(--sidebar-ring-channels));
 
-  /* ------------------------------------------------------------------
-     * Text
-     * ---------------------------------------------------------------- */
-  --dt-foreground: 222 24% 10%;
-  --dt-foreground-muted: 215 13% 35%;
-  --dt-foreground-subtle: 215 12% 45%;
-  --dt-foreground-inverted: 210 20% 97%;
+  /* The reference custom tokens. */
+  --surface-elevated: oklch(0.23 0.005 250);
+  --surface-sunken: oklch(0.07 0.002 250);
+  --success-channels: 0.68 0.1 155;
+  --success: oklch(var(--success-channels));
+  --warning-channels: 0.72 0.1 72;
+  --warning: oklch(var(--warning-channels));
+  --info-channels: 0.63 0.09 245;
+  --info: oklch(var(--info-channels));
 
-  /* ------------------------------------------------------------------
-     * Navigation: the restrained charcoal rail
-     * ---------------------------------------------------------------- */
-  --dt-nav: 222 21% 12%;
-  --dt-nav-raised: 222 20% 16%;
-  --dt-nav-foreground: 210 16% 88%;
-  --dt-nav-foreground-muted: 214 12% 60%;
-  --dt-nav-border: 222 18% 22%;
+  /* Primary is reconstructed from the reference's own tokens: it is the
+     same hue as `--sidebar-primary`, `--chart-1`, `--info` and `--ring`,
+     which the export uses for every primary-tinted surface even though
+     it never declares the pair. */
+  --primary-channels: 0.63 0.09 245;
+  --primary: oklch(var(--primary-channels));
+  --primary-foreground-channels: 0.12 0.012 250;
+  --primary-foreground: oklch(var(--primary-foreground-channels));
+  --primary-hover: oklch(0.69 0.09 245);
+  --primary-subtle: oklch(0.63 0.09 245 / 0.13);
 
-  /* ------------------------------------------------------------------
-     * Lines
-     * ---------------------------------------------------------------- */
-  --dt-border: 214 18% 88%;
-  --dt-border-strong: 213 18% 50%;
-  --dt-border-subtle: 214 20% 93%;
+  /* Derived lines and tints. */
+  --border-strong-channels: 0.47 0.008 250;
+  --border-strong: oklch(var(--border-strong-channels));
+  --border-subtle-channels: 0.24 0.005 250;
+  --border-subtle: oklch(var(--border-subtle-channels));
+  --destructive-subtle: oklch(0.64 0.2 25 / 0.12);
+  --code-fg: oklch(0.89 0.008 250);
+  --code-bg: oklch(0.1 0.004 250);
+  --code-border: oklch(0.26 0.005 250);
+  --evidence-fg: oklch(0.87 0.008 250);
+  --evidence-bg: oklch(0.11 0.004 250);
 
-  /* ------------------------------------------------------------------
-     * Interactive (Accent) - Teal/cyan inspired by the logo
-     * ---------------------------------------------------------------- */
-  --dt-accent: 188 70% 35%;
-  --dt-accent-hover: 188 75% 30%;
-  --dt-accent-foreground: 210 40% 98%;
-  --dt-accent-subtle: 188 70% 96%;
-  --dt-focus: 188 85% 45%;
-  --dt-focus-ring: 188 85% 45%;
+  /* Severity: the label and the tint are one pair, and the label keeps
+     its contrast on the tint in both themes. */
+  --severity-critical-fg: oklch(0.78 0.14 25);
+  --severity-critical-bg: oklch(0.64 0.2 25 / 0.16);
+  --severity-high-fg: oklch(0.8 0.12 55);
+  --severity-high-bg: oklch(0.7 0.14 55 / 0.16);
+  --severity-medium-fg: oklch(0.84 0.11 82);
+  --severity-medium-bg: oklch(0.72 0.1 72 / 0.16);
+  --severity-low-fg: oklch(0.78 0.09 245);
+  --severity-low-bg: oklch(0.63 0.09 245 / 0.16);
+  --severity-info-fg: oklch(0.78 0.08 205);
+  --severity-info-bg: oklch(0.63 0.07 205 / 0.16);
+  --severity-none-fg: oklch(0.73 0.004 250);
+  --severity-none-bg: oklch(0.19 0.004 250);
 
-  /* ------------------------------------------------------------------
-     * Destructive
-     * ---------------------------------------------------------------- */
-  --dt-destructive: 0 68% 42%;
-  --dt-destructive-foreground: 0 0% 100%;
-  --dt-destructive-subtle: 0 72% 96%;
+  /* Engine and job status. */
+  --status-succeeded-fg: oklch(0.78 0.12 155);
+  --status-succeeded-bg: oklch(0.68 0.1 155 / 0.16);
+  --status-partial-fg: oklch(0.84 0.11 82);
+  --status-partial-bg: oklch(0.72 0.1 72 / 0.16);
+  --status-failed-fg: oklch(0.78 0.14 25);
+  --status-failed-bg: oklch(0.64 0.2 25 / 0.16);
+  --status-running-fg: oklch(0.78 0.09 245);
+  --status-running-bg: oklch(0.63 0.09 245 / 0.16);
+  --status-pending-fg: oklch(0.73 0.004 250);
+  --status-pending-bg: oklch(0.19 0.004 250);
+  --status-skipped-fg: oklch(0.73 0.004 250);
+  --status-skipped-bg: oklch(0.19 0.004 250);
+  --status-unknown-fg: oklch(0.73 0.004 250);
+  --status-unknown-bg: oklch(0.19 0.004 250);
+  --status-timeout-fg: oklch(0.8 0.12 55);
+  --status-timeout-bg: oklch(0.7 0.14 55 / 0.16);
 
-  /* ------------------------------------------------------------------
-     * Severity
-     *
-     * The badge pairs a tinted background with a dark foreground of the
-     * same hue, so the label keeps a contrast ratio above 4.5:1.
-     * ---------------------------------------------------------------- */
-  --dt-severity-critical-fg: 0 68% 32%;
-  --dt-severity-critical-bg: 0 76% 94%;
-  --dt-severity-high-fg: 16 76% 32%;
-  --dt-severity-high-bg: 20 80% 94%;
-  --dt-severity-medium-fg: 32 80% 26%;
-  --dt-severity-medium-bg: 36 84% 93%;
-  --dt-severity-low-fg: 202 70% 28%;
-  --dt-severity-low-bg: 202 76% 94%;
-  --dt-severity-info-fg: 215 66% 32%;
-  --dt-severity-info-bg: 214 76% 94%;
-  --dt-severity-none-fg: 215 12% 35%;
-  --dt-severity-none-bg: 214 18% 93%;
+  /* Provenance: how a piece of evidence came to exist. */
+  --provenance-observed-fg: oklch(0.78 0.12 155);
+  --provenance-observed-bg: oklch(0.68 0.1 155 / 0.16);
+  --provenance-inferred-fg: oklch(0.8 0.1 305);
+  --provenance-inferred-bg: oklch(0.64 0.12 305 / 0.16);
+  --provenance-imported-fg: oklch(0.78 0.09 245);
+  --provenance-imported-bg: oklch(0.63 0.09 245 / 0.16);
+  --provenance-synthetic-fg: oklch(0.8 0.12 55);
+  --provenance-synthetic-bg: oklch(0.7 0.14 55 / 0.16);
+  --provenance-heuristic-fg: oklch(0.84 0.11 82);
+  --provenance-heuristic-bg: oklch(0.72 0.1 72 / 0.16);
 
-  /* ------------------------------------------------------------------
-     * Engine and job status
-     * ---------------------------------------------------------------- */
-  --dt-status-succeeded-fg: 148 62% 20%;
-  --dt-status-succeeded-bg: 146 52% 93%;
-  --dt-status-partial-fg: 32 80% 26%;
-  --dt-status-partial-bg: 36 84% 93%;
-  --dt-status-failed-fg: 0 68% 32%;
-  --dt-status-failed-bg: 0 76% 94%;
-  --dt-status-running-fg: 188 70% 30%;
-  --dt-status-running-bg: 188 76% 94%;
-  --dt-status-pending-fg: 215 12% 34%;
-  --dt-status-pending-bg: 214 18% 93%;
-  --dt-status-skipped-fg: 215 12% 35%;
-  --dt-status-skipped-bg: 214 18% 93%;
-  --dt-status-unknown-fg: 215 12% 35%;
-  --dt-status-unknown-bg: 214 18% 93%;
-  --dt-status-timeout-fg: 16 76% 32%;
-  --dt-status-timeout-bg: 20 80% 94%;
-
-  /* ------------------------------------------------------------------
-     * Provenance: how a piece of evidence came to exist
-     * ---------------------------------------------------------------- */
-  --dt-provenance-observed-fg: 148 62% 20%;
-  --dt-provenance-observed-bg: 146 52% 93%;
-  --dt-provenance-inferred-fg: 265 52% 36%;
-  --dt-provenance-inferred-bg: 265 60% 95%;
-  --dt-provenance-imported-fg: 202 70% 28%;
-  --dt-provenance-imported-bg: 202 76% 94%;
-  --dt-provenance-synthetic-fg: 20 76% 32%;
-  --dt-provenance-synthetic-bg: 22 84% 94%;
-  --dt-provenance-heuristic-fg: 32 80% 26%;
-  --dt-provenance-heuristic-bg: 36 84% 93%;
-
-  /* ------------------------------------------------------------------
-     * Code and evidence panels
-     * ---------------------------------------------------------------- */
-  --dt-code-fg: 220 30% 22%;
-  --dt-code-bg: 210 26% 96.5%;
-  --dt-code-border: 214 20% 90%;
-  --dt-evidence-fg: 220 26% 24%;
-  --dt-evidence-bg: 210 24% 97%;
-
-  /* ------------------------------------------------------------------
-     * Geometry, density and motion
-     * ---------------------------------------------------------------- */
-  --dt-radius-sm: 2px;
-  --dt-radius: 3px;
-  --dt-radius-lg: 4px;
-  --dt-radius-xl: 6px;
-  --dt-row-height: 30px;
-  --dt-row-height-comfortable: 38px;
-  --dt-sidebar-width: 232px;
+  /* Geometry, density and motion. */
+  --dt-radius-sm: calc(var(--radius) - 4px);
+  --dt-radius: calc(var(--radius) - 2px);
+  --dt-radius-lg: var(--radius);
+  --dt-radius-xl: calc(var(--radius) + 4px);
+  --dt-row-height: 34px;
+  --dt-row-height-comfortable: 42px;
+  --dt-sidebar-width: 260px;
   --dt-sidebar-collapsed: 56px;
-  --dt-header-height: 52px;
-  --dt-shadow-overlay: 0 10px 30px -12px hsl(222 30% 20% / 0.35);
-  --dt-shadow-sm: 0 1px 2px 0 hsl(222 30% 20% / 0.05);
-  --dt-shadow: 0 1px 3px 0 hsl(222 30% 20% / 0.1), 0 1px 2px -1px hsl(222 30% 20% / 0.1);
-  --dt-shadow-lg: 0 10px 15px -3px hsl(222 30% 20% / 0.1), 0 4px 6px -4px hsl(222 30% 20% / 0.1);
-  --dt-transition: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --dt-transition-fast: 80ms cubic-bezier(0.4, 0, 0.2, 1);
+  --dt-header-height: 64px;
+  --dt-shadow-overlay: 0 10px 30px -12px oklch(0 0 0 / 0.45);
+  --dt-shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  --dt-shadow: 0 1px 3px 0 oklch(0 0 0 / 0.24),
+    0 1px 2px -1px oklch(0 0 0 / 0.2);
+  --dt-shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.24),
+    0 4px 6px -4px oklch(0 0 0 / 0.2);
+  --dt-transition: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  --dt-transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: dark;
 }
 
 /*
-   * The dark theme is not a second design. It is the same tokens with the
-   * surfaces inverted, and it exists because a forensic workstation is
-   * often a dim room. It is opt-in and it changes no meaning: a severity
-   * is a severity in both.
-   */
-.dark {
-  --dt-background: 222 24% 8%;
-  --dt-surface: 222 22% 11%;
-  --dt-surface-raised: 222 20% 14%;
-  --dt-surface-sunken: 222 26% 6%;
-  --dt-surface-muted: 222 20% 15%;
-  --dt-surface-hover: 222 19% 18%;
-  --dt-surface-selected: 188 40% 18%;
+ * The light appearance.
+ *
+ * It is not a second design: it is the same token structure with the
+ * surfaces inverted. The sidebar stays black in both themes, because the
+ * reference treats it as fixed workspace chrome rather than a themed
+ * surface.
+ */
+.light {
+  --background-channels: 0.985 0.002 250;
+  --foreground-channels: 0.18 0.01 250;
+  --card-channels: 1 0 0;
+  --card-foreground-channels: 0.18 0.01 250;
+  --popover-channels: 1 0 0;
+  --popover-foreground-channels: 0.18 0.01 250;
+  --secondary-channels: 0.955 0.004 250;
+  --secondary-foreground-channels: 0.24 0.01 250;
+  --muted-channels: 0.96 0.003 250;
+  --muted-foreground-channels: 0.43 0.008 250;
+  --accent-channels: 0.94 0.004 250;
+  --accent-foreground-channels: 0.2 0.01 250;
+  --destructive-channels: 0.5 0.18 25;
+  --destructive-foreground-channels: 0.99 0 0;
+  --border-channels: 0.89 0.006 250;
+  --input-channels: 0.94 0.004 250;
+  --ring-channels: 0.48 0.11 245;
+  --chart-1-channels: 0.5 0.11 245;
+  --chart-2-channels: 0.48 0.1 155;
+  --chart-3-channels: 0.52 0.12 28;
+  --chart-4-channels: 0.53 0.11 72;
+  --chart-5-channels: 0.48 0.08 205;
+  --sidebar-channels: 0.07 0.008 250;
+  --sidebar-foreground-channels: 0.94 0.008 250;
+  --sidebar-primary-channels: 0.63 0.09 245;
+  --sidebar-primary-foreground-channels: 0.98 0.004 250;
+  --sidebar-accent-channels: 0.18 0.014 250;
+  --sidebar-accent-foreground-channels: 0.95 0.008 250;
+  --sidebar-border-channels: 0.28 0.018 250;
+  --sidebar-ring-channels: 0.67 0.09 245;
 
-  --dt-foreground: 210 18% 93%;
-  --dt-foreground-muted: 214 12% 64%;
-  --dt-foreground-subtle: 214 11% 54%;
-  --dt-foreground-inverted: 222 24% 9%;
+  --surface-elevated: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.003 250);
+  --success-channels: 0.45 0.1 155;
+  --warning-channels: 0.48 0.11 72;
+  --info-channels: 0.46 0.1 245;
 
-  --dt-nav: 222 26% 6%;
-  --dt-nav-raised: 222 24% 10%;
-  --dt-nav-foreground: 210 16% 88%;
-  --dt-nav-foreground-muted: 214 12% 58%;
-  --dt-nav-border: 222 20% 17%;
+  --primary-channels: 0.48 0.11 245;
+  --primary-foreground-channels: 0.99 0.002 250;
+  --primary-hover: oklch(0.43 0.12 245);
+  --primary-subtle: oklch(0.48 0.11 245 / 0.1);
 
-  --dt-border: 222 16% 23%;
-  --dt-border-strong: 222 12% 40%;
-  --dt-border-subtle: 222 18% 18%;
+  --border-strong-channels: 0.64 0.008 250;
+  --border-subtle-channels: 0.93 0.004 250;
+  --destructive-subtle: oklch(0.5 0.18 25 / 0.08);
+  --code-fg: oklch(0.26 0.01 250);
+  --code-bg: oklch(0.965 0.003 250);
+  --code-border: oklch(0.9 0.005 250);
+  --evidence-fg: oklch(0.28 0.01 250);
+  --evidence-bg: oklch(0.97 0.003 250);
 
-  --dt-accent: 188 75% 60%;
-  --dt-accent-hover: 188 80% 68%;
-  --dt-accent-foreground: 222 30% 8%;
-  --dt-accent-subtle: 188 40% 14%;
-  --dt-focus: 188 90% 64%;
-  --dt-focus-ring: 188 90% 64%;
+  --severity-critical-fg: oklch(0.44 0.17 25);
+  --severity-critical-bg: oklch(0.5 0.18 25 / 0.09);
+  --severity-high-fg: oklch(0.47 0.13 55);
+  --severity-high-bg: oklch(0.6 0.14 55 / 0.1);
+  --severity-medium-fg: oklch(0.46 0.11 72);
+  --severity-medium-bg: oklch(0.7 0.12 82 / 0.14);
+  --severity-low-fg: oklch(0.42 0.1 245);
+  --severity-low-bg: oklch(0.55 0.1 245 / 0.09);
+  --severity-info-fg: oklch(0.42 0.08 205);
+  --severity-info-bg: oklch(0.55 0.07 205 / 0.09);
+  --severity-none-fg: oklch(0.43 0.008 250);
+  --severity-none-bg: oklch(0.94 0.004 250);
 
-  --dt-destructive: 0 62% 58%;
-  --dt-destructive-foreground: 222 40% 6%;
-  --dt-destructive-subtle: 0 30% 18%;
+  --status-succeeded-fg: oklch(0.4 0.1 155);
+  --status-succeeded-bg: oklch(0.55 0.1 155 / 0.1);
+  --status-partial-fg: oklch(0.45 0.11 72);
+  --status-partial-bg: oklch(0.7 0.12 82 / 0.13);
+  --status-failed-fg: oklch(0.44 0.17 25);
+  --status-failed-bg: oklch(0.5 0.18 25 / 0.09);
+  --status-running-fg: oklch(0.42 0.1 245);
+  --status-running-bg: oklch(0.55 0.1 245 / 0.09);
+  --status-pending-fg: oklch(0.43 0.008 250);
+  --status-pending-bg: oklch(0.94 0.004 250);
+  --status-skipped-fg: oklch(0.43 0.008 250);
+  --status-skipped-bg: oklch(0.94 0.004 250);
+  --status-unknown-fg: oklch(0.43 0.008 250);
+  --status-unknown-bg: oklch(0.94 0.004 250);
+  --status-timeout-fg: oklch(0.47 0.13 55);
+  --status-timeout-bg: oklch(0.6 0.14 55 / 0.1);
 
-  --dt-severity-critical-fg: 0 76% 72%;
-  --dt-severity-critical-bg: 0 32% 18%;
-  --dt-severity-high-fg: 22 82% 66%;
-  --dt-severity-high-bg: 20 34% 18%;
-  --dt-severity-medium-fg: 38 84% 66%;
-  --dt-severity-medium-bg: 36 34% 18%;
-  --dt-severity-low-fg: 202 74% 70%;
-  --dt-severity-low-bg: 202 34% 18%;
-  --dt-severity-info-fg: 213 80% 76%;
-  --dt-severity-info-bg: 213 36% 20%;
-  --dt-severity-none-fg: 214 12% 64%;
-  --dt-severity-none-bg: 222 18% 20%;
+  --provenance-observed-fg: oklch(0.4 0.1 155);
+  --provenance-observed-bg: oklch(0.55 0.1 155 / 0.1);
+  --provenance-inferred-fg: oklch(0.44 0.12 305);
+  --provenance-inferred-bg: oklch(0.55 0.12 305 / 0.09);
+  --provenance-imported-fg: oklch(0.42 0.1 245);
+  --provenance-imported-bg: oklch(0.55 0.1 245 / 0.09);
+  --provenance-synthetic-fg: oklch(0.47 0.13 55);
+  --provenance-synthetic-bg: oklch(0.6 0.14 55 / 0.1);
+  --provenance-heuristic-fg: oklch(0.45 0.11 72);
+  --provenance-heuristic-bg: oklch(0.7 0.12 82 / 0.13);
 
-  --dt-status-succeeded-fg: 146 56% 66%;
-  --dt-status-succeeded-bg: 146 30% 16%;
-  --dt-status-partial-fg: 38 84% 66%;
-  --dt-status-partial-bg: 36 34% 18%;
-  --dt-status-failed-fg: 0 76% 70%;
-  --dt-status-failed-bg: 0 32% 18%;
-  --dt-status-running-fg: 188 80% 74%;
-  --dt-status-running-bg: 188 36% 20%;
-  --dt-status-pending-fg: 214 12% 64%;
-  --dt-status-pending-bg: 222 18% 20%;
-  --dt-status-skipped-fg: 214 12% 64%;
-  --dt-status-skipped-bg: 222 18% 20%;
-  --dt-status-unknown-fg: 214 12% 64%;
-  --dt-status-unknown-bg: 222 18% 20%;
-  --dt-status-timeout-fg: 22 82% 66%;
-  --dt-status-timeout-bg: 20 34% 18%;
+  --dt-shadow-overlay: 0 10px 30px -12px hsl(222 30% 20% / 0.25);
+  --dt-shadow-sm: 0 1px 2px 0 hsl(222 30% 20% / 0.05);
+  --dt-shadow: 0 1px 3px 0 hsl(222 30% 20% / 0.1),
+    0 1px 2px -1px hsl(222 30% 20% / 0.1);
+  --dt-shadow-lg: 0 10px 15px -3px hsl(222 30% 20% / 0.1),
+    0 4px 6px -4px hsl(222 30% 20% / 0.1);
 
-  --dt-provenance-observed-fg: 146 56% 66%;
-  --dt-provenance-observed-bg: 146 30% 16%;
-  --dt-provenance-inferred-fg: 265 70% 76%;
-  --dt-provenance-inferred-bg: 265 30% 20%;
-  --dt-provenance-imported-fg: 202 74% 70%;
-  --dt-provenance-imported-bg: 202 34% 18%;
-  --dt-provenance-synthetic-fg: 22 82% 66%;
-  --dt-provenance-synthetic-bg: 20 34% 18%;
-  --dt-provenance-heuristic-fg: 38 84% 66%;
-  --dt-provenance-heuristic-bg: 36 34% 18%;
-
-  --dt-code-fg: 210 22% 87%;
-  --dt-code-bg: 222 22% 14%;
-  --dt-code-border: 222 18% 23%;
-  --dt-evidence-fg: 210 20% 85%;
-  --dt-evidence-bg: 222 22% 12%;
+  color-scheme: light;
 }

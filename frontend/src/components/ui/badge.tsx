@@ -1,23 +1,35 @@
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "@/lib/utils";
 
 /**
- * The badge.
+ * The badge primitive, ported from the Stitch export.
  *
- * A badge is never the only carrier of a meaning: the label text is the
- * meaning, and the colour is a reinforcement. `variant` therefore names
- * *what the badge is about* (severity, status, provenance) and never
- * "green" or "red".
+ * The reference variants are the first four. The production status,
+ * severity and provenance variants are kept on the same component and
+ * expressed with the reference's tinted-background / coloured-label
+ * pattern, so an existing forensic screen keeps its meaning without
+ * introducing a second badge.
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide whitespace-nowrap",
+  "inline-flex items-center justify-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] transition-[color,box-shadow] overflow-hidden",
   {
     variants: {
       variant: {
-        neutral: "border-border bg-surface-muted text-muted-foreground",
-        accent: "border-transparent bg-primary-subtle text-primary",
-        outline: "border-line-strong bg-transparent text-foreground",
+        default:
+          "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
+        secondary:
+          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
+        destructive:
+          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 dark:bg-destructive/60",
+        outline:
+          "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+
+        /* Production semantic variants. */
+        neutral: "border-transparent bg-muted text-muted-foreground",
+        accent: "border-transparent bg-primary/10 text-primary",
         severityCritical:
           "border-transparent bg-severity-critical-bg text-severity-critical-fg",
         severityHigh:
@@ -59,18 +71,26 @@ const badgeVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "neutral",
+      variant: "default",
     },
   },
 );
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  asChild?: boolean;
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, asChild = false, ...props }: BadgeProps) {
+  const Comp = asChild ? Slot : "span";
+
   return (
-    <span className={cn(badgeVariants({ variant }), className)} {...props} />
+    <Comp
+      data-slot="badge"
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    />
   );
 }
 

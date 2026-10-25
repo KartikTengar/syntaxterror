@@ -5,11 +5,10 @@
 @layer base {
   * {
     @apply border-border;
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 
   html {
-    /* The interface is dense on purpose. A forensic table that scrolls
-       diagonally is a table nobody reads. */
     -webkit-text-size-adjust: 100%;
   }
 
@@ -18,23 +17,21 @@
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
-    font-variant-numeric: tabular-nums;
   }
 
-  /* The focus ring is always visible and always the same. A focus style
-     that depends on the browser default disappears on a dark surface and
-     on a coloured button. */
+  /* The focus ring is always visible and always the same. The reference
+     paints it as an outline rather than a ring so it survives on every
+     surface, including the black navigation rail. */
   :focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-1 ring-offset-background;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   ::selection {
-    background-color: hsl(var(--dt-accent-subtle));
-    color: hsl(var(--dt-foreground));
+    background-color: var(--primary-subtle);
+    color: var(--foreground);
   }
 
-  /* Honour the operating system's motion preference. Nothing in this
-     interface depends on motion to be understood, so it is all removed. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -47,29 +44,82 @@
   }
 }
 
+/* Custom scrollbar, exactly as the reference draws it. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(0.3 0.018 250);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.42 0.02 250);
+}
+
+/* Smooth transitions and softer interactive edges. */
+* {
+  scroll-behavior: smooth;
+}
+
+button,
+input,
+textarea,
+select,
+[role="button"] {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+button:active,
+[role="button"]:active {
+  transform: translateY(1px);
+}
+
+hr,
+.border-t,
+.border-b,
+.border-l,
+.border-r {
+  border-color: color-mix(in oklab, var(--border) 72%, transparent);
+}
+
 @layer components {
   /* The dense table: the workhorse of the analyst interface. A sticky
      header keeps the column names in view when the analyst scrolls a
-     thousand-row finding list, and the row height is a token so the
-     density is decided in one place. */
+     thousand-row finding list. */
   .dt-table {
     @apply w-full border-collapse text-sm;
   }
 
   .dt-table thead th {
-    @apply sticky top-0 z-10 border-b border-line-strong bg-surface-muted px-3 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+    @apply sticky top-0 z-10 border-b border-border bg-muted px-3 py-2 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground;
   }
 
   .dt-table tbody td {
-    @apply border-b border-line-subtle px-3 py-1.5 align-middle;
+    @apply border-b border-border/60 px-3 py-2 align-middle;
+  }
+
+  .dt-table tbody tr:last-child td {
+    @apply border-b-0;
   }
 
   .dt-table tbody tr:hover {
-    @apply bg-surface-hover;
+    @apply bg-muted/40;
   }
 
   .dt-table tbody tr[data-selected="true"] {
-    @apply bg-surface-selected;
+    @apply bg-muted;
   }
 
   /* The mono treatment for anything an analyst might compare character by
@@ -79,18 +129,18 @@
   }
 
   .dt-evidence-panel {
-    @apply rounded border border-code-border bg-code-bg p-3 font-mono text-[0.8125rem] leading-relaxed text-code;
+    @apply rounded-lg border border-code-border bg-code-bg p-3 font-mono text-[0.8125rem] leading-relaxed text-code;
   }
 
   .dt-focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
 }
 
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--dt-border-strong)) hsl(var(--dt-surface-muted));
+    scrollbar-color: var(--border-strong) var(--muted);
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -99,16 +149,14 @@
   }
 
   .scrollbar-thin::-webkit-scrollbar-track {
-    background: hsl(var(--dt-surface-muted));
+    background: var(--muted);
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--dt-border-strong));
-    border-radius: 2px;
+    background-color: var(--border-strong);
+    border-radius: 999px;
   }
 
-  /* Screen-reader-only text: the label that a sighted analyst does not
-     need but a screen-reader user does. */
   .sr-only-focusable:not(:focus):not(:focus-within) {
     position: absolute;
     width: 1px;
@@ -120,4 +168,117 @@
     white-space: nowrap;
     border-width: 0;
   }
+}
+
+/* The reference animation utilities. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    oklch(0.95 0.005 85) 25%,
+    oklch(0.92 0.005 85) 50%,
+    oklch(0.95 0.005 85) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.stagger-1 {
+  animation-delay: 0.05s;
+}
+.stagger-2 {
+  animation-delay: 0.1s;
+}
+.stagger-3 {
+  animation-delay: 0.15s;
+}
+.stagger-4 {
+  animation-delay: 0.2s;
+}
+.stagger-5 {
+  animation-delay: 0.25s;
+}
+.stagger-6 {
+  animation-delay: 0.3s;
+}
+.stagger-7 {
+  animation-delay: 0.35s;
+}
+.stagger-8 {
+  animation-delay: 0.4s;
+}
+
+.card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px -12px oklch(0.3 0.02 60 / 0.15);
 }

@@ -202,7 +202,8 @@ export default function CasesPage() {
               <>
                 <Table className="table-fixed">
                   <caption className="sr-only">
-                    The cases you may reach, one page of the API&rsquo;s listing.
+                    The cases you may reach, one page of the API&rsquo;s
+                    listing.
                   </caption>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">

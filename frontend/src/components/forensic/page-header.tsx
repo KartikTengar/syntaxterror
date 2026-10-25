@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 /**
  * The page header.
  *
- * Every page starts with the same three things: what the page is, what
- * it is about, and — where the API supplies one — the identifier of the
- * thing it is about. An analyst reading a screenshot of the page should
- * be able to tell which case it belongs to.
+ * It is the main card's header in the reference composition: the page
+ * title, a one-line description of what the page is for, and the actions
+ * that belong to it. The reference calls this the main-content header;
+ * production keeps the same element at the top of every page so that a
+ * page rendered on its own (and in its tests) still has its title.
  */
 export function PageHeader({
   title,
@@ -24,23 +25,23 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div
+    <header
       className={cn(
-        "flex flex-wrap items-start justify-between gap-3 border-b border-border bg-surface px-4 py-3",
+        "flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border bg-card px-6 py-3",
         className,
       )}
     >
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-base font-semibold tracking-tight text-foreground">
+      <div className="min-w-0">
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {description ? (
-          <div className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          <div className="mt-0.5 line-clamp-2 max-w-3xl text-sm leading-snug text-muted-foreground">
             {description}
           </div>
         ) : null}
         {context ? (
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             {context}
           </div>
         ) : null}
@@ -50,11 +51,14 @@ export function PageHeader({
           {actions}
         </div>
       ) : null}
-    </div>
+    </header>
   );
 }
 
-/** The body of a page: a consistent gutter and a maximum reading width. */
+/**
+ * The body of a page: the main card's scroll region and the reference's
+ * 24px gutter.
+ */
 export function PageBody({
   children,
   className,
@@ -64,7 +68,10 @@ export function PageBody({
 }) {
   return (
     <div
-      className={cn("mx-auto w-full max-w-[1600px] space-y-4 p-4", className)}
+      className={cn(
+        "min-h-0 w-full flex-1 space-y-5 overflow-y-auto p-6",
+        className,
+      )}
     >
       {children}
     </div>
@@ -74,8 +81,9 @@ export function PageBody({
 /**
  * The section heading.
  *
- * The `<h2>` is real: the page has a hierarchy, and a screen reader
- * user navigates by it.
+ * The `<h2>` is real: the page has a hierarchy, and a screen reader user
+ * navigates by it. The treatment matches the reference's small uppercase
+ * labels rather than competing with the card titles.
  */
 export function SectionHeading({
   children,

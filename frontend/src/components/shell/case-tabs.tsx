@@ -80,9 +80,9 @@ export function CaseTabBar({ caseId }: { caseId: string }) {
   return (
     <nav
       aria-label="Case sections"
-      className="overflow-x-auto border-b border-border bg-surface scrollbar-thin"
+      className="overflow-x-auto border-b border-border bg-card scrollbar-thin"
     >
-      <ul className="flex min-w-max items-center gap-0 px-2">
+      <ul className="flex min-w-max items-center gap-0 px-4">
         {tabs.map((tab) => {
           const current = pathname === tab.href;
           return (

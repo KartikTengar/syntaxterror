@@ -3,6 +3,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/errors";
+import { ThemeProvider } from "@/components/theme-provider";
 
 /**
  * The query client.
@@ -46,5 +47,9 @@ export function makeQueryClient(): QueryClient {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(makeQueryClient);
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </QueryClientProvider>
+  );
 }
