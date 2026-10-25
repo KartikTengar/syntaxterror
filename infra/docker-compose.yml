@@ -132,18 +132,60 @@ services:
       - INTEL_URLHAUS_API_KEY=${INTEL_URLHAUS_API_KEY:-}
       - INTEL_URLHAUS_API_KEY_FILE=${INTEL_URLHAUS_API_KEY_FILE:-}
       - YARA_MAX_RULES_BYTES=${YARA_MAX_RULES_BYTES:-2097152}
-      # AI brief (Phase 13). Off by default. A local Ollama must be reachable
-      # from the API container; set AI_PROVIDER_BASE_URL to that address.
+      # AI brief and AI assessment (Phase 13 / ADR-010 / ADR-023). Off by
+      # default. Every non-local endpoint also needs EXTERNAL_CALLS_ENABLED,
+      # AI_EXTERNAL_PROVIDER_ENABLED and per-request consent. For the compose
+      # Ollama service, set OLLAMA_BASE_URL=http://ollama:11434/v1 and enable
+      # the "ai" profile.
       - AI_BRIEF_ENABLED=${AI_BRIEF_ENABLED:-false}
       - AI_PROVIDER=${AI_PROVIDER:-ollama}
       - AI_PROVIDER_BASE_URL=${AI_PROVIDER_BASE_URL:-http://127.0.0.1:11434}
       - AI_PROVIDER_MODEL=${AI_PROVIDER_MODEL:-llama3.1:8b}
       - AI_PROVIDER_API_KEY=${AI_PROVIDER_API_KEY:-}
+      - AI_PROVIDER_API_KEY_FILE=${AI_PROVIDER_API_KEY_FILE:-}
       - AI_EXTERNAL_PROVIDER_ENABLED=${AI_EXTERNAL_PROVIDER_ENABLED:-false}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-}
+      - OLLAMA_API_KEY=${OLLAMA_API_KEY:-ollama}
+      - OLLAMA_API_KEY_FILE=${OLLAMA_API_KEY_FILE:-}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+      - OPENAI_COMPATIBLE_BASE_URL=${OPENAI_COMPATIBLE_BASE_URL:-}
+      - OPENAI_COMPATIBLE_API_KEY=${OPENAI_COMPATIBLE_API_KEY:-}
+      - OPENAI_COMPATIBLE_API_KEY_FILE=${OPENAI_COMPATIBLE_API_KEY_FILE:-}
+      - OPENAI_COMPATIBLE_MODEL=${OPENAI_COMPATIBLE_MODEL:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_API_KEY_FILE=${OPENROUTER_API_KEY_FILE:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
+      - NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY:-}
+      - NVIDIA_API_KEY_FILE=${NVIDIA_API_KEY_FILE:-}
+      - NVIDIA_MODEL=${NVIDIA_MODEL:-}
+      - NVIDIA_THINKING_MODE=${NVIDIA_THINKING_MODE:-disabled}
+      - GROQ_BASE_URL=${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_API_KEY_FILE=${GROQ_API_KEY_FILE:-}
+      - GROQ_MODEL=${GROQ_MODEL:-}
+      - AI_MODE=${AI_MODE:-fast}
+      - AI_FAST_PROVIDER=${AI_FAST_PROVIDER:-}
+      - AI_FAST_MODEL=${AI_FAST_MODEL:-}
+      - AI_FAST_TIMEOUT_SECONDS=${AI_FAST_TIMEOUT_SECONDS:-90}
+      - AI_QUALITY_PROVIDER=${AI_QUALITY_PROVIDER:-}
+      - AI_QUALITY_MODEL=${AI_QUALITY_MODEL:-}
+      - AI_QUALITY_TIMEOUT_SECONDS=${AI_QUALITY_TIMEOUT_SECONDS:-180}
+      - AI_TIMEOUT_SECONDS=${AI_TIMEOUT_SECONDS:-60}
+      - AI_MAX_RETRIES=${AI_MAX_RETRIES:-1}
+      - AI_REASONING_EFFORT=${AI_REASONING_EFFORT:-}
       - AI_BRIEF_TIMEOUT_SECONDS=${AI_BRIEF_TIMEOUT_SECONDS:-60}
       - AI_BRIEF_MAX_FINDINGS=${AI_BRIEF_MAX_FINDINGS:-40}
       - AI_BRIEF_MAX_CONTEXT_BYTES=${AI_BRIEF_MAX_CONTEXT_BYTES:-200000}
       - AI_BRIEF_MAX_CLAIMS=${AI_BRIEF_MAX_CLAIMS:-50}
+      - AI_ASSESSMENT_TIMEOUT_SECONDS=${AI_ASSESSMENT_TIMEOUT_SECONDS:-120}
+      - AI_ASSESSMENT_MAX_FINDINGS=${AI_ASSESSMENT_MAX_FINDINGS:-40}
+      - AI_ASSESSMENT_MAX_CONTEXT_BYTES=${AI_ASSESSMENT_MAX_CONTEXT_BYTES:-200000}
+      - AI_ASSESSMENT_MAX_STATEMENTS=${AI_ASSESSMENT_MAX_STATEMENTS:-60}
+      - AI_HEALTH_PROBE_TIMEOUT_SECONDS=${AI_HEALTH_PROBE_TIMEOUT_SECONDS:-15}
+      - AI_HEALTH_CACHE_SECONDS=${AI_HEALTH_CACHE_SECONDS:-30}
+      - AI_HEALTH_ERROR_CACHE_SECONDS=${AI_HEALTH_ERROR_CACHE_SECONDS:-5}
       - PACKAGE_MAX_ARTIFACTS=${PACKAGE_MAX_ARTIFACTS:-1000}
       - PACKAGE_MAX_BYTES=${PACKAGE_MAX_BYTES:-536870912}
       - PACKAGE_MAX_FILES=${PACKAGE_MAX_FILES:-2000}
@@ -292,6 +334,24 @@ services:
       - redis_password
       - worker_api_token
 
+  # Local LLM, opt-in. It is attached only to the internal network: it has no
+  # published port and no route to the internet. An operator who needs to pull
+  # a model must provide it deliberately (see docs/decisions/ADR-023).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: '8G'
+
   frontend:
     build:
       context: ../frontend
@@ -306,6 +366,10 @@ services:
       # receives it (ADR-015). Leave it unset for a hosted arrangement,
       # where the analyst signs in with their own key.
       - DROIDTRACE_API_KEY=${DROIDTRACE_API_KEY:-}
+      # 64 hex characters. The frontend refuses to issue a session cookie
+      # without it in production, so a compose deployment cannot sign in
+      # unless this is passed through.
+      - DROIDTRACE_SESSION_SECRET=${DROIDTRACE_SESSION_SECRET:-}
     ports:
       - "3000:3000"
     depends_on:
@@ -337,6 +401,7 @@ volumes:
   redis_data:
   minio_data:
   backup_data:
+  ollama_data:
 
 networks:
   internal:
