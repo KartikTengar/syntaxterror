@@ -71,3 +71,5 @@ Thumbs.db
 # Environment overrides used for local CI simulation
 infra/docker-compose.override.yml
 worker/tests/fixtures/zip_inventory/
+.vercel
+.env*
