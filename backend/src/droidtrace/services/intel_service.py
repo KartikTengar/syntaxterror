@@ -716,6 +716,11 @@ async def lookup(
     if provider not in SUPPORTED_PROVIDERS:
         raise ResourceNotFoundError(f"Unknown intelligence provider {provider!r}.")
     config = await db.get(IntelProviderConfig, provider)
+    if config and query_type.strip().lower() not in config.supported_query_types:
+        raise IntelLookupError(
+            f"Provider {provider!r} does not support query type {query_type!r}. "
+            f"Supported types: {config.supported_query_types}"
+        )
     canonical, digest = _normalize_query(query_type, value)
     query_type = query_type.strip().lower()
     cache_context = _cache_context(case_id, provider, query_type, digest)
@@ -799,7 +804,7 @@ async def lookup(
                 cache_hit=True,
                 stale=True,
                 expires_at=cache.expires_at if cache else None,
-                detail=blocker,
+                detail=f"{blocker} Showing the last cached answer.",
                 provider_version=cache.provider_version if cache else "unknown",
             )
         await _record_query(

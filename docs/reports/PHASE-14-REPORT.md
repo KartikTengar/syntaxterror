@@ -1,13 +1,29 @@
 # Phase 14 — Threat Intelligence and Data Lifecycle
 
 - **Phase:** P14
-- **Date:** 2026-10-23 (offline closure audit 2026-10-25)
-- **Status:** **PARTIAL (closure withheld)** — the Phase 14 implementation and the 2026-10-25 offline closure audit are complete; every applicable offline acceptance criterion has executed evidence. The conditional full-binary item is N/A because no such capability exists. Closure is still withheld because no live provider credential/call was available and the project's phase-order rule still has Phase 13 at PARTIAL. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
+- **Date:** 2026-10-23 (offline closure audit 2026-10-25; live-provider closure 2026-10-26)
+- **Status:** **PASS** — Phase 14's implementation, offline acceptance criteria and live-provider gate have executed evidence. The owner explicitly waived the project phase-order dependency on Phase 13 on 2026-10-26; Phase 13 itself remains **PARTIAL** and is not claimed closed. The conditional full-binary item is N/A because no such capability exists. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
 
-> **Reconciliation note (2026-10-24).** The live-provider and Phase 13 blockers
-> are unchanged. The “no hosted CI / no Git repository” statements later in the
-> report are historical; GitHub Actions now runs. The 2026-10-24 gate counts in
-> this note are historical; current counts are in §4.1.
+> **2026-10-26 live-provider closure.** The temporary abuse.ch Auth-Key supplied
+> by the owner was used in process environment variables and in the gitignored
+> `backend/.env` during the live setup. It was never committed; the final
+> hygiene pass removed it from `backend/.env`, set `THREAT_INTEL_ENABLED=false`
+> and cleared the provider/cache values there. No key was placed in
+> `infra/secrets/`, a tracked file or a log. Live MalwareBazaar and URLhaus
+> calls passed, including cache write/read, stale fallback, purge, consent,
+> query-history and HTTP-status checks. The running Compose API was rebuilt and
+> exercised end to end over HTTP with the same key; provider rows were returned
+> to disabled and the container was recreated with `THREAT_INTEL_ENABLED=false`
+> and no provider/cache key after the run. The live run found and fixed two
+> schema/semantics defects: URLhaus returns a flat URL record (not nested under
+> `url_info`) and rejects IPv6 host lookups with `invalid_host`. IPv6 is no
+> longer advertised by URLhaus, and a provider format rejection is an error,
+> not a miss. Migration `c2d3e4f5a6b7` corrects existing provider rows.
+
+> **Reconciliation note (2026-10-24).** The “no hosted CI / no Git repository”
+> statements later in the report are historical; GitHub Actions now runs. The
+> 2026-10-24 gate counts in this note are historical; current counts are in
+> §4.1a and §4.3.
 
 > **2026-10-25 offline closure audit.** The audit found and fixed a set of
 > concrete defects that the implementation tests did not exercise: invalid URL
@@ -23,8 +39,9 @@
 > claim; MalwareBazaar success without a hash invented the queried hash; and
 > provider bodies were fully downloaded before the size limit was checked.
 > Provider availability also now includes the required cache-encryption key.
-> The focused suite grew from 31 to **42 tests**; current gates are in §4.1.
-> Live providers remain **UNVERIFIED** and Phase 13 remains **PARTIAL**.
+> The focused suite grew from 31 to **42 tests** at that audit. Live providers
+> were subsequently verified on **2026-10-26**; see §4.3. Phase 13 remains
+> PARTIAL, with the owner's explicit sequencing waiver recorded in §8.4.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md)
 - **Decisions:** [ADR-018](../decisions/ADR-018-offline-first-threat-intelligence.md), [ADR-019](../decisions/ADR-019-yara-pack-lifecycle.md)
 
@@ -35,21 +52,21 @@
 Phase 14 is implemented end to end:
 
 - A bounded **offline STIX 2.1 importer** stores versioned, licensed indicator snapshots and matches them against the case's latest indicator graph without any network access.
-- **MalwareBazaar** (SHA-256) and **URLhaus** (URL/domain) lookups use fixed endpoints, send only the canonical indicator, require two deployment switches plus per-request consent and a reference, and return the full state vocabulary rather than a boolean.
+- **MalwareBazaar** (SHA-256) and **URLhaus** (URL/domain/IPv4) lookups use fixed endpoints, send only the canonical indicator, require two deployment switches plus per-request consent and a reference, and return the full state vocabulary rather than a boolean. Both providers were exercised live on 2026-10-26.
 - Provider responses are cached **per case** with AES-256-GCM and bounded TTL. A provider outage/rate limit uses the last answer as `stale`; with no cache it is `error`/`rate_limited`. Neither becomes a miss.
 - **YARA packs** are versioned, admin-published rule text stored by the API. The API never imports or compiles YARA. The worker fetches the active pack through its authenticated internal channel, verifies the digest, compiles with `includes=False` in the supervised process, and scans. No active pack is stated as `unsupported_capability`, not a clean scan.
 - **Retention preview/run**, legal hold, permanent deletion with durable tombstones, shared-byte preservation, tombstone-aware backup restore and a case intelligence export are implemented. Provider cache/query rows cascade with their case; case-owned artifacts (including exported PDFs/packages) follow the artifact deletion path, and the saved JSON report row cascades with the case.
 - The frontend Intelligence tab exposes offline matches, snapshots, provider policy, consented lookup, query history, YARA packs, the export and lifecycle controls. Admin actions are visibly disabled with a reason when the caller lacks the role.
 
-### 1.1 Why the phase status is PARTIAL, not PASS
+### 1.1 Why the phase status is PASS
 
 Three things are true at once:
 
 1. **Every applicable Phase 14 acceptance checkbox has executed evidence** (§8); the conditional full-binary item is N/A. Core analysis does not depend on external providers; the lookup body contains no sample bytes; the outcome states are distinct; deletion/backup rules are tested; provider metadata is recorded.
-2. **No live provider call was possible.** There are no MalwareBazaar/URLhaus credentials in this environment and no approved egress. The adapters were exercised with deterministic fake HTTP transports that assert the exact fixed URL, credential header and request body. Live provider terms, schema drift, real latency and real rate limiting are **unverified**.
-3. **Phase 13 is still PARTIAL.** Its closure audit explicitly says Phase 14 should not close before Phase 13's live-model and human-review gates. Those gates are unrelated to Phase 14 and were not reopened. The Phase 14 plan itself lists only Phase 2 + Phase 11 as prerequisites, both accepted; this report therefore distinguishes **implementation complete** from **project closure gate**.
+2. **Live provider calls were made and recorded.** On 2026-10-26 a temporary abuse.ch Auth-Key was supplied through process environment variables. Thirteen live tests passed against the real MalwareBazaar and URLhaus APIs, and the rebuilt Compose API was exercised over HTTP: hit, cache hit, URL/host lookup, IPv6 rejection, query history, cache purge and provider disablement. The gitignored `backend/.env` also held the key during setup; it was never committed, and the final hygiene pass removed the key and disabled threat intel in that file. The live run found and fixed URLhaus flat-response parsing and the incorrect IPv6 capability claim.
+3. **Phase 13 is still PARTIAL, but the owner explicitly waived the sequencing dependency for Phase 14 on 2026-10-26.** The Phase 14 plan itself lists only Phase 2 + Phase 11 as prerequisites, both accepted. The waiver closes Phase 14 only; it does not close Phase 13, whose 8 human claim reviews remain pending. The waiver is recorded in §8.4 and is not a claim that Phase 13 passed.
 
-Phase 14 therefore remains **PARTIAL**. It can be reclassified as PASS only when **both** outstanding gates are satisfied: (a) an authorized live lookup per provider is recorded without sample bytes, and (b) Phase 13 is closed or explicitly waived by the owner. A Phase 13 waiver alone does not supply live-provider evidence, and a live call alone does not close the phase-order gate. This report does not silently waive either gate.
+Phase 14 is therefore **PASS** on its own plan gates and on live-provider evidence, with the project-level Phase 13 dependency explicitly waived by the owner. The report does not silently waive any gate.
 
 ---
 
@@ -74,8 +91,9 @@ Phase 14 therefore remains **PARTIAL**. It can be reclassified as PASS only when
 ### 2.2 Fixed-endpoint providers, consent and encrypted cache
 
 - `intel_providers.py` supports exactly two providers. Endpoints are constants; the caller cannot provide a URL, path or query template. There is no plug-in registry, no upload, no redirect following and no binary field.
-- MalwareBazaar is POSTed `query=get_info&hash=<sha256>` with `Auth-Key`. URLhaus is POSTed `url=<value>` or `host=<value>`. The response summary is a fixed, bounded projection (family, tags, file type/times for MalwareBazaar; host/URL status, tags, payload hashes, blacklists for URLhaus). The full third-party document is not retained.
-- Timeouts, maximum response bytes, HTTP status handling and provider-status mapping are bounded. The response body is **streamed and counted as it arrives**; a lying `Content-Length` cannot force an over-limit body to be retained, and a body over `INTEL_PROVIDER_MAX_RESPONSE_BYTES` (1 MiB) is refused before parsing. An unrecognised provider status is an error, not a miss. A MalwareBazaar record for a different hash is refused, and a success record with no `sha256_hash` is refused rather than back-filled with the queried value.
+- MalwareBazaar is POSTed `query=get_info&hash=<sha256>` with `Auth-Key`. URLhaus is POSTed `url=<value>` or `host=<value>`. The response summary is a fixed, bounded projection (family, tags, file type/times for MalwareBazaar; host/URL status, tags, payload hashes, blacklists for URLhaus). The full third-party document is not retained. The live 2026-10-26 run confirmed that the current URLhaus URL response is **flat** (the fields are at the top level, not under `url_info`), that blacklists use `spamhaus_dbl`/`surbl`, that payloads use `response_sha256`/`file_type`, and that host `url_count` is returned as a string; the adapter accepts both the live and legacy shapes and normalizes `url_count` to an integer.
+- URLhaus accepts **URL, domain and IPv4** queries. It rejects IPv6 host literals with `query_status=invalid_host`. IPv6 is therefore not advertised in the provider configuration (migration `c2d3e4f5a6b7`), the service refuses an `ipv6` query before any HTTP call, and `invalid_host` is an error rather than a manufactured miss. A miss means the provider searched and found nothing.
+- Timeouts, maximum response bytes, HTTP status handling and provider-status mapping are bounded. The response body is **streamed and counted as it arrives**; a lying `Content-Length` cannot force an over-limit body to be retained, and a body over `INTEL_PROVIDER_MAX_RESPONSE_BYTES` (1 MiB default) is refused before parsing. An unrecognised provider status is an error, not a miss. A MalwareBazaar record for a different hash is refused, and a success record with no `sha256_hash` is refused rather than back-filled with the queried value. The official MalwareBazaar documentation test hash now returns more than 100 MB because of accumulated community comments; that response is refused by the bound. The live suite therefore uses a compact, stable sample hash instead (see §4.3).
 - Two deployment switches (`EXTERNAL_CALLS_ENABLED`, `THREAT_INTEL_ENABLED`), a provider enable flag, a credential and the cache-encryption key are all required. Each lookup also requires `consent=true` and a reference of 8–255 characters. Enabling a provider requires terms acceptance (`terms_version` is recorded).
 - Query history stores the query **digest**, not the raw value, plus provider/version, HTTP status, duration, response digest, cache/stale flags, consent flag/reference and expiry. HTTP status is recorded from real 2xx/429/4xx responses and from provider errors.
 - Cache is scoped by `(case, provider, query_type, query_value_digest)`. Ciphertext is AES-256-GCM (`v2.<nonce>.<ciphertext>`) with associated data `droidtrace-intel-cache-v2` **plus the case/provider/query/digest context**, so a token moved to another cache row fails authentication. `v1` tokens remain readable with their original format AAD until their TTL expires; the next write is `v2`. The key is a base64 32-byte deployment secret. A missing/malformed key or a malformed nonce refuses the external call instead of writing plaintext or raising a raw library error.
@@ -128,7 +146,7 @@ The Intelligence tab (`frontend/src/app/cases/[caseId]/intelligence/page.tsx`) p
 | Contract / model | Change | Compatibility |
 |---|---|---|
 | OpenAPI | 18 paths / 19 operations added by Phase 14; current full document **101 paths / 110 operations** after later phases | Additive; generated contract drift-tested |
-| Database migration | `a9b0c1d2e3f4_phase14_threat_intel_and_lifecycle.py`; current repository head is `b7c8d9e0f1a2` after the Phase 13 AI migration | Additive tables/enum values; downgrade removes Phase 14 objects |
+| Database migration | `a9b0c1d2e3f4_phase14_threat_intel_and_lifecycle.py`; corrections `c2d3e4f5a6b7_phase14_urlhaus_ipv6_correction.py`; current repository head is `c2d3e4f5a6b7` (it follows the Phase 15 migration `b7c8d9e0f1a2`) | Additive tables/enum values; downgrade removes Phase 14 objects. The correction migration updates the URLhaus `supported_query_types`/`config_digest` in place and is reversible. |
 | New tables | `intel_snapshots`, `intel_indicators`, `intel_provider_configs`, `intel_provider_queries`, `intel_provider_cache`, `yara_packs`, `data_tombstones` | New; no existing table shape changed |
 | New audit values | snapshot import/activate, lookup, provider config, cache purge, export, YARA create/activate, retention pruned, tombstone | Additive enum values |
 | Evidence contract | YARA raw format `droidtrace.yara/1.0` and YARA normalizer; Phase 9 indicator digest reused | Contract remains `1.0`; normalizer version `1.0.0`; generated copies in sync |
@@ -144,9 +162,9 @@ No existing response or table was destructively changed. `docker compose config 
 
 ## 4. Verification actually run
 
-### 4.1 2026-10-25 offline closure audit (current)
+### 4.1 2026-10-25 offline closure audit
 
-All commands below were executed in this workspace on 2026-10-25. The focused suite includes the eight new test functions and three new parametrized edge cases added by the audit. No live provider call was made; see §4.3.
+All commands below were executed in this workspace on 2026-10-25. The focused suite includes the eight new test functions and three new parametrized edge cases added by the audit. No live provider call was made in that run; the live gate was executed on 2026-10-26 (§4.1a and §4.3). The counts here are historical; the current counts are in §4.1a.
 
 | Check | Command | Actual result |
 |---|---|---|
@@ -177,10 +195,27 @@ shebangs were repaired in the local, uncommitted virtual environments only;
 the reruns above are the actual gate results. No test was skipped, weakened or
 edited to accommodate the path change.
 
+### 4.1a 2026-10-26 live-provider closure run (current)
+
+Executed in this workspace on 2026-10-26 with the temporary abuse.ch Auth-Key supplied by the owner. The key was passed in the process environment and the temporary Compose override. The gitignored `backend/.env` also contained it during setup; it was never committed, and the final hygiene pass removed it and set `THREAT_INTEL_ENABLED=false` with empty provider/cache values in that file. No key was placed in `infra/secrets/` or a tracked file. The temporary Compose override, admin key file and verification script were deleted after the run.
+
+| Check | Command | Actual result |
+|---|---|---|
+| Phase 14 backend tests | `uv run pytest backend/tests/test_phase14_intel.py -q` | **43 passed in 37.37s** |
+| Affected regression set | `uv run pytest backend/tests/test_phase14_intel.py backend/tests/test_analysis_lifecycle.py backend/tests/test_api_contract.py backend/tests/test_exit_gate.py -q` | **107 passed in 51.73s** |
+| Live MalwareBazaar/URLhaus suite | `DROIDTRACE_LIVE_TI_KEY=<temporary key> uv run pytest backend/tests/test_phase14_live.py -v` | **13 passed in 29.76s** (real provider HTTP; details in §4.3) |
+| Changed-file Ruff | `uv run ruff check` + `ruff format --check` on the two services, two tests and the correction migration | **All checks passed; 5 files formatted** |
+| Changed-file mypy | `uv run mypy backend/src/droidtrace/services/intel_providers.py backend/src/droidtrace/services/intel_service.py backend/tests/test_phase14_live.py` | **Success: no issues in 3 source files** |
+| Alembic heads | `cd backend && ... uv run alembic heads` | **`c2d3e4f5a6b7 (head)`**, single head |
+| Production DB head | `SELECT version_num FROM alembic_version` after the API container recreated | **`c2d3e4f5a6b7`** |
+| Live Compose API | rebuild and `up --wait api`, then HTTP calls on `localhost:8010` | **LIVE_API_RESULT=PASS**; API healthy, details in §4.3 |
+| Post-hygiene rerun (after `backend/.env` sanitisation) | the two pytest commands above | **43 passed in 21.04s**; **107 passed in 50.33s** |
+| Runtime restoration | container recreated with the normal three-file Compose set | `THREAT_INTEL_ENABLED=false`; provider/cache keys empty; both provider rows disabled; disposable case soft-deleted; gitignored `backend/.env` key values cleared |
+
 ### 4.2 2026-10-23 implementation run (historical)
 
 The results in this subsection were produced on 2026-10-23 and are retained for
-the implementation record. They are superseded by §4.1 for current counts. The
+the implementation record. They are superseded by §4.1a for current counts. The
 full backend suite was run twice because the first attempt exceeded a 10-minute
 shell timeout; the successful run is the one reported. An 8-skip set is the
 live object-store tests that require an endpoint, unchanged from earlier phases.
@@ -216,28 +251,89 @@ Coverage of the Phase 14 modules from the full run: `intel.py` 82%, `intel_crypt
 - At the time, full worker mypy had pre-existing baseline debt; the 2026-10-25 audit in §4.1 reports a clean 72-file worker run.
 - At the time there was no hosted CI or Git repository in this workspace; the repository is now a Git checkout and GitHub Actions runs. This does not change the Phase 14 gate evidence.
 
-### 4.3 Live-provider gate status (2026-10-25)
+### 4.3 Live-provider gate (2026-10-26) — PASS
 
-Live provider verification is **BLOCKED / UNVERIFIED**, not passed. The running
-API container was inspected for presence only; no secret value was printed. It
-reports:
+Live verification was performed with a temporary abuse.ch Auth-Key supplied by
+the owner. The key was passed through `DROIDTRACE_LIVE_TI_KEY` and the
+temporary Compose override environment; it was not committed and was not placed
+in `infra/secrets/` or a log. The gitignored `backend/.env` also held it during
+setup; the final hygiene pass removed the key and set
+`THREAT_INTEL_ENABLED=false` there. The temporary override, generated admin key
+and verification script were deleted after the run.
 
-- `EXTERNAL_CALLS_ENABLED=true`;
-- `THREAT_INTEL_ENABLED=false`;
-- `INTEL_CACHE_ENCRYPTION_KEY` absent/empty;
-- `INTEL_MALWAREBAZAAR_API_KEY` and `INTEL_URLHAUS_API_KEY` absent/empty;
-- no `*_FILE` provider-key or cache-key secret paths configured;
-- `infra/secrets/` contains PostgreSQL, Redis, MinIO, worker and metrics
-  secrets only — no MalwareBazaar, URLhaus or intelligence cache key.
+**Direct provider suite — 13 passed in 29.76s.** These tests call
+`https://bazaar.abuse.ch` and `https://urlhaus-api.abuse.ch` through the real
+adapter with no mock transport:
 
-The lookup path therefore cannot leave the deployment: the threat-intelligence
-switch is off, no provider credential exists, and a lookup would refuse before
-HTTP because the cache key is missing. No live request was attempted and no
-live evidence is claimed. A fake transport is not live evidence.
+| Live test | Result | Observed evidence |
+|---|---|---|
+| `test_malwarebazaar_live_hash_hit` | PASS | Real record returned for SHA-256 `04d9c053…f654f4`; family `RemcosRAT`; tags include `RAT`, `RemcosRAT` |
+| `test_malwarebazaar_live_hash_miss` | PASS | A well-formed unknown SHA-256 returned `miss`, not an error |
+| `test_urlhaus_live_url_hit` | PASS | Live URL `http://45.61.49.78/razor/r4z0r.mips` returned `hit`; flat response parsed; payload list bounded |
+| `test_urlhaus_live_host_hit` | PASS | Live host lookup with the known IPv4 host returned `hit` and a numeric `url_count` |
+| `test_urlhaus_live_ipv4_lookup` | PASS | IPv4 host lookup returned `hit`; `url_count` converted from the provider string to an integer |
+| `test_urlhaus_ipv6_rejected_before_http` | PASS | IPv6 is refused locally with `does not support query type`; the transport is never called |
+| `test_full_lookup_flow_cache_write_read` | PASS | First lookup contacted the provider; the second returned the encrypted cache row with `cache_hit=true` and no consent |
+| `test_stale_fallback_when_provider_disabled` | PASS | Disabling the provider after a cached hit returned `stale`, with the “Showing the last cached answer.” detail |
+| `test_cache_purge` | PASS | Case-scoped cache rows were deleted; the purge count matched |
+| `test_unsupported_query_type_rejected` | PASS | A type absent from `supported_query_types` was refused before HTTP |
+| `test_query_history_does_not_reveal_raw_value` | PASS | History exposed only the query digest, not the raw indicator |
+| `test_consent_required_before_external_call` | PASS | No consent meant no provider request |
+| `test_cache_encryption_key_required` | PASS | A missing cache key refused the lookup before egress |
 
-The Phase 13 dependency remains unchanged: the authoritative packet reports
-**8 pending, 0 reviewed, 0 unresolved**, and its file mtime is still
-2026-10-22. No synthetic reviewer, AI judgment or status edit was introduced.
+The run surfaced two real defects that the mock fixtures had encoded
+incorrectly, and both were fixed before the final pass:
+
+1. **URLhaus URL responses are flat.** The live response places `url`,
+   `url_status`, `host`, `threat`, `blacklists` and `payloads` at the top level,
+   not under `url_info`. The adapter now accepts the live shape and the legacy
+   nested shape.
+2. **URLhaus rejects IPv6.** `/v1/host/` answers `query_status=invalid_host` for
+   IPv6 literals. `invalid_host` is a provider-format rejection, not a negative
+   search result, so it is now an error. URLhaus advertises `url`, `domain` and
+   `ipv4` only; the service refuses `ipv6` before HTTP. Migration
+   `c2d3e4f5a6b7` corrects existing rows and recomputes the configuration
+   digest.
+
+The official MalwareBazaar documentation sample hash was not used for the live
+hit test: its current record carries more than 100 MB of accumulated comments
+and is correctly refused by the 1 MiB response bound. The compact RemcosRAT
+sample above exercises the same live path within the bound.
+
+**Live Compose API — end-to-end HTTP, `LIVE_API_RESULT=PASS`.** The API image was
+rebuilt from the fixed source and recreated with the temporary provider key,
+cache key and an admin API key. All requests below went to
+`http://localhost:8010/api/v1`:
+
+| Step | HTTP/result | Observed evidence |
+|---|---|---|
+| Provider list | 200 | Both providers disabled before the run, with correct query types and `credential_configured=true` |
+| Enable MalwareBazaar and URLhaus | 200 | `enabled=true`, `available=true` for both |
+| Create disposable case | 201 | Temporary case; soft-deleted at the end |
+| MalwareBazaar SHA-256 hit | 200 | `status=hit`, `cache_hit=false`, `stale=false`, family `RemcosRAT` |
+| Repeat lookup without consent | 200 | `status=hit`, `cache_hit=true`, `stale=false`, same summary; no provider call |
+| URLhaus URL hit | 200 | `status=hit`; host `45.61.49.78`; payload count 1; blacklists projected |
+| URLhaus IPv4 host hit | 200 | `status=hit`; `url_count=9` (integer); bounded URL list and `urlhaus_reference` |
+| URLhaus IPv6 lookup | **400** | `"Provider 'urlhaus' does not support query type 'ipv6'"`; no query row, no HTTP call |
+| Query history | 200 | 4 rows; provider/type/status/HTTP status/cache/stale/consent/digest recorded |
+| Cache purge | 200 | `purged=3` |
+| Disable both providers | 200 | `enabled=false` for both |
+| Soft-delete disposable case | **204** | Case archived, not permanently destroyed |
+
+**Runtime restoration.** After the run the API container was recreated with the
+normal three-file Compose set (no temporary override). It reports
+`THREAT_INTEL_ENABLED=false`, `EXTERNAL_CALLS_ENABLED=true` (the pre-existing
+local default), no cache-encryption key and no provider keys in the container.
+The gitignored `backend/.env` was sanitized the same day: provider/cache values
+are empty and `THREAT_INTEL_ENABLED=false`. Both provider rows are disabled,
+the disposable case is soft-deleted and the production database head is
+`c2d3e4f5a6b7`.
+
+**Phase 13 dependency.** The authoritative packet still reports **8 pending,
+0 reviewed, 0 unresolved**; Phase 13 remains PARTIAL and is not claimed closed.
+The owner explicitly waived the phase-order dependency for Phase 14 on
+2026-10-26 (§8.4). No synthetic reviewer, AI judgment or status edit was
+introduced into the Phase 13 packet.
 
 ---
 
@@ -265,7 +361,7 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 
 ## 6. Known limitations
 
-1. **No live provider verification.** Provider terms, current schemas, real latency/rate-limit behaviour and credential rejection are unverified. Tests use deterministic mock transports.
+1. **Live provider verification is a point-in-time sample.** MalwareBazaar and URLhaus were exercised live on 2026-10-26 (13 tests plus a rebuilt-API HTTP walkthrough). Provider schema drift, long-run rate-limit behaviour and credential revocation are not continuously monitored; the live suite is opt-in and skips without `DROIDTRACE_LIVE_TI_KEY`. Mock transports remain the default offline evidence.
 2. **STIX subset only.** Only six equality patterns are imported; compound patterns and unknown objects are skipped with warnings. The importer does not implement general STIX 2.1, MISP or TAXII.
 3. **No snapshot signature verification.** `expected_sha256` is a checksum, not an authenticity proof; `signature_status` is `not_provided` or `checksum_verified`.
 4. **Provider summaries only.** The full third-party record is not stored, so an analyst cannot inspect every provider field. The summary digest preserves integrity of what was retained.
@@ -275,12 +371,12 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 8. **Retention has no built-in scheduler.** Preview/run are explicit admin routes; scheduling is deployment tooling. There is no automatic nightly job in the repository.
 9. **YARA packs are global.** No per-case or per-profile pack selection; one active pack applies to all tasks. The API validates text shape, not YARA semantics; a bad pack fails in the worker.
 10. **No full-binary provider transfer.** This release implements the safer hash/indicator-only path and no full-file submission route. The plan's conditional full-binary requirement is therefore not applicable; there is no consent UI for a capability that does not exist.
-11. **No live Compose/browser E2E for this phase.** Compose config validation passes, but the API/worker images were not rebuilt and no browser walked the Intelligence page.
+11. **No browser E2E for this closure.** The rebuilt Compose API was exercised end to end over HTTP on 2026-10-26, but no browser walked the Intelligence page in that run; frontend evidence remains the Vitest/typecheck/build/contrast gates in §4.1.
 12. **Provider history is case-scoped but global feed snapshots are deployment-wide.** Any authenticated principal can read snapshot/indicator metadata; import/activation/YARA changes are admin-only.
 13. **No user accounts.** "User data export" is not applicable; case data is exported by the Phase 13 package plus the intelligence JSON.
 14. **Hash matching is SHA-256 only for artifact nodes.** STIX MD5/SHA-1/SHA-512 indicators are imported and can match a graph node whose digest was built for that type, but the current graph artifact nodes expose only SHA-256, so those algorithms cannot match an artifact node. Email indicators are imported but the graph currently has no email indicator producer; only SHA-256 can match artifact nodes through the artifact-attribute path.
 15. **Worker mypy is clean in the current audit.** The historical baseline debt noted in earlier reports no longer blocks the 72-file strict run; this does not imply that every third-party library has complete stubs.
-16. **Phase 13 remains PARTIAL** (live local model and human review), independent of this implementation.
+16. **Phase 13 remains PARTIAL** (live local model and 8 human claim reviews), independent of this implementation. The owner explicitly waived the phase-order dependency for Phase 14; the waiver does not close Phase 13.
 
 ---
 
@@ -306,6 +402,7 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 **Migration**
 
 - `backend/alembic/versions/a9b0c1d2e3f4_phase14_threat_intel_and_lifecycle.py`
+- `backend/alembic/versions/c2d3e4f5a6b7_phase14_urlhaus_ipv6_correction.py` (live-run correction; follows the Phase 15 migration and is the current head)
 
 **Worker / shared contract**
 
@@ -334,7 +431,8 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 
 **Tests**
 
-- `backend/tests/test_phase14_intel.py` (42)
+- `backend/tests/test_phase14_intel.py` (43)
+- `backend/tests/test_phase14_live.py` (13 opt-in live tests; skipped unless `DROIDTRACE_LIVE_TI_KEY` is set)
 - `backend/tests/conftest.py` (Phase 14 tables in cleanup)
 - `backend/tests/test_api_contract.py` (generated contract drift)
 - `backend/tests/test_exit_gate.py` and backup/retention tests (tombstone restore)
@@ -373,7 +471,7 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
 | 1 | Core analysis works with all external providers disabled and network unavailable | **PASS** | Offline snapshots and matching require no provider; provider switches default false; worker has no egress; tests never require live network. Not a live air-gap run. |
-| 2 | Hash lookup sends only the documented lookup value, not sample bytes | **PASS** | `test_provider_adapters_use_fixed_endpoints_and_bound_the_summary` asserts exact URL, auth header and form body; URLhaus asserts `host`/`url` body. The response is streamed and bounded at 1 MiB, including a test where `Content-Length` lies. There is no file/multipart field. |
+| 2 | Hash lookup sends only the documented lookup value, not sample bytes | **PASS** | `test_provider_adapters_use_fixed_endpoints_and_bound_the_summary` asserts exact URL, auth header and form body; URLhaus asserts `host`/`url` body. The live suite on 2026-10-26 confirmed the same fixed endpoints and form bodies against the real APIs, and the rebuilt API ran consented MB/URLhaus lookups (§4.3). The response is streamed and bounded at 1 MiB, including a test where `Content-Length` lies. There is no file/multipart field. |
 | 3 | Full-binary transfer requires explicit consent and is audited | **N/A (stronger)** | No full-binary transfer endpoint exists; hash/indicator lookups require consent and are audited. The conditional capability was not added. |
 | 4 | Offline/stale/rate-limited/failed/not-queried/no-match states remain distinct | **PASS** | `hit/miss/not_queried/disabled/stale/rate_limited/error` in service/API/UI; tests for disabled + cache, stale fallback, consent, expired snapshot, no graph, rate-limit (not a miss), artifact-hash hit and deterministic duplicate provenance; frontend stale test. |
 | 5 | Deletion and retention account for cache/derived/report/backup rules | **PASS (with limitation §6.7)** | Case cascade removes cache/queries; case-owned artifacts (PDF/package) follow artifact deletion and the saved JSON report row cascades; tombstones survive; backup restore refuses tombstoned cases/artifacts; shared bytes preserved. Backups are not rewritten, only made non-restorable. |
@@ -384,33 +482,36 @@ The Phase 13 dependency remains unchanged: the authoritative packet reports
 | Deliverable | Status | Note |
 |---|---|---|
 | Provider interface + offline snapshot importer | **PASS** | Fixed adapters + bounded STIX subset importer |
-| Opt-in provider clients | **IMPLEMENTED; live UNVERIFIED** | MalwareBazaar/URLhaus; deterministic fakes only; live gate remains open (§8.4) |
+| Opt-in provider clients | **PASS** | MalwareBazaar/URLhaus fixed adapters; 13 live tests and a rebuilt-API HTTP walkthrough passed on 2026-10-26 (§4.3) |
 | Consent/transfer audit trail and privacy policy | **PASS** | Per-lookup consent/reference; audit events; privacy/audit docs updated |
 | Cache/freshness/error semantics | **PASS** | TTL, stale fallback, seven states, encrypted case cache |
 | Retention/deletion and data export | **PASS (with §6.7–6.8)** | Preview/run, legal hold, tombstones, restore refusal, intelligence JSON + existing package |
 | Privacy and outage tests | **PASS** | Disabled provider never contacted; missing key refuses before HTTP; no binary body; stale/outage tests |
 | YARA pack storage and worker scanning | **PASS** | Admin text packs, internal delivery, `includes=False`, no-pack outcome |
 
-### 8.4 Remaining closure gates (2026-10-25)
+### 8.4 Closure gates and owner waiver (2026-10-26)
 
-| Gate | Status | Why it cannot be marked PASS |
+| Gate | Status | Evidence / decision |
 |---|---|---|
-| Live provider verification | **BLOCKED / UNVERIFIED** | `THREAT_INTEL_ENABLED=false`, no MalwareBazaar/URLhaus credential, no cache-encryption key and no provider secret files; no live request was made (§4.3). Mocks are not live evidence. |
-| Phase 13 closure | **BLOCKED** | Human-review packet remains 8 pending, 0 reviewed, 0 unresolved; local Ollama also remains unverified. The phase-order rule requires Phase 13 to close first. |
-| Live Compose/build walkthrough | **NOT RUN (current audit)** | The running Compose services were not rebuilt for this audit; the source-level and test evidence above is current, but no browser/API walkthrough of the rebuilt images was performed. |
+| Live provider verification | **PASS** | 13 live MalwareBazaar/URLhaus tests and a rebuilt-Compose HTTP run: hit, cache hit, URL/IPv4 host hit, IPv6 refusal, history, purge, disablement (§4.3). The key was never committed; it was removed from the gitignored `backend/.env` and the container/process environment, and threat intel was disabled there. |
+| Phase 13 sequencing | **WAIVED BY OWNER; PHASE 13 REMAINS PARTIAL** | On 2026-10-26 the owner explicitly chose “Waive Phase 13, mark Phase 14 PASS.” The Phase 13 packet still reports 8 pending, 0 reviewed, 0 unresolved; this waiver applies only to Phase 14 sequencing and does not close Phase 13. |
+| Live Compose/build walkthrough | **PASS (API); browser E2E not run** | API image rebuilt from the fixed source and recreated; all Phase 14 HTTP steps passed. No browser walked the Intelligence page in this closure. |
 | Full-binary consent flow | **N/A** | No full-binary transfer capability exists; adding and auditing one is explicit future work, not a hidden implementation. |
 
-Phase 14 therefore remains **PARTIAL** even though its offline criteria and deliverables have executed evidence.
+Phase 14 is **PASS** on its plan gates and live-provider evidence. The only
+project-level gate that was not satisfied by evidence is the Phase 13
+sequencing rule, which the owner explicitly waived for this phase. This report
+does not claim Phase 13 passed and does not modify its review packet.
 
 ---
 
 ## 9. Handoff
 
-1. **Project closure:** Phase 13 must be closed or explicitly waived by the owner **and** live provider verification in item 2 must be recorded before Phase 14 can be marked PASS. This report deliberately does not reopen Phase 13's live-model or human-review gates.
-2. **Live provider validation (blocked on configuration and owner approval):** current runtime has `THREAT_INTEL_ENABLED=false`, no MalwareBazaar/URLhaus credential and no cache-encryption key, so no call was attempted. After the owner supplies credentials/egress approval and enables the switches, run one consented MalwareBazaar SHA-256 lookup and one URLhaus URL/domain lookup; record request/response metadata and provider schema drift. Do not send sample bytes. Add the result to this report. A mocked transport does not satisfy this gate.
-3. **Live Compose validation:** rebuild API/worker with the new `yara` engine and Phase 14 settings, import a synthetic snapshot, publish/activate a synthetic YARA pack, run an analysis, and exercise preview/run against a disposable case. This would close the "not run" gaps in §4.
-4. **Production secret handling:** create `INTEL_CACHE_ENCRYPTION_KEY` with `openssl rand -base64 32` and store provider keys via `_FILE` secrets, not plaintext `.env`.
+1. **Phase 14 is closed PASS.** The implementation, offline acceptance criteria, and live provider gate have executed evidence. The project-level Phase 13 sequencing dependency was explicitly waived by the owner on 2026-10-26.
+2. **Phase 13 is still open and remains PARTIAL.** Its authoritative packet has 8 pending, 0 reviewed and 0 unresolved human claim reviews, and its live local-model gate is unchanged. Closing or explicitly deciding Phase 13 remains the next project-level work; the Phase 14 waiver does not transfer to any later phase.
+3. **Production provider configuration:** enable per deployment with both switches, a provider credential supplied via `*_FILE` Docker secrets (not a plaintext `.env`), and `INTEL_CACHE_ENCRYPTION_KEY` generated with `openssl rand -base64 32`. The checked-in runtime defaults remain off with no keys.
+4. **Re-running the live suite:** `DROIDTRACE_LIVE_TI_KEY=<key> uv run pytest backend/tests/test_phase14_live.py -v`. It is skipped without the variable and must never be committed with a key.
 5. **Backup storage policy:** decide how long pre-deletion backup bundles are retained and how they are purged; tombstone refusal prevents restore but does not erase those bytes.
-6. **Future work:** general STIX/MISP import, snapshot signatures, live provider schema tests, per-case YARA packs, a scheduled retention runner and a browser E2E pass are out of scope for this phase.
+6. **Future work:** general STIX/MISP import, snapshot signatures, per-case YARA packs, a scheduled retention runner and a browser E2E pass remain out of scope for this phase.
 
-The next dependency in the plan is Phase 15 (security validation/benchmarking), but it must not start before the Phase 13/14 closure decision. **Update 2026-10-23:** Phase 15 was subsequently implemented and rehearsed locally with its status recorded as PARTIAL in `docs/reports/PHASE-15-REPORT.md`. That work does not waive the Phase 13/14 gates and does not close this phase.
+**Next dependency.** Phase 15 (security validation/benchmarking) was implemented and rehearsed locally with its status recorded as PARTIAL in `docs/reports/PHASE-15-REPORT.md`. With Phase 14 now closed, Phase 15's remaining sequencing dependency is Phase 13, which is still PARTIAL; Phase 15 must not be marked complete until that is resolved. Phase 16/17 and later work remain governed by the project phase-order rule.

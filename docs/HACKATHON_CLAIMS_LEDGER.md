@@ -183,8 +183,9 @@
 - **Evidence (source paths + test references):**
   - Phase 14 report (`docs/reports/PHASE-14-REPORT.md`): offline STIX 2.1-subset snapshots and case-scoped matching work without provider; provider lookups require `EXTERNAL_CALLS_ENABLED`, `THREAT_INTEL_ENABLED`, enabled provider, credential and per-lookup consent/reference; only canonical indicator sent, never sample bytes; query metadata audited; response cache per case with AES-256-GCM and bounded TTL; cache failure states (`stale`/`rate_limited`/`error`/`disabled`) never false miss; worker has no egress
   - Worker container isolation (non-root, `cap_drop: ALL`, `no-new-privileges`, pids limit; internal-only network; TCP/DNS egress blocked)
+  - Live provider verification (2026-10-26): 13 real MalwareBazaar/URLhaus tests and a rebuilt-Compose HTTP run passed, with cache hit, URL/IPv4 hits, IPv6 refusal before egress, query history and purge; the temporary key was never committed and was removed from the gitignored `backend/.env` during final hygiene, and runtime was restored to keys-unset
 - **Scope:** Air-gapped test deployment possible for offline snapshot import/matching; case matching requires no provider; YARA packs API-stored text and worker-compiled with `includes=False`.
-- **Limitation:** No live air-gapped Compose deployment/analysis run performed; no full-binary submission path; schemas/terms/latency unverified without live provider call; MalwareBazaar/URLhaus use fixed endpoints and send only the canonical indicator, never sample bytes.
+- **Limitation:** No live air-gapped Compose deployment/analysis run performed; no full-binary submission path; live provider schemas/terms are a point-in-time sample, not continuously monitored; MalwareBazaar/URLhaus use fixed endpoints and send only the canonical indicator, never sample bytes.
 - **Prohibited claims to avoid:** Claim of air-gapped production deployment; Vulnerability-free without assurance evidence.
 
 ---

@@ -150,7 +150,7 @@ make them:
 - ❌ “Live threat-intelligence lookups verified” — no provider credentials or
   approved egress were available.
 - ❌ “Production-grade sandbox/detonation” — not implemented.
-- ❌ “Phases 13–17 complete” — they are PARTIAL for the reasons in the audit.
+- ❌ “Phases 13 and 15–17 complete” — they are PARTIAL for the reasons in the audit. (Phase 14 closed PASS on 2026-10-26 with live provider evidence; do not lump it into that claim.)
 - ❌ “Daily commit history” — the repository does not contain one.
 - ❌ “MinIO path verified” — the MinIO product image is unpullable; the verified
   store is the RustFS S3-compatible fallback.

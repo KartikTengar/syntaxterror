@@ -196,25 +196,34 @@ the package download re-verifies the recorded digest; reviewer material for the
 
 ### 4.4 Phase 14 — live threat intelligence
 
-1. Obtain MalwareBazaar and URLhaus credentials and written approval for
-   egress; set `EXTERNAL_CALLS_ENABLED=true`,
-   `THREAT_INTEL_ENABLED=true`, the provider flag and
-   `INTEL_MALWAREBAZAAR_API_KEY` / `INTEL_URLHAUS_API_KEY` (or the `_FILE`
-   variants).
-2. Perform one consenting lookup per provider with a known test indicator;
-   capture the schema, latency, rate-limit and terms evidence, and verify the
-   cache, stale fallback and purge paths.
-3. Close Phase 13 first if the project's one-phase-at-a-time rule is enforced.
+**Resolved 2026-10-26 — Phase 14 PASS.** With the owner-supplied temporary
+abuse.ch Auth-Key (used in process environment and the gitignored
+`backend/.env`; never committed, and removed from both during final hygiene):
+
+1. Provider egress and both switches were enabled for the live run, and the
+   cache-encryption/provider keys were supplied through environment variables.
+2. Thirteen live MalwareBazaar/URLhaus tests passed, and a rebuilt Compose API
+   passed hit, cache-hit, URL/IPv4 host, IPv6-refusal, query-history, purge and
+   provider-disable checks. The live run found and fixed URLhaus flat
+   URL-response parsing and the incorrect IPv6 capability; see
+   `docs/reports/PHASE-14-REPORT.md` §4.3.
+3. Phase 13 was not closed. The owner explicitly waived the one-phase-at-a-time
+   dependency for Phase 14 only; Phase 13 remains PARTIAL with 8 pending human
+   claim reviews.
+
+Runtime defaults were restored to `THREAT_INTEL_ENABLED=false`, no provider or
+cache key, and both provider rows disabled.
 
 ### 4.5 Phase 15 — sequential closure
 
 The technical exit gates are now met: the quality suite is a CI step (with
 deterministic corpus generation on a clean checkout), its regression checks are
 enforced rather than merely available, mypy is green, and the documented
-limitations are in place. The remaining blocker is the project's own rule that
-a phase cannot close while Phases 13/14 are PARTIAL. Close those two (or record
-a written waiver) and Phase 15 can be marked PASS. Do **not** report a detection
-rate without a licensed, human-reviewed corpus.
+limitations are in place. Phase 14 closed PASS with live provider evidence on
+2026-10-26. The remaining blocker is the project's own rule that a phase cannot
+close while Phase 13 is PARTIAL. Close Phase 13 (or record a written waiver)
+and Phase 15 can be marked PASS. Do **not** report a detection rate without a
+licensed, human-reviewed corpus.
 
 ### 4.6 Phase 16 — operations and release
 

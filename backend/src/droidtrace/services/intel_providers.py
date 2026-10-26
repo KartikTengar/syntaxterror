@@ -228,6 +228,56 @@ def _malwarebazaar_summary(
     )
 
 
+def _urlhaus_blacklists(value: Any) -> dict[str, str]:
+    """Project the blacklist fields URLhaus actually returns.
+
+    The current API uses ``spamhaus_dbl``; older responses and the original
+    fake transport used ``spamhaus``. Keep the legacy key readable without
+    pretending it is the current field name.
+    """
+    if not isinstance(value, dict):
+        return {}
+    projected: dict[str, str] = {}
+    for key in ("spamhaus_dbl", "surbl", "spamhaus"):
+        item = value.get(key)
+        if item is not None:
+            projected[key] = _clip(item, 64) or ""
+    return projected
+
+
+def _urlhaus_url_record(document: dict[str, Any]) -> dict[str, Any]:
+    """Return the URL record from the current flat or legacy nested shape.
+
+    The live URL endpoint returns the URL fields at the top level. The
+    earlier implementation assumed they lived under ``url_info``, which the
+    fake transport was written to match. Accept both so a live response is
+    parsed instead of being rejected as schema drift.
+    """
+    info = document.get("url_info")
+    if not isinstance(info, dict):
+        return document
+    merged = dict(info)
+    for key in (
+        "id",
+        "urlhaus_reference",
+        "url",
+        "url_status",
+        "host",
+        "date_added",
+        "last_online",
+        "threat",
+        "blacklists",
+        "reporter",
+        "larted",
+        "takedown_time_seconds",
+        "tags",
+        "payloads",
+    ):
+        if key in document:
+            merged[key] = document[key]
+    return merged
+
+
 def _urlhaus_summary(
     document: dict[str, Any], query_type: str, http_status: int | None
 ) -> ProviderAnswer:
@@ -248,11 +298,9 @@ def _urlhaus_summary(
 
     summary: dict[str, Any]
     if query_type == "url":
-        info = document.get("url_info")
-        if not isinstance(info, dict):
-            raise ProviderError(
-                "URLhaus returned success without url_info", http_status=http_status
-            )
+        info = _urlhaus_url_record(document)
+        if not isinstance(info.get("url"), str) or not info["url"]:
+            raise ProviderError("URLhaus returned success without a URL", http_status=http_status)
         payloads = info.get("payloads")
         payload_hashes = []
         if isinstance(payloads, list):
@@ -267,25 +315,44 @@ def _urlhaus_summary(
         summary = {
             "url": _clip(info.get("url"), 2048),
             "url_status": _clip(info.get("url_status"), 32),
+            "host": _clip(info.get("host"), 512),
             "date_added": _clip(info.get("date_added"), 64),
             "threat": _clip(info.get("threat")),
             "tags": _string_list(info.get("tags")),
             "reporter": _clip(info.get("reporter")),
+            "blacklists": _urlhaus_blacklists(info.get("blacklists")),
             "payloads": payload_hashes,
+            "urlhaus_reference": _clip(info.get("urlhaus_reference"), 512),
         }
     else:
         host = document.get("host")
         if not isinstance(host, str) or not host:
             raise ProviderError("URLhaus returned success without a host", http_status=http_status)
-        blacklists = document.get("blacklists")
+        urls = []
+        raw_urls = document.get("urls")
+        if isinstance(raw_urls, list):
+            for item in raw_urls[:10]:
+                if isinstance(item, dict):
+                    urls.append(
+                        {
+                            "url": _clip(item.get("url"), 2048),
+                            "url_status": _clip(item.get("url_status"), 32),
+                            "date_added": _clip(item.get("date_added"), 64),
+                            "threat": _clip(item.get("threat")),
+                            "tags": _string_list(item.get("tags")),
+                            "urlhaus_reference": _clip(item.get("urlhaus_reference"), 512),
+                        }
+                    )
+        url_count = document.get("url_count")
+        if isinstance(url_count, str) and url_count.isdigit():
+            url_count = int(url_count)
         summary = {
             "host": _clip(host, 512),
-            "url_count": document.get("url_count"),
-            "blacklists": {
-                key: _clip(value, 64)
-                for key in ("spamhaus", "surbl")
-                if isinstance(blacklists, dict) and (value := blacklists.get(key)) is not None
-            },
+            "url_count": url_count,
+            "firstseen": _clip(document.get("firstseen"), 64),
+            "blacklists": _urlhaus_blacklists(document.get("blacklists")),
+            "urlhaus_reference": _clip(document.get("urlhaus_reference"), 512),
+            "urls": urls,
         }
     return ProviderAnswer(
         provider="urlhaus",
@@ -332,12 +399,16 @@ async def query_provider(
         document, http_status = await _post(
             URLHAUS_URL_LOOKUP, {"url": canonical_value}, api_key, transport=transport
         )
-    elif query_type == "domain":
+    elif query_type in {"domain", "ipv4"}:
+        # URLhaus /v1/host/ accepts a hostname, domain, or IPv4 address.
+        # It rejects IPv6 literals with ``invalid_host``; the service refuses
+        # that query type from the provider metadata instead of mapping the
+        # provider's format rejection to a fabricated "miss".
         document, http_status = await _post(
             URLHAUS_HOST_LOOKUP, {"host": canonical_value}, api_key, transport=transport
         )
     else:
-        raise ProviderError("URLhaus supports URL and hostname lookups only")
+        raise ProviderError("URLhaus supports URL, domain, and ipv4 lookups only")
     return _urlhaus_summary(document, query_type, http_status)
 
 

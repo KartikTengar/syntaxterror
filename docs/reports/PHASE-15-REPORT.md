@@ -2,7 +2,7 @@
 
 - **Phase:** P15
 - **Date:** 2026-10-23 (technical evidence refreshed 2026-10-25)
-- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. The remaining blocker is the project's sequential rule: Phase 13 still has eight pending human claim reviews and Phase 14 still lacks a live threat-intelligence provider call. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
+- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. Phase 14 closed PASS on 2026-10-26 with live MalwareBazaar/URLhaus evidence. The remaining blocker is the project's sequential rule: Phase 13 still has eight pending human claim reviews. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md)
 - **Threat model:** [`docs/security/THREAT_MODEL.md`](../security/THREAT_MODEL.md)
 - **Residual risks:** [`docs/security/RESIDUAL_RISK_REGISTER.md`](../security/RESIDUAL_RISK_REGISTER.md)
@@ -56,17 +56,19 @@ resolved or re-scoped:
 
 The phase remains **PARTIAL** for one program-level reason:
 
-1. **Predecessors remain partial.** Phase 13 is PARTIAL pending eight human
+1. **Phase 13 remains partial.** Phase 13 is PARTIAL pending eight human
    claim reviews (the packet is still **8 pending / 0 reviewed / 0
-   unresolved**); Phase 14 is PARTIAL pending a live threat-intelligence
-   provider call. The repository's sequential phase rule does not allow Phase
-   15 to close while those gates are open. The local-model gap recorded for
-   Phase 13 is now closed; the human-review gate is not.
+   unresolved**). Phase 14 closed PASS on 2026-10-26 with live
+   MalwareBazaar/URLhaus evidence, after the owner explicitly waived its
+   Phase 13 sequencing dependency. The repository's sequential phase rule does
+   not allow Phase 15 to close while Phase 13's human-review gate is open. The
+   local-model gap recorded for Phase 13 is now closed; the human-review gate
+   is not.
 
 **Decision:** `PARTIAL`. The Phase 15 implementation and its technical gates
 are green for the tested surfaces, and no unsupported detection rate is
-claimed. Closure waits on the Phase 13 human-review and Phase 14 live-provider
-gates; the remaining Phase 15 caveats are recorded in §6.
+claimed. Closure waits on the Phase 13 human-review gate; the remaining Phase
+15 caveats are recorded in §6.
 
 ---
 
@@ -429,8 +431,9 @@ AI_EXTERNAL_PROVIDER_ENABLED=false
 - No external AI provider call in this pass. The 2026-10-25 NVIDIA evidence is
   reused as recorded in ADR-023 and the Phase 13 report; no remote call was
   repeated.
-- No live MalwareBazaar/URLhaus call or approved threat-intelligence egress
-  (Phase 14 remains partial).
+- No live MalwareBazaar/URLhaus call in this pass. Phase 14 completed its live
+  provider verification separately on 2026-10-26; see
+  `docs/reports/PHASE-14-REPORT.md` §4.3.
 - No full Compose image rebuild or browser E2E for this phase. The local AI
   run used a one-off Compose API container with the current source bind-mounted.
 - No external penetration test.

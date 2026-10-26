@@ -46,7 +46,7 @@ from droidtrace.services.intel_providers import (
     ProviderError,
     query_provider,
 )
-from droidtrace.services.intel_service import IntelConsentRequiredError
+from droidtrace.services.intel_service import IntelConsentRequiredError, IntelLookupError
 from droidtrace.services.intel_stix import (
     StixPatternError,
     canonical_value,
@@ -608,7 +608,7 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary(
                 "query_status": "ok",
                 "host": "evil.example",
                 "url_count": 2,
-                "blacklists": {"spamhaus": "listed", "surbl": "listed"},
+                "blacklists": {"spamhaus_dbl": "listed", "surbl": "listed"},
             },
         )
 
@@ -620,7 +620,7 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary(
         transport=httpx.MockTransport(urlhaus_handler),
     )
     assert urlhaus.status == "hit"
-    assert urlhaus.summary["blacklists"] == {"spamhaus": "listed", "surbl": "listed"}
+    assert urlhaus.summary["blacklists"] == {"spamhaus_dbl": "listed", "surbl": "listed"}
 
     def url_handler(request: httpx.Request) -> httpx.Response:
         assert str(request.url) == URLHAUS_URL_LOOKUP
@@ -634,6 +634,64 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary(
         transport=httpx.MockTransport(url_handler),
     )
     assert miss.status == "miss"
+
+    # Test URL lookup with live-like response shape (flat, not nested under url_info)
+    def url_hit_handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == URLHAUS_URL_LOOKUP
+        return httpx.Response(
+            200,
+            json={
+                "query_status": "ok",
+                "id": "12345",
+                "urlhaus_reference": "https://urlhaus.abuse.ch/url/12345/",
+                "url": "https://evil.example/malware",
+                "url_status": "online",
+                "host": "evil.example",
+                "date_added": "2024-01-01 12:00:00 UTC",
+                "last_online": "2024-01-02 12:00:00 UTC",
+                "threat": "malware_download",
+                "blacklists": {"spamhaus_dbl": "abused_legit_malware", "surbl": "listed"},
+                "reporter": "test_reporter",
+                "larted": "true",
+                "takedown_time_seconds": None,
+                "tags": ["emotet", "test"],
+                "payloads": [
+                    {
+                        "firstseen": "2024-01-01",
+                        "filename": "sample.exe",
+                        "file_type": "exe",
+                        "response_size": "12345",
+                        "response_md5": "a" * 32,
+                        "response_sha256": "b" * 64,
+                        "urlhaus_download": "https://urlhaus-api.abuse.ch/v1/download/b.../",
+                        "signature": "TestFamily",
+                        "virustotal": None,
+                        "imphash": None,
+                        "ssdeep": None,
+                        "tlsh": None,
+                        "magika": "pebin",
+                    }
+                ],
+            },
+        )
+
+    url_hit = await query_provider(
+        "urlhaus",
+        "url",
+        "https://evil.example/malware",
+        "uh-key",
+        transport=httpx.MockTransport(url_hit_handler),
+    )
+    assert url_hit.status == "hit"
+    assert url_hit.summary["url"] == "https://evil.example/malware"
+    assert url_hit.summary["host"] == "evil.example"
+    assert url_hit.summary["blacklists"] == {
+        "spamhaus_dbl": "abused_legit_malware",
+        "surbl": "listed",
+    }
+    assert len(url_hit.summary["payloads"]) == 1
+    assert url_hit.summary["payloads"][0]["sha256"] == "b" * 64
+    assert url_hit.summary["payloads"][0]["file_type"] == "exe"
 
     with pytest.raises(ProviderError, match="rate-limited") as rate_limited:
         await query_provider(
@@ -674,6 +732,79 @@ async def test_provider_adapters_use_fixed_endpoints_and_bound_the_summary(
             ),
         )
 
+    # Test URLhaus IPv4 host lookup, then IPv6 refusal before HTTP.
+    def ipv4_handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == URLHAUS_HOST_LOOKUP
+        assert parse_qs(request.content.decode()) == {"host": ["1.2.3.4"]}
+        return httpx.Response(
+            200,
+            json={
+                "query_status": "ok",
+                "host": "1.2.3.4",
+                "firstseen": "2024-01-01 12:00:00 UTC",
+                "url_count": "5",
+                "blacklists": {"spamhaus_dbl": "not listed", "surbl": "not listed"},
+                "urlhaus_reference": "https://urlhaus.abuse.ch/host/1.2.3.4/",
+                "urls": [
+                    {
+                        "id": "1",
+                        "urlhaus_reference": "https://urlhaus.abuse.ch/url/1/",
+                        "url": "http://1.2.3.4/malware.exe",
+                        "url_status": "online",
+                        "date_added": "2024-01-01 12:00:00 UTC",
+                        "threat": "malware_download",
+                        "reporter": "test",
+                        "larted": "false",
+                        "takedown_time_seconds": None,
+                        "tags": ["test"],
+                    }
+                ],
+            },
+        )
+
+    ipv4_result = await query_provider(
+        "urlhaus",
+        "ipv4",
+        "1.2.3.4",
+        "uh-key",
+        transport=httpx.MockTransport(ipv4_handler),
+    )
+    assert ipv4_result.status == "hit"
+    assert ipv4_result.summary["host"] == "1.2.3.4"
+    assert ipv4_result.summary["url_count"] == 5
+    assert ipv4_result.summary["blacklists"] == {
+        "spamhaus_dbl": "not listed",
+        "surbl": "not listed",
+    }
+    assert len(ipv4_result.summary["urls"]) == 1
+
+    # URLhaus rejects IPv6 hosts. The adapter must refuse the query locally
+    # instead of sending it and mapping the provider's format rejection to a
+    # "miss". A miss means the provider searched and found nothing.
+    with pytest.raises(ProviderError, match="URLhaus supports"):
+        await query_provider(
+            "urlhaus",
+            "ipv6",
+            "2001:db8::1",
+            "uh-key",
+            transport=httpx.MockTransport(
+                lambda request: pytest.fail("IPv6 must not be sent to URLhaus")
+            ),
+        )
+
+    # A provider-side format rejection is not a negative result.
+    def invalid_host_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"query_status": "invalid_host"})
+
+    with pytest.raises(ProviderError, match="unrecognized query_status"):
+        await query_provider(
+            "urlhaus",
+            "domain",
+            "not-a-host.example",
+            "uh-key",
+            transport=httpx.MockTransport(invalid_host_handler),
+        )
+
     monkeypatch.setenv("INTEL_PROVIDER_MAX_RESPONSE_BYTES", "32")
     with pytest.raises(ProviderError, match="exceeds"):
         await query_provider(
@@ -700,7 +831,7 @@ async def _ensure_provider(db, provider: str) -> IntelProviderConfig:
             if provider == "malwarebazaar"
             else "https://urlhaus.abuse.ch/api/"
         )
-        query_types = ["sha256"] if provider == "malwarebazaar" else ["url", "domain"]
+        query_types = ["sha256"] if provider == "malwarebazaar" else ["url", "domain", "ipv4"]
         config = IntelProviderConfig(
             provider=provider,
             enabled=False,
@@ -726,6 +857,28 @@ async def _enable_provider(db) -> None:
         enabled=True,
         terms_accepted=True,
     )
+
+
+async def test_urlhaus_ipv6_is_rejected_before_the_provider_is_called(db, case) -> None:
+    """URLhaus does not accept IPv6 host lookups; reject before HTTP."""
+    config = await _ensure_provider(db, "urlhaus")
+    assert "ipv6" not in config.supported_query_types
+
+    def should_not_run(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("an unsupported query type must not reach the provider")
+
+    with pytest.raises(IntelLookupError, match="does not support query type"):
+        await intel_service.lookup(
+            db,
+            ADMIN,
+            case.id,
+            provider="urlhaus",
+            query_type="ipv6",
+            value="2001:db8::1",
+            consent=True,
+            consent_reference="consent-ticket-ipv6",
+            transport=httpx.MockTransport(should_not_run),
+        )
 
 
 async def test_lookup_is_consented_case_scoped_and_encrypted(db, case) -> None:

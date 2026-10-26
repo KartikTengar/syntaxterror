@@ -20,6 +20,14 @@
 > remediation is recorded in §11. Phase 05 is complete; Phases 06/07 are
 > PARTIAL. Remediation steps are in
 > `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.3.
+
+> **Phase 14 sequencing note (2026-10-26).** The owner explicitly waived the
+> project phase-order rule for Phase 14, which closed **PASS** on live
+> MalwareBazaar/URLhaus evidence. This did **not** close Phase 13: the
+> authoritative packet still reports 8 pending / 0 reviewed / 0 unresolved
+> human claim reviews, and the “not ready to begin Phase 14” statements below
+> are historical sequencing commentary, not a current Phase 14 status.
+
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md)
 
 ---
