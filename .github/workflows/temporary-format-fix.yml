@@ -1,0 +1,45 @@
+name: Temporary format fix
+
+on:
+  push:
+    branches:
+      - fix/vercel-react-three-peer-deps
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fix branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+      - name: Format only the files reported by CI
+        run: >-
+          npm --prefix frontend exec -- prettier --write
+          "src/app/cases/[caseId]/ai/page.tsx"
+          "src/app/cases/[caseId]/graph/page.tsx"
+          "src/components/forensic/Graph3D.tsx"
+          "src/components/ui/tabs.tsx"
+      - name: Commit formatted files if needed
+        run: |
+          if git diff --quiet -- frontend/src/app/cases/'[caseId]'/ai/page.tsx frontend/src/app/cases/'[caseId]'/graph/page.tsx frontend/src/components/forensic/Graph3D.tsx frontend/src/components/ui/tabs.tsx; then
+            echo "Formatting is already clean."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/app/cases/'[caseId]'/ai/page.tsx frontend/src/app/cases/'[caseId]'/graph/page.tsx frontend/src/components/forensic/Graph3D.tsx frontend/src/components/ui/tabs.tsx
+          git commit -m "style: format frontend graph and AI pages"
+          git push
