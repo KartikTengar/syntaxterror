@@ -13,6 +13,7 @@ class of failure.
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 from types import SimpleNamespace
 
 import httpx
@@ -104,10 +105,7 @@ def test_nemotron_disables_thinking_even_when_the_repair_call_omits_extensions()
     expected = {
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    assert provider._extra_body() == {
-        **expected,
-        "reasoning_budget": 4096,
-    } if False else expected
+    assert provider._extra_body() == expected
     # Nemotron does not receive reasoning_effort. Repair still carries the
     # explicit disable-thinking setting, preventing another long reasoning run.
     assert provider._extra_body(allow_extensions=False) == expected
