@@ -2,7 +2,14 @@
 
 - **Phase:** P14
 - **Date:** 2026-10-23 (offline closure audit 2026-10-25; live-provider closure 2026-10-26)
-- **Status:** **PASS** — Phase 14's implementation, offline acceptance criteria and live-provider gate have executed evidence. The owner explicitly waived the project phase-order dependency on Phase 13 on 2026-10-26; Phase 13 itself remains **PARTIAL** and is not claimed closed. The conditional full-binary item is N/A because no such capability exists. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
+- **Status:** **PASS** — Phase 14's implementation, offline acceptance criteria and live-provider gate have executed evidence. At the moment Phase 14 closed, Phase 13 was still **PARTIAL**; the owner explicitly waived the project phase-order dependency for Phase 14 only. Phase 13 subsequently closed **PASS** later on 2026-10-26. The conditional full-binary item is N/A because no such capability exists. The Phase 14 plan's own prerequisites (Phase 2 retention/storage and Phase 11 authorization/API/provenance) are met.
+
+> **Later Phase 13 closure (2026-10-26).** Phase 13 subsequently closed PASS
+> with a live local Ollama run and an 8/8 human review (7 compared, 6
+> agreements, one disclosed mismatch; 6/7 checker agreement, not model
+> accuracy). The sequencing waiver was needed only while Phase 14 closed before
+> Phase 13; it is not a current blocker. References below to Phase 13 remaining
+> PARTIAL are historical and are annotated where material.
 
 > **2026-10-26 live-provider closure.** The temporary abuse.ch Auth-Key supplied
 > by the owner was used in process environment variables and in the gitignored
@@ -40,8 +47,9 @@
 > provider bodies were fully downloaded before the size limit was checked.
 > Provider availability also now includes the required cache-encryption key.
 > The focused suite grew from 31 to **42 tests** at that audit. Live providers
-> were subsequently verified on **2026-10-26**; see §4.3. Phase 13 remains
-> PARTIAL, with the owner's explicit sequencing waiver recorded in §8.4.
+> were subsequently verified on **2026-10-26**; see §4.3. Phase 13 was still
+> PARTIAL at that point and later closed PASS on 2026-10-26; the owner's
+> explicit sequencing waiver is recorded in §8.4.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-14-THREAT_INTELLIGENCE_DATA_LIFECYCLE.md)
 - **Decisions:** [ADR-018](../decisions/ADR-018-offline-first-threat-intelligence.md), [ADR-019](../decisions/ADR-019-yara-pack-lifecycle.md)
 
@@ -64,9 +72,9 @@ Three things are true at once:
 
 1. **Every applicable Phase 14 acceptance checkbox has executed evidence** (§8); the conditional full-binary item is N/A. Core analysis does not depend on external providers; the lookup body contains no sample bytes; the outcome states are distinct; deletion/backup rules are tested; provider metadata is recorded.
 2. **Live provider calls were made and recorded.** On 2026-10-26 a temporary abuse.ch Auth-Key was supplied through process environment variables. Thirteen live tests passed against the real MalwareBazaar and URLhaus APIs, and the rebuilt Compose API was exercised over HTTP: hit, cache hit, URL/host lookup, IPv6 rejection, query history, cache purge and provider disablement. The gitignored `backend/.env` also held the key during setup; it was never committed, and the final hygiene pass removed the key and disabled threat intel in that file. The live run found and fixed URLhaus flat-response parsing and the incorrect IPv6 capability claim.
-3. **Phase 13 is still PARTIAL, but the owner explicitly waived the sequencing dependency for Phase 14 on 2026-10-26.** The Phase 14 plan itself lists only Phase 2 + Phase 11 as prerequisites, both accepted. The waiver closes Phase 14 only; it does not close Phase 13, whose 8 human claim reviews remain pending. The waiver is recorded in §8.4 and is not a claim that Phase 13 passed.
+3. **At the time Phase 14 closed, Phase 13 was still PARTIAL, and the owner explicitly waived the sequencing dependency for Phase 14 on 2026-10-26.** The Phase 14 plan itself lists only Phase 2 + Phase 11 as prerequisites, both accepted. The waiver closed Phase 14 only; it did not close Phase 13, whose 8 human claim reviews were then pending. Phase 13 later closed PASS on 2026-10-26. The waiver is recorded in §8.4 and was not a claim that Phase 13 had passed.
 
-Phase 14 is therefore **PASS** on its own plan gates and on live-provider evidence, with the project-level Phase 13 dependency explicitly waived by the owner. The report does not silently waive any gate.
+Phase 14 is therefore **PASS** on its own plan gates and on live-provider evidence, with the then-open Phase 13 sequencing dependency explicitly waived by the owner. The report does not silently waive any gate.
 
 ---
 
@@ -186,7 +194,7 @@ All commands below were executed in this workspace on 2026-10-25. The focused su
 | Evidence contract | `cd backend && .venv/bin/python ../scripts/generate_evidence_contract.py --check` | **Copies are in sync** |
 | API contract count | generated OpenAPI document | **101 paths / 110 operations** (Phase 14 subset 18/19) |
 | Alembic head | `cd backend && .venv/bin/python -m alembic heads` | **`b7c8d9e0f1a2 (head)`**, single head |
-| Phase 13 gate (unchanged) | `cd backend && .venv/bin/python -m droidtrace.tools.review_claims status --packet ../docs/ai/brief-claim-review-packet-v1.json` | **8 pending, 0 reviewed, 0 unresolved**; packet mtime still 2026-10-22 |
+| Phase 13 gate (at Phase 14 closure) | `cd backend && .venv/bin/python -m droidtrace.tools.review_claims status --packet ../docs/ai/brief-claim-review-packet-v1.json` | **8 pending, 0 reviewed, 0 unresolved** at that moment; later closed on 2026-10-26 at **0 pending, 8 reviewed, 0 unresolved** |
 
 Environment note: the first worker and mypy invocations failed because the
 checked-out `.venv` console scripts still had shebangs pointing at the
@@ -329,8 +337,10 @@ are empty and `THREAT_INTEL_ENABLED=false`. Both provider rows are disabled,
 the disposable case is soft-deleted and the production database head is
 `c2d3e4f5a6b7`.
 
-**Phase 13 dependency.** The authoritative packet still reports **8 pending,
-0 reviewed, 0 unresolved**; Phase 13 remains PARTIAL and is not claimed closed.
+**Phase 13 dependency at Phase 14 closure.** The authoritative packet then
+reported **8 pending, 0 reviewed, 0 unresolved**. Phase 13 later closed PASS on
+2026-10-26 after the local-model and human-review evidence in
+`PHASE-13-REPORT.md` §12.
 The owner explicitly waived the phase-order dependency for Phase 14 on
 2026-10-26 (§8.4). No synthetic reviewer, AI judgment or status edit was
 introduced into the Phase 13 packet.
@@ -376,7 +386,7 @@ introduced into the Phase 13 packet.
 13. **No user accounts.** "User data export" is not applicable; case data is exported by the Phase 13 package plus the intelligence JSON.
 14. **Hash matching is SHA-256 only for artifact nodes.** STIX MD5/SHA-1/SHA-512 indicators are imported and can match a graph node whose digest was built for that type, but the current graph artifact nodes expose only SHA-256, so those algorithms cannot match an artifact node. Email indicators are imported but the graph currently has no email indicator producer; only SHA-256 can match artifact nodes through the artifact-attribute path.
 15. **Worker mypy is clean in the current audit.** The historical baseline debt noted in earlier reports no longer blocks the 72-file strict run; this does not imply that every third-party library has complete stubs.
-16. **Phase 13 remains PARTIAL** (live local model and 8 human claim reviews), independent of this implementation. The owner explicitly waived the phase-order dependency for Phase 14; the waiver does not close Phase 13.
+16. **Phase 13 was PARTIAL at Phase 14 closure** (live local model and 8 human claim reviews were then open), independent of this implementation. The owner explicitly waived the phase-order dependency for Phase 14 only. Phase 13 later closed PASS on 2026-10-26; the waiver did not close it, but it is no longer a blocker.
 
 ---
 
@@ -494,24 +504,25 @@ introduced into the Phase 13 packet.
 | Gate | Status | Evidence / decision |
 |---|---|---|
 | Live provider verification | **PASS** | 13 live MalwareBazaar/URLhaus tests and a rebuilt-Compose HTTP run: hit, cache hit, URL/IPv4 host hit, IPv6 refusal, history, purge, disablement (§4.3). The key was never committed; it was removed from the gitignored `backend/.env` and the container/process environment, and threat intel was disabled there. |
-| Phase 13 sequencing | **WAIVED BY OWNER; PHASE 13 REMAINS PARTIAL** | On 2026-10-26 the owner explicitly chose “Waive Phase 13, mark Phase 14 PASS.” The Phase 13 packet still reports 8 pending, 0 reviewed, 0 unresolved; this waiver applies only to Phase 14 sequencing and does not close Phase 13. |
+| Phase 13 sequencing at Phase 14 closure | **WAIVED BY OWNER; PHASE 13 LATER CLOSED PASS** | On 2026-10-26 the owner explicitly chose “Waive Phase 13, mark Phase 14 PASS.” At that moment the Phase 13 packet reported 8 pending, 0 reviewed, 0 unresolved; the waiver applied only to Phase 14 sequencing. Phase 13 later closed PASS on 2026-10-26 after its own evidence was recorded. |
 | Live Compose/build walkthrough | **PASS (API); browser E2E not run** | API image rebuilt from the fixed source and recreated; all Phase 14 HTTP steps passed. No browser walked the Intelligence page in this closure. |
 | Full-binary consent flow | **N/A** | No full-binary transfer capability exists; adding and auditing one is explicit future work, not a hidden implementation. |
 
-Phase 14 is **PASS** on its plan gates and live-provider evidence. The only
-project-level gate that was not satisfied by evidence is the Phase 13
-sequencing rule, which the owner explicitly waived for this phase. This report
-does not claim Phase 13 passed and does not modify its review packet.
+Phase 14 is **PASS** on its plan gates and live-provider evidence. At closure,
+the only project-level gate not satisfied by evidence was the Phase 13
+sequencing rule, which the owner explicitly waived for this phase. Phase 13
+later closed PASS on 2026-10-26; that later closure does not change this
+report's evidence or its waiver record.
 
 ---
 
 ## 9. Handoff
 
 1. **Phase 14 is closed PASS.** The implementation, offline acceptance criteria, and live provider gate have executed evidence. The project-level Phase 13 sequencing dependency was explicitly waived by the owner on 2026-10-26.
-2. **Phase 13 is still open and remains PARTIAL.** Its authoritative packet has 8 pending, 0 reviewed and 0 unresolved human claim reviews, and its live local-model gate is unchanged. Closing or explicitly deciding Phase 13 remains the next project-level work; the Phase 14 waiver does not transfer to any later phase.
+2. **Phase 13 later closed PASS (2026-10-26).** At Phase 14 closure its authoritative packet had 8 pending, 0 reviewed and 0 unresolved human claim reviews, and its live local-model gate was open. Both were closed later the same day: local Ollama passed health/brief/assessment with a no-fallback control, and all 8 records were reviewed and evaluated. The Phase 14 waiver does not transfer to any later phase, but the Phase 13 gate is now satisfied.
 3. **Production provider configuration:** enable per deployment with both switches, a provider credential supplied via `*_FILE` Docker secrets (not a plaintext `.env`), and `INTEL_CACHE_ENCRYPTION_KEY` generated with `openssl rand -base64 32`. The checked-in runtime defaults remain off with no keys.
 4. **Re-running the live suite:** `DROIDTRACE_LIVE_TI_KEY=<key> uv run pytest backend/tests/test_phase14_live.py -v`. It is skipped without the variable and must never be committed with a key.
 5. **Backup storage policy:** decide how long pre-deletion backup bundles are retained and how they are purged; tombstone refusal prevents restore but does not erase those bytes.
 6. **Future work:** general STIX/MISP import, snapshot signatures, per-case YARA packs, a scheduled retention runner and a browser E2E pass remain out of scope for this phase.
 
-**Next dependency.** Phase 15 (security validation/benchmarking) was implemented and rehearsed locally with its status recorded as PARTIAL in `docs/reports/PHASE-15-REPORT.md`. With Phase 14 now closed, Phase 15's remaining sequencing dependency is Phase 13, which is still PARTIAL; Phase 15 must not be marked complete until that is resolved. Phase 16/17 and later work remain governed by the project phase-order rule.
+**Next dependency.** Phase 15 (security validation/benchmarking) was implemented and rehearsed locally with its status recorded as PARTIAL in `docs/reports/PHASE-15-REPORT.md`. Phase 13 and Phase 14 both closed PASS on 2026-10-26, so Phase 15's predecessor gate is satisfied; its own closure decision remains separate. Phase 16/17 and later work remain governed by the project phase-order rule.

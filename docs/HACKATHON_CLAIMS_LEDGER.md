@@ -5,6 +5,13 @@
 **Auditor:** Principal Engineer, Reverse-Engineering Researcher, Forensic-Data Architect  
 **Evidence Standard:** Every claim is grounded in actual test output, not roadmap ambition. Supporting source paths, test references and limitations are recorded for each claim.
 
+> **2026-10-26 reconciliation.** Phase 13 closed PASS with a live local Ollama
+> run and an 8/8 human review (6/7 checker agreement, one disclosed mismatch);
+> Phase 14 closed PASS with live MalwareBazaar/URLhaus evidence. Statements
+> below that those phases remain PARTIAL, or that the AI packet is pending, are
+> historical. Phases 15 and 16 remain PARTIAL. The 8-record review is a small
+> single-reviewer check, not a model-accuracy or support-rate metric.
+
 ---
 
 ## Claims Ledger Overview
@@ -41,7 +48,7 @@
   - 20/20 Phase 17 research eval checks pass (`/tmp/opencode/droidtrace-p17/phase17-research-eval.json`)
   - Full pipeline: create case → upload APK → dispatch analysis → worker execution → persisted findings → investigation graph → report generation → portable package → offline verification
 - **Scope:** Full workflow: create case → upload APK → dispatch analysis job → worker execution → persisted findings → graph → report → portable package → offline verification.
-- **Limitation:** Live capture (Phase 08) unverified (no controlled device); production signing not enabled (key custody absent per ADR-021); AI brief human-review gate deferred (8 pending records in `docs/ai/brief-claim-review-packet-v1.json`).
+- **Limitation:** Live capture (Phase 08) unverified (no controlled device); production signing not enabled (key custody absent per ADR-021); the AI brief 8-record human review is complete (one reviewer, 6/7 checker agreement, one disclosed mismatch) but is not a model-accuracy or support-rate metric.
 - **Prohibited claims to avoid:** Industry-leading detection accuracy; Validated malware probability; Human-reviewed AI support rate.
 
 ---
@@ -158,10 +165,10 @@
 - **Claim:** AI briefs are generated read-only, off by default, and every claim must cite a finding in the same report context; unknown/uncited/incompatible claims are rejected; "insufficient evidence" is a first-class status.
 - **Evidence (source paths + test references):**
   - Phase 13 report (`docs/reports/PHASE-13-REPORT.md` §1, §8, §11): brief_service.py 22 tests; AI off by default and read-only; every claim must cite a finding in the same report/context; rejected claims are retained as audit metadata but their text is withheld from ordinary responses; "insufficient evidence" first-class; artifact text delimited as untrusted data; external transfer requires config, per-request consent and a reference and is audited
-  - ADR-023 (`docs/decisions/`): one opt-in external NVIDIA run on 2026-10-25 passed probe, generation, HTTP and browser flows; local Ollama remains unverified; ADR-016 still bounds context to persisted finding metadata
+  - ADR-023 (`docs/decisions/`): one opt-in external NVIDIA run on 2026-10-25 passed probe, generation, HTTP and browser flows; a local Ollama `v0.40.11` / `qwen2.5:0.5b` run passed health, brief and assessment with a no-fallback negative control; ADR-016 still bounds context to persisted finding metadata
   - `backend/src/droidtrace/services/brief_service.py`: model output stored beside report, never in canonical tables
 - **Scope:** No call/reference/data-flow graph or backward slice available (ADR-016); model output stored beside report, never in canonical tables; prompt injection treated as data; external transfer requires configured consent/reference/audit.
-- **Limitation:** Local Ollama remains unverified; one external configuration (NVIDIA, `minimaxai/minimax-m3.1-flash`) was live-verified once on 2026-10-25. 8 human-review packet records remain pending in `docs/ai/brief-claim-review-packet-v1.json`; no support rate is claimed; the contextual support check verifies citation existence and type compatibility, not semantic entailment, and is labelled `citation_resolved` rather than `supported`.
+- **Limitation:** Local Ollama `v0.40.11` / `qwen2.5:0.5b` and one external configuration (NVIDIA, `minimaxai/minimax-m3.1-flash`) were each live-verified once. All 8 human-review packet records were reviewed by Kartik Tengar and evaluated (7 compared, 6 agreements, 1 disclosed mismatch, 1 `manual_review`; 6/7 = 0.8571). No model-accuracy or support rate is claimed; the contextual support check verifies citation existence and type compatibility, not semantic entailment, and is labelled `citation_resolved` rather than `supported`.
 - **Prohibited claims to avoid:** Human-reviewed AI support rate; AI accuracy claim; Finding modification by AI.
 
 ---
@@ -265,7 +272,7 @@ The following claim types must **never** appear in slides, project description, 
 | All STIX/YARA claims maintain observation/indicator distinction | ✅ |
 | All signature claims distinguish digest integrity from authenticity | ✅ |
 | Worker/myPy/ruff gates pass (verification environment consistent) | ✅ |
-| Phase 13–16 statuses preserved as PARTIAL | ✅ |
+| Phases 13 and 14 closed PASS on 2026-10-26; Phases 15–16 remain PARTIAL (not silently upgraded) | ✅ |
 | OQ-001 (full PS-02 spec inaccessible) documented honestly | ✅ |
 
 **Ledger version:** 1.0 — 2026-10-23  

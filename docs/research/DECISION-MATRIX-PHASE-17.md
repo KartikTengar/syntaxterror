@@ -35,7 +35,7 @@ introducing a new false-confidence surface.
 | 2 | [002](RESEARCH-CARD-002-detached-package-signatures.md) | Detached evidence-package signatures | implemented (production blocked) | in-repo contracts, no external corpus | ✅ Deterministic, verifiable; proves key possession only | 17 tests + eval; production signing blocked |
 | 3 | [012](RESEARCH-CARD-012-dag-caching-replay.md) | Workflow DAG caching/replay | deferred | in-repo contracts, no external corpus | ✅ Cache key is digest-over-digests; miss = fresh run; audit traceable | cache-key schema must include all 6 digest components |
 | 4 | [007](RESEARCH-CARD-007-attack-mapping.md) | ATT&CK Mobile mapping | deferred | mapping table is first-party; no external corpus needed | ✅ Mapping table with rationale per row; inferred vs observed distinguished | ATT&CK version pinned; rationale rows written |
-| 5 | [010](RESEARCH-CARD-010-ai-backward-slicing.md) | AI backward-slice + supported-claim metric | deferred (metric) / blocked (slice) | metric harness exists; slice tooling undecided | ⚠️ Human-reviewed metric only; slice requires method-level call graph | 8 pending packet records reviewed; call-graph tool pinned |
+| 5 | [010](RESEARCH-CARD-010-ai-backward-slicing.md) | AI backward-slice + supported-claim metric | deferred (metric) / blocked (slice) | metric harness exists; slice tooling undecided | ⚠️ Human-reviewed metric only; slice requires method-level call graph | 8-record packet reviewed by one analyst (2026-10-26); second-reviewer programme and call-graph tool still required |
 | 6 | [003](RESEARCH-CARD-003-fuzzy-dex-similarity.md) | Fuzzy DEX/opcode similarity | deferred | requires labelled similarity corpus | ⚠️ High false-confidence risk without corpus | ≥ 100 known-related + 300 known-unrelated pairs |
 | 7 | [008](RESEARCH-CARD-008-ml-calibrated-scores.md) | Research-grade ML / calibrated scores | deferred | requires labelled corpus + calibration | ⚠️ Only if calibrated; never replaces deterministic scorer | ≥ 5,000 human labels across ≥ 100 apps |
 | 8 | [009](RESEARCH-CARD-009-library-identification.md) | Obfuscation-resilient library identification | deferred | requires reference library/version corpus | ✅ Three-state (confirmed / inferred / unknown); library-adjusted score | ≥ 500 obfuscated APKs × 3 families; clean reference |
@@ -72,12 +72,13 @@ or tooling already on the project's license-compatible path.
   is freelly citable with the version pinned. The "observed vs inferred"
   distinction needs card 006's traces for full value, but the inferred-only
   subset is shipable independently.
-- **010 (AI backward-slicing + metric):** the metric harness exists
-  (`docs/ai/brief-claim-review-packet-v1.json`, 8 records pending human review).
-  The backward-slice engine depends on card 004's tooling choice (GPL or
-  permissive) and a method-level call graph that does not exist yet, so its
-  slice path is **blocked** while the metric path is **deferred** on human
-  review.
+- **010 (AI backward-slicing + metric):** the metric harness exists and the
+  8-record packet was reviewed by one analyst on 2026-10-26
+  (`docs/ai/brief-claim-reviewed-2026-10-22.jsonl`). The card's
+  two-reviewer metric programme has not convened. The backward-slice engine
+  depends on card 004's tooling choice (GPL or permissive) and a method-level
+  call graph that does not exist yet, so its slice path is **blocked** while
+  the metric path is **deferred** on the second-reviewer programme.
 
 ### Data/corpus-gated (rank 6–12)
 

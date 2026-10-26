@@ -1,0 +1,1 @@
+{"provider":"ollama","model":"qwen2.5:0.5b","host":"172.20.0.1","local_only":true,"profile":"fast","status":"available","connectivity_ok":true,"generation_ok":true,"model_available":true,"models_listing_supported":true,"models":["qwen2.5:0.5b"],"latency_ms":1687.6,"error_code":null,"message":null,"checked_at":"2026-10-25T17:42:01.344051+00:00","cached":false}

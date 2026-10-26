@@ -1,22 +1,22 @@
 # Phase 13 Claim-Support Human Review Guide
 
 - **Packet:** [`brief-claim-review-packet-v1.json`](brief-claim-review-packet-v1.json)
-- **Reviewer worksheet:** [`BRIEF_CLAIM_REVIEW_WORKSHEET.md`](BRIEF_CLAIM_REVIEW_WORKSHEET.md) — extracts all 8 pending claims and a blank decision record; it is not a review.
+- **Reviewer worksheet:** [`BRIEF_CLAIM_REVIEW_WORKSHEET.md`](BRIEF_CLAIM_REVIEW_WORKSHEET.md) — the original blank worksheet plus the recorded completion summary.
 - **Packet schema:** `shared/evidence-contracts/brief-claim-review-packet-v1.schema.json`
 - **Packet version:** `1.0`
 - **Dataset version:** `2026-10-22.1`
 - **Review guide version:** `1.0`
-- **Status:** **Prepared, not reviewed.** All 8 records are `pending`; no human identity, timestamp or judgment has been supplied.
-- **Gate status:** Human-reviewed claim-support metric remains **BLOCKED** until a real reviewer completes the packet and the exported labels are evaluated.
+- **Status:** **Reviewed and exported (2026-10-26).** All 8 records were reviewed by Kartik Tengar through the CLI; `pending=0`, `reviewed=8`, `unresolved=0`.
+- **Gate status:** **PASS (limited).** The exported labels were evaluated: 8 human-reviewed claims, 7 compared, 6 agreements and 1 disclosed mismatch (`fabricated-reference`: human `insufficient_evidence`, checker `rejected`). This is checker agreement on a synthetic 8-record packet, not model accuracy.
 
 ## 1. Why this packet exists
 
-The Phase 13 harness can evaluate the deterministic claim-support checker, but the checked-in sample is synthetic. The existing result correctly says `human_reviewed_dataset_available=false`. This packet provides an attributable review workflow without changing the harness or inventing human labels.
+The Phase 13 harness can evaluate the deterministic claim-support checker, but the checked-in sample is synthetic. The synthetic fixture run correctly reports `human_reviewed_dataset_available=false`; the reviewed packet now reports `true`. This packet provides an attributable review workflow without changing the harness or inventing human labels.
 
 The packet separates:
 
 - **Candidate label:** machine-derived from the existing synthetic fixture. It is not evidence that a human agreed.
-- **Human review:** empty until a person records a judgment through the CLI.
+- **Human review:** the recorded judgment, reviewer identity and timestamp. It is populated only through the CLI.
 - **Review history:** appended for every action, including a later correction or adjudication.
 
 ## 2. Scope and known gaps
@@ -31,7 +31,7 @@ The packet contains **8 claims**, not the preferred initial target of 30. The av
 
 The packet does cover directly supported claims, invalid and missing citations, a cross-case reference, a classification-incompatible inference, an insufficient-evidence claim, a grounded recommendation and prompt-injection text. It is a workflow test, not a representative benchmark.
 
-All case and finding identifiers are synthetic. The packet contains no real APK, case data, engine output or reviewer identity.
+All case and finding identifiers are synthetic. The packet contains no real APK, case data or engine output. The reviewer identity (`Kartik Tengar`) was supplied by the owner and recorded through the CLI; it is not a placeholder.
 
 ## 3. Review rules
 
@@ -117,13 +117,22 @@ When the packet is complete, `evaluate_claims` reports:
 
 This still does not measure model accuracy. The annotations contain no model output, provider or model version. Do not describe the result as a model-support rate, hallucination rate or accuracy metric. A model benchmark requires a separate packet containing model outputs and the same human judgments.
 
-## 6. Current blocker
+The 2026-10-26 evaluation produced:
 
-No real person reviewed this packet during the closure work. Therefore:
+- `human_reviewed_dataset_available=true`, `human_reviewed_claims=8`, `unresolved_or_uncertain_claims=1`;
+- `fixture_compared_count=7`, `fixture_agreement_count=6`, `fixture_agreement_rate=0.8571`;
+- one mismatch: `fabricated-reference` (human `insufficient_evidence`, checker `rejected`);
+- `valid_citation_rate=0.625`.
 
-- the packet remains `pending`;
-- no `human_reviewed` annotation exists;
-- no support or agreement metric was produced;
-- Phase 13 checklist item 7 and the human-review readiness gate remain **BLOCKED**.
+The human labels are authoritative. The mismatch is disclosed, not relabelled.
 
-The precise remaining dependency is a person completing all 8 records, exporting the labels and running the evaluation command above. If the available context is insufficient, the honest outcome is `unresolved`, not a fabricated judgment.
+## 6. Current status
+
+Kartik Tengar reviewed all 8 records through the CLI on 2026-10-26. Therefore:
+
+- the packet reports `pending=0`, `reviewed=8`, `unresolved=0`;
+- `docs/ai/brief-claim-reviewed-2026-10-22.jsonl` contains 8 `human_reviewed` annotations;
+- the evaluation reports 6/7 agreement with one disclosed mismatch;
+- Phase 13 checklist item 7 and the human-review gate are **PASS (limited)**.
+
+The remaining limitations are the small synthetic packet (8 records, below the preferred 30), the single reviewer, and the one mismatch. A larger or independent review would strengthen the result; it is not a blocker for this phase. If a future record is insufficient, the honest outcome remains `unresolved`, not a fabricated judgment.

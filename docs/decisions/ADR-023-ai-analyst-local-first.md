@@ -1,8 +1,9 @@
 # ADR-023: Local-First AI Analyst — One OpenAI-Compatible Client, Claim-Level Provenance, Withheld Statements
 
 - **Status:** Accepted (implemented; live-verified 2026-10-25 against an
-  opt-in external endpoint — see Validation)
-- **Date:** 2026-10-25
+  opt-in external endpoint and a local Ollama model; human claim review closed
+  2026-10-26 — see Validation)
+- **Date:** 2026-10-25 (human-review update 2026-10-26)
 - **Phase:** 13 extension — AI brief lineage, case-scoped AI Analyst surface
 - **Technical Story:** AI subsystem plan (local + remote OpenAI-compatible providers, working end-to-end AI pipeline, new case-scoped `/cases/{caseId}/ai` page)
 - **Related:** ADR-005 (evidence contract), ADR-007 (local-first / zero egress), ADR-014 (authorization), ADR-010 (AI must not modify canonical findings), ADR-016 (bounded metadata context, no backward slice), ADR-018 (consent-gated external calls)
@@ -228,8 +229,9 @@ what it refused as an auditable refusal record rather than as output.**
 | Frontend lint / typecheck / build | `npm run lint:frontend`, `npm run typecheck:frontend`, `npm run build:frontend` | clean; `/cases/[caseId]/ai` builds |
 | Contrast | `npm run check:frontend:contrast` | every pair passes |
 | Live provider smoke (opt-in) | operator-supplied NVIDIA endpoint, 2026-10-25 | **PASS** — probe reports `available` with model listing; generation returns schema-valid JSON including the fenced/repair paths; HTTP workflow (case → report → brief → assessment, plus consent/403/404 negatives) all checks pass; browser run drives consent-gated probe and a real generation end-to-end |
+| Live local model | Ollama `v0.40.11` + `qwen2.5:0.5b`, private Docker bridge, 2026-10-25 | **PASS** — forced health, brief and assessment through the API with `external_transfer=false`; stopped-server control returned `AI_UNAVAILABLE` with no stored output and no remote fallback; restart recovered. Evidence: `docs/reports/evidence/phase13-local-ai-2026-10-25/` |
 | Live fixes found by that run | code review | probe reported a 401 as “not connected” (now `connectivity_ok` only for `APIStatusError`); the proxy origin check compared against `request.url`, which a deployed Next server builds from its bind address and so refused every browser POST (now compares `Origin` to `Host` + `x-forwarded-proto`) |
-| Human claim review | `python -m droidtrace.tools.review_claims` | 8 records still pending (Phases 13/15 remain PARTIAL) |
+| Human claim review | `python -m droidtrace.tools.review_claims` | 8/8 records reviewed by Kartik Tengar; exported and evaluated: 7 compared, 6 agreements, 1 disclosed mismatch (`fabricated-reference`), 1 `manual_review` uncertain; 6/7 = 0.8571, not model accuracy. Phase 13 is **PASS (limited)** |
 
 ## References
 

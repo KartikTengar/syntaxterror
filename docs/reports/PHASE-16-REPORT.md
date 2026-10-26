@@ -2,7 +2,12 @@
 
 - **Phase:** P16
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — operations-hardening slice implemented and verified; closure withheld.** Every item claimed as PASS below has an executed artifact. The phase is not closed because the acceptance checklist still has a disk-pressure gap, a container-layer secret-scan gap, a not-yet-retained "per release" supply-chain statement, and because no remote public-TLS `.env.hosted` deployment, tagged/signed release or CI replay exists in this non-Git workspace. Phases 13–15 also remain PARTIAL.
+- **Status:** **PARTIAL — operations-hardening slice implemented and verified; closure withheld.** Every item claimed as PASS below has an executed artifact. The phase is not closed because the acceptance checklist still has a disk-pressure gap, a container-layer secret-scan gap, a not-yet-retained "per release" supply-chain statement, and because no remote public-TLS `.env.hosted` deployment, tagged/signed release or CI replay exists in this non-Git workspace. Phases 13 and 14 closed PASS on 2026-10-26; Phase 15 remains PARTIAL. Phase 16's own status is unchanged.
+
+> **Reconciliation note (2026-10-26).** Phase 13 closed PASS with a live local
+> Ollama run and an 8/8 human review; Phase 14 closed PASS with live
+> MalwareBazaar/URLhaus evidence. Phase 15 remains PARTIAL on its own closure
+> decision. Statements below that Phases 13–15 remain PARTIAL are historical.
 
 > **Reconciliation note (2026-10-24).** The “non-Git workspace” clause is
 > historical: the private repository and GitHub Actions now exist, and the CI
@@ -311,8 +316,9 @@ Advisory/Trivy findings are a remediation backlog, not a vulnerability-free clai
    horizontally scaled deployment must switch to multi-process aggregation.
 8. **No coverage re-measurement and no CI.** The last local coverage figure is not
    restated as current; regressions are not proven to fail CI.
-9. **Predecessor gates remain PARTIAL.** Phases 13–15 are not closed, and Phase 17
-   was not started.
+9. **Predecessor gate changed after this report.** At the time, Phases 13–15 were
+   not closed and Phase 17 had not started. Phases 13 and 14 closed PASS on
+   2026-10-26; Phase 15 remains PARTIAL on its own closure decision.
 10. **Local secret-file modes are not POSIX-enforced.** This workspace lives on a
     FUSE mount where `chmod` is ignored and `infra/secrets/*.txt` displays as
     0777. The files are gitignored and mounted read-only into containers, but on

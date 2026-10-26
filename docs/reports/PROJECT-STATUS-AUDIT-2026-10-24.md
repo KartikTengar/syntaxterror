@@ -14,12 +14,14 @@ Phases 05, 09–12 and the technical gates of 15 now have executed evidence.
 Phases 06 and 07 are **PARTIAL**: the code exists as in-process adapters but it
 is not connected to the supervised pipeline and has no normalizers. Phase 08 is
 **PARTIAL (synthetic complete)**: the schema, importer, replay, normalizer and
-API are verified; live device capture is unverified. Phases 13–20 remain
-**PARTIAL** for external or human reasons that cannot be created from inside the
-repository (a live model, human review, TI credentials, a sandbox, a signing
-trust root, a licensed corpus, a video, portal submission), for the
-one-phase-at-a-time rule (Phase 15), or because the audit inherits the open
-items (Phases 18–19). Section 4 gives the exact remediation for each.
+API are verified; live device capture is unverified. **Phase 13 and Phase 14
+are PASS:** Phase 13 closed on 2026-10-26 with a live local Ollama run and the
+8/8 human claim review; Phase 14 closed with live MalwareBazaar/URLhaus evidence
+(§4.3, §4.4). Phases 15–20 remain **PARTIAL** for their own evidence gaps or
+external actions (a sandbox, a signing trust root, a licensed corpus, a video,
+portal submission), for the one-phase-at-a-time rule, or because the audit
+inherits the open items (Phases 18–19). Section 4 gives the remediation for
+each.
 
 ---
 
@@ -126,11 +128,11 @@ database, and nothing was deleted.
 | 10 Scoring, Opacity, Coverage | **PASS** | Versioned deterministic policy, explainability, opacity, coverage | Weights are provisional; no labelled-corpus calibration |
 | 11 API, Workflow, Access Control | **PASS** | OpenAPI contract, RBAC, audit triggers, IDOR/security suites | Identity is an API key, not a user; no SSE |
 | 12 Frontend Analyst Workbench | **PASS** | 15 routes, credential boundary, accessibility, contract/contrast checks, **114 tests** | No browser E2E suite |
-| 13 Reports, Evidence Package, AI Brief | **PARTIAL** | JSON/PDF reports, unsigned package, grounded brief, consent workflow | No live local model (no Ollama binary/model); all 8 claim-review records are pending |
-| 14 Threat Intelligence, Data Lifecycle | **PARTIAL** | Offline STIX matching, consent-gated providers, retention, YARA pack lifecycle | No live MalwareBazaar/URLhaus credentials or approved egress; sequential closure also waits for Phase 13 |
-| 15 Security Validation, Benchmarking, Quality | **PARTIAL (technical gates green)** | 36/36 quality suite is a CI step, with corpus generation on every clean checkout; mypy green; regressions enforce in GitHub Actions | The phase's own exit gate also requires predecessor-gate closure; Phases 13/14 are still PARTIAL. No real-world detection metric is claimed |
+| 13 Reports, Evidence Package, AI Brief | **PASS (2026-10-26)** | JSON/PDF reports, unsigned package, grounded brief, consent workflow; live local Ollama health/brief/assessment with no-fallback control; 8/8 human review, export and evaluation (6/7 agreement, 1 disclosed mismatch) | One local model on one host; real timeout/malformed/refusal behavior fake-tested; 8 synthetic records and one reviewer, so no model-accuracy claim |
+| 14 Threat Intelligence, Data Lifecycle | **PASS (2026-10-26)** | Offline STIX matching, consent-gated providers, retention, YARA pack lifecycle; 13 live MalwareBazaar/URLhaus tests and a rebuilt-API HTTP walkthrough | Live schemas/terms are point-in-time; no full-binary transfer; no built-in scheduler |
+| 15 Security Validation, Benchmarking, Quality | **PARTIAL (technical gates green)** | 36/36 quality suite is a CI step, with corpus generation on every clean checkout; mypy green; regressions enforce in GitHub Actions | The Phase 13/14 predecessor gates are now satisfied; Phase 15's own closure decision remains separate. No real-world detection metric is claimed |
 | 16 Operations, Deployment, Release | **PARTIAL** | Hosted profile, metrics/Prometheus/Grafana, backup drill, worker/DB/queue drills, SBOM/scans | No Helm/Vault/sigstore/SLSA; disk pressure not injected; no container-layer secret scan; no tagged/signed release; CVE remediation/VEX policy absent |
-| 17 Advanced Research Extensions | **PARTIAL** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation; no production signing trust root; deferred streams await corpora; human claim review pending |
+| 17 Advanced Research Extensions | **PARTIAL** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation; no production signing trust root; deferred streams await corpora. Phase 13's claim-support metric is closed |
 | 18 Hackathon Readiness Audit | **PARTIAL (audit complete)** | Runbook, claims ledger, traceability, golden-path verification | OQ-001 and the predecessor partial phases; no further code gap |
 | 19 Submission Compliance Audit | **PARTIAL (audit complete)** | Checklist, video script, claims ledger | Video, Drive upload, portal submission, OQ-001 |
 | 20 Submission Recovery / Freeze | **PARTIAL** | Private GitHub repository, 18+ commits, CI, docs | Authentic iterative history is not possible retroactively; organiser clarification not sent; video/portal/collaborators outstanding |
@@ -173,26 +175,33 @@ database, and nothing was deleted.
 
 ### 4.3 Phase 13 — live model and human review
 
-**2026-10-25 update:** the external opt-in path was live-verified once against
-an operator-supplied NVIDIA endpoint (ADR-023). That does not verify the local
-Ollama path or satisfy the human-review gate. The brief now labels a passing
-citation check `citation_resolved`, withholds rejected text by default, and
-the package download re-verifies the recorded digest; reviewer material for the
-8 pending claims is in `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`.
+**Resolved 2026-10-26 — Phase 13 PASS.**
 
-1. Install a local model runtime, e.g.
-   `curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.1:8b`
-   (or configure a smaller model explicitly and record that decision).
-2. Set the deployment's local-AI variables, run a terminal analysis and
-   request a brief; exercise a real completion, a timeout, a refusal and a
-   malformed output. Record the evidence.
-3. Have a human reviewer open
-   `docs/ai/brief-claim-review-packet-v1.json`, follow
-   `docs/ai/BRIEF_CLAIM_REVIEW_GUIDE.md`, and record all 8 judgments:
-   `python -m droidtrace.tools.review_claims record …`; then
-   `python -m droidtrace.tools.review_claims export …` and evaluate.
-   Only then may a claim-support figure be reported (agreement, not model
-   accuracy).
+1. **Local model:** Ollama `v0.40.11` served `qwen2.5:0.5b` on the private
+   Docker bridge with cloud disabled. Forced health, brief and assessment
+   passed through the running API with `external_transfer=false`; stopping
+   Ollama returned `AI_UNAVAILABLE` with no stored output and no remote
+   fallback; restart recovered. Raw evidence:
+   `docs/reports/evidence/phase13-local-ai-2026-10-25/`.
+2. **Human review:** Kartik Tengar reviewed all 8 records through
+   `python -m droidtrace.tools.review_claims`; status is `pending=0`,
+   `reviewed=8`, `unresolved=0`. The export is
+   `docs/ai/brief-claim-reviewed-2026-10-22.jsonl`.
+3. **Evaluation:** 8 human-reviewed claims, 7 compared, 6 agreements, 1
+   disclosed mismatch (`fabricated-reference`: human `insufficient_evidence`,
+   checker `rejected`), 1 `manual_review` uncertain; agreement 6/7 (0.8571).
+   This is checker agreement, not model accuracy. The mismatch was retained.
+
+**Historical 2026-10-25 update:** the external opt-in path was live-verified
+once against an operator-supplied NVIDIA endpoint (ADR-023). That did not
+verify the local path or satisfy the human-review gate at the time. The brief
+now labels a passing citation check `citation_resolved`, withholds rejected
+text by default, and the package download re-verifies the recorded digest.
+
+**Remaining limits:** one local model on one host; real timeout, refusal and
+malformed-output behavior remain fake-tested; the packet has 8 synthetic
+records and one reviewer, below the preferred 30; no semantic-entailment or
+model-accuracy claim is made.
 
 ### 4.4 Phase 14 — live threat intelligence
 
@@ -207,23 +216,23 @@ abuse.ch Auth-Key (used in process environment and the gitignored
    provider-disable checks. The live run found and fixed URLhaus flat
    URL-response parsing and the incorrect IPv6 capability; see
    `docs/reports/PHASE-14-REPORT.md` §4.3.
-3. Phase 13 was not closed. The owner explicitly waived the one-phase-at-a-time
-   dependency for Phase 14 only; Phase 13 remains PARTIAL with 8 pending human
-   claim reviews.
+3. Phase 13 was still open when Phase 14 closed; the owner explicitly waived
+   the one-phase-at-a-time dependency for Phase 14 only. Phase 13 closed PASS
+   later on 2026-10-26 (§4.3), so the sequencing dependency is now satisfied.
 
 Runtime defaults were restored to `THREAT_INTEL_ENABLED=false`, no provider or
 cache key, and both provider rows disabled.
 
-### 4.5 Phase 15 — sequential closure
+### 4.5 Phase 15 — own closure decision
 
-The technical exit gates are now met: the quality suite is a CI step (with
+The technical exit gates are met: the quality suite is a CI step (with
 deterministic corpus generation on a clean checkout), its regression checks are
 enforced rather than merely available, mypy is green, and the documented
-limitations are in place. Phase 14 closed PASS with live provider evidence on
-2026-10-26. The remaining blocker is the project's own rule that a phase cannot
-close while Phase 13 is PARTIAL. Close Phase 13 (or record a written waiver)
-and Phase 15 can be marked PASS. Do **not** report a detection rate without a
-licensed, human-reviewed corpus.
+limitations are in place. Phase 13 and Phase 14 closed PASS on 2026-10-26, so
+the sequential predecessor gate is satisfied. Phase 15 remains **PARTIAL**
+because its own closure decision has not been recorded as PASS; its documented
+limits (including no real-world detection metric) still apply. Do **not** report
+a detection rate without a licensed, human-reviewed corpus.
 
 ### 4.6 Phase 16 — operations and release
 
@@ -252,7 +261,10 @@ licensed, human-reviewed corpus.
 2. Establish key custody, rotation, revocation and a published trust root;
    only then use a production-signed package.
 3. Obtain the representative corpora/datasets for research streams 003–013.
-4. Complete the Phase 13 human review (it also blocks this phase).
+4. Phase 13's 8-record human review is complete (one reviewer, 2026-10-26;
+   6/7 checker agreement, one disclosed mismatch). A two-reviewer research
+   metric remains deferred; it is not a blocker for Phase 17's implemented
+   streams.
 
 ### 4.8 Phase 00 and Phase 08 residual evidence gaps
 
@@ -299,7 +311,8 @@ are verified; only live capture is not.
 | `PHASE-06-REPORT.md` | “Engine registrations include certificates and sca — Pass”; “integrated through supervisor — Pass”; “`scripts/generate_static_rules.py` written”; “88/94 tests” | Both engines are registered as `declared`, use an in-process `run()` not the supervised protocol, and have no normalizers; the named script never existed (the static catalogue is published by `scripts/sync_static_rules.py`). Phase 06 is **PARTIAL**; the report carries a reconciliation note |
 | `PHASE-07-REPORT.md` | Acceptance checklist all checked; “mypy 1 pre-existing error”; “80/94 tests” | The five engines are declared, not integrated; there are no normalizers or engine tests. Phase 07 is **PARTIAL**; the report carries a reconciliation note |
 | `PHASE-08-REPORT.md` | “PASS with one documented partial” while acceptance criterion 5 (live capture) is PARTIAL | Phase 08 is **PARTIAL** until live capture is verified; slices A–D, F and G pass. The audit added the live-capture steps in §4.8 and a reconciliation note to the report |
-| `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (72 files). The remaining closure blocker is the sequential rule (13/14), recorded in §3 |
+| `PHASE-13-REPORT.md` | “PARTIAL”; no live local model; 8 claim-review records pending | Updated 2026-10-26: live local Ollama health/brief/assessment with a no-fallback control, and 8/8 human review exported and evaluated. Phase 13 is **PASS**; see §4.3 and `PHASE-13-REPORT.md` §12 |
+| `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (72 files). The Phase 13/14 predecessor gates closed on 2026-10-26; Phase 15's own closure decision remains separate, recorded in §3 and §4.5 |
 | `PHASE-20-REPORT.md` | “2 commits”, “175/176 worker”, “974 collected”, “mypy known pre-existing issues” | There are 18 commits at audit time plus the smoke-test fix (including the concurrent CI fix `1d83445`), worker is 178/1, backend is 966 passed/8 skipped with Redis, and mypy is clean (95/72). The report carries a reconciliation note |
 | `HACKATHON_SUBMISSION_CHECKLIST.md` | Duplicate §2/§8; “initialize Git repository” and “make additional commits reflecting chronology”; 79/23 mypy errors; two commits | Rewritten; the retroactive-commit instruction is removed because it would fabricate history; current results and blockers are stated |
 | `FEATURE_STATUS.md` | Phases 5–7 “Not Started”; Phase 17 duplicated; 18/19 missing; Phase 20 “no Git repository” | Rewritten to the state in §3, with one Phase 17 section and Phases 18–20 present |
@@ -313,9 +326,9 @@ These are not code defects. They need a person, a credential or an external
 system, and the project's honesty rules forbid pretending otherwise:
 
 - **OQ-001** — the full PS-02 specification is behind the portal login.
-- **Live local model** — no Ollama binary, service or model exists here.
-- **Human claim review** — 8 records need a human reviewer.
-- **Live TI** — no MalwareBazaar/URLhaus credentials or approved egress.
+- **Phase 15 closure decision** — technical gates are green and the Phase 13/14
+  predecessor gates are satisfied, but its own closure decision and documented
+  limits remain; no real-world detection metric is claimed.
 - **Live sandbox/detonation** — no approved isolation boundary.
 - **Production signing** — no custody/rotation/revocation/trust root.
 - **Detection metrics** — no licensed, human-reviewed corpus.
@@ -324,6 +337,10 @@ system, and the project's honesty rules forbid pretending otherwise:
   actions.
 - **Authentic iterative commit history** — cannot be created retroactively
   without fabricating records; organiser clarification is the correct path.
+
+Phase 13's local-model and human-review blockers, and Phase 14's live-TI
+blocker, are **resolved** and removed from this list; their evidence is in
+§4.3, §4.4 and `PHASE-13-REPORT.md` §12.
 
 ---
 

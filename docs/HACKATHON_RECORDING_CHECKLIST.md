@@ -119,7 +119,7 @@ If the live stack is temporarily unavailable:
 - [ ] **Verify audio** is clear and synchronized
 - [ ] **Verify screen content** is readable
 - [ ] **Verify all claims** match actual test output
-- [ ] **Verify no prohibited claims** (no detection accuracy, no malware probability, no human-reviewed support rate without dataset)
+- [ ] **Verify no prohibited claims** (no detection accuracy, no malware probability, no model-accuracy or human-reviewed support-rate claim; the 8-record packet is reported only as 6/7 checker agreement)
 - [ ] **Verify limitations** are explicitly stated
 
 ---

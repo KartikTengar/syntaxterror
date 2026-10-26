@@ -1,7 +1,7 @@
 # DroidTrace Residual Risk Register
 
-- **Version:** 1.0
-- **Date:** 2026-10-23
+- **Version:** 1.1
+- **Date:** 2026-10-23 (reconciled 2026-10-26)
 - **Phase:** 15
 - **Owner of the register:** Security lead
 - **Review cadence:** At every phase gate and before any external release
@@ -20,12 +20,12 @@ Severity is the residual risk after existing controls, not the raw threat.
 
 | ID | Residual risk | Severity | Owner | Status | Treatment / next action | Evidence or gap |
 |---|---|---|---|---|---|---|
-| R-01 | **No hosted CI or Git repository evidence.** The repository has CI configuration and local regression commands, but no remote, commit history, hosted run or branch protection to prove that a regression fails CI. | High (process) | Project owner | Blocked | Create a Git remote and run the existing `.github/workflows/ci.yml` pipeline on a protected branch; record the run URL and commit in the Phase 15 ledger. Do not claim hosted-CI evidence before then. | `not-a-git-repository`; local `npm run ci` components executed individually |
-| R-02 | **Worker strict mypy is red.** `npm run typecheck:python` fails with 34 errors in 17 worker source files. Backend mypy passes. The errors are outside the Phase 15 test implementation and include missing third-party stubs, unsupported type assumptions and adapter signature mismatches. | Medium | Worker lead | Open | Fix as a separately scoped worker typing task; do not mix fixes into unrelated phases. Until then, report the exact count and do not claim a green full type gate. | `worker/src/droidtrace/static/*`, adapters, `trace_importer.py` |
+| R-01 | **Hosted CI exists, but negative-run and branch-protection proof is limited.** GitHub Actions now runs the six-job workflow, but no deliberately failing hosted run or protected-branch enforcement record proves that every regression is caught. | Medium (process) | Project owner | Mitigated (partial) | Keep the hosted workflow and local mutation test; add a throwaway failing-run proof and protected-branch enforcement before claiming comprehensive CI regression enforcement. | `.github/workflows/ci.yml`; hosted runs; local mutation test |
+| R-02 | **Worker strict mypy was red when this register was written.** The Phase 16/17 remediation cleared the 34 errors; worker mypy now reports 0 issues in 72 files using the locked `uv` environment. | Medium | Worker lead | Mitigated | Keep the worker type gate in CI; re-check after worker dependency or adapter changes. | `worker` mypy: 0 issues in 72 files |
 | R-03 | **Worker coverage is a lower bound.** The worker coverage run reports 39% because the worker suite does not execute the static detectors/programs or several adapters; the worker configuration explicitly sets `fail_under=0` and calls the number informational. | Medium | Worker lead | Accepted | Add focused worker-level coverage for static/dynamic adapters if worker coverage becomes a gate. The backend gate is 80% and currently passes at 89%. | `worker/coverage.rcfile`; 165 passed, 1 skipped |
 | R-04 | **No real-world labelled corpus, so no precision, recall, accuracy or calibration claim is possible.** The corpus is synthetic and labels are synthetic expectations, not human-reviewed ground truth. | High (evaluation) | Security lead | Accepted | Keep `accuracy_claimed=false` and `real_malware_claimed=false`. Acquire a licensed, human-reviewed corpus before any detection metric. | `tests/quality/corpus-manifest.json`; benchmark protocol |
 | R-05 | **External corpus gaps remain.** MASTG and DroidBench entries are unresolved; no bytes, licence review or split assignment exist. They contribute to no denominator. | Medium | Security lead | Blocked | Obtain written licence/access approval, immutable hashes, safety handling and a held-out split; update the manifest and re-run the benchmark. | F-900, F-901 unresolved |
-| R-06 | **Live provider, external AI and live egress are unverified.** No credentials or approved egress were available. Provider schema/terms/rate limits and real model behaviour remain untested. | Medium | Integration lead | Blocked | Run a consented live smoke test in an approved environment with a non-sensitive synthetic indicator; record request/response metadata without secrets. | fake transports only; no live call |
+| R-06 | **Live provider and external AI evidence is point-in-time only.** Phase 14 live MalwareBazaar/URLhaus and Phase 13 local Ollama plus one opt-in NVIDIA run passed, but provider schema/terms/rate limits, other models and long-run behaviour remain unverified. | Medium | Integration lead | Mitigated (point-in-time) | Re-run the consented live smoke tests after provider, model or network-policy changes; record request/response metadata without secrets. | Phase 13 §12; Phase 14 §4.3; ADR-023 |
 | R-07 | **`droidtrace-static` is declared but not integrated in the live worker registry.** The static engine and adapter exist and are exercised directly by the benchmark/harness, but the clean-room live flow used only `harness`, `androguard` and `apkid`. | High (capability) | Worker lead | Open | Register and validate the static engine in the worker catalogue, then re-run the clean-room demo and update coverage/traceability evidence. Do not describe the live demo as exercising every static rule. | Clean-room task list; `ANALYSIS_ENGINE_CATALOGUE` |
 | R-08 | **Evidence packages are unsigned.** SHA-256 proves integrity relative to a recorded digest, not who produced or approved the package. A party that can replace both the package and its expected digest can forge a "verified" result. | High (authenticity) | Security lead | Accepted | Keep the unsigned notice on every surface. Introduce a scoped signing key/trust anchor, rotation and verification policy before claiming authenticity (ADR-017). | `signed=false`, `signature_verified=false`; clean-room package |
 | R-09 | **Fuzzing is structure-aware and deterministic, not coverage-guided.** There is no libFuzzer/AFL run, no sanitizer build and no corpus-minimisation loop. | Medium | Quality lead | Open | Add a continuously run, crash-deduplicating fuzz job with sanitizer builds when the build environment supports it. Keep the current tests as regressions. | `tests/quality/test_phase15_fuzz.py`; 8 tests |
@@ -39,19 +39,19 @@ Severity is the residual risk after existing controls, not the raw threat.
 | R-17 | **Indicator canonicalisation cannot guarantee semantic equivalence.** URL/domain/hash normalization is deterministic for documented forms, but alternative encodings, IDN edge cases and provider-specific canonicalisation can differ. | Low | Intel lead | Accepted | Report canonical form and attributes; do not treat a normalized indicator as a malware verdict. | Normalizer tests |
 | R-18 | **Corpus metadata contains a minor inconsistency.** `probe_versions` lists `nested.discovery` even though the benchmark has no active nested-discovery probe; the current evidence was generated with that manifest. | Low | Quality lead | Open | Remove or implement the probe in the next corpus revision, then regenerate the manifest, benchmark and clean-room evidence as one versioned change. | `corpus.py`; benchmark `PROBES` |
 | R-19 | **No external penetration test or independent security review.** This review is internal and test-assisted. | Medium | Security lead | Blocked | Commission an independent review before a production/hosted release, scoped to uploads, worker isolation, auth, exports and external-call consent. | This document; no external reviewer |
-| R-20 | **Phase 13 remains PARTIAL.** Phase 14 closed PASS on 2026-10-26 with live provider evidence, after an explicit owner waiver of the Phase 13 sequencing dependency for that phase only. Phase 15 cannot close the project's predecessor gate by itself. | High (programme) | Project owner | Blocked | Complete the eight human claim reviews for Phase 13, or record an explicit waiver for Phase 15. Phase 14's live-provider gate is closed; do not treat its waiver as covering later phases. Then re-run the Phase 15 gate. | Phase 13/14 reports |
+| R-20 | **Phase 15's own closure decision remains open.** Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the project's predecessor gate is satisfied. Phase 15's technical gates are green, but its own closure decision and documented limits remain. | Medium (programme) | Project owner | Open | Review Phase 15's documented limitations and record its own closure decision. Do not present the absence of a decision as a Phase 13 blocker. | Phase 13/14/15 reports |
 
 ## Risk acceptance summary
 
 The project can demonstrate strong **local integrity and failure-honesty**
 controls, but it cannot yet demonstrate:
 
-- hosted-CI regression enforcement;
 - independent security assurance;
 - real-world detection accuracy;
-- live-provider or live-model behaviour;
 - package authenticity;
-- full worker type safety.
+- negative-run CI and protected-branch proof;
+- live-provider/model behaviour beyond point-in-time evidence;
+- browser E2E, sustained load/soak and coverage-guided fuzzing.
 
 Those gaps are not hidden behind a "clean" result. They are recorded here and
 in the Phase 15 report's known-limitations section.

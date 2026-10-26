@@ -3,7 +3,7 @@
 **DroidTrace PS-02 implementation plan — OpenCode edition**
 
 - **Phase ID:** `P16`
-- **Status:** **PARTIAL — verified operations-hardening slice; closure withheld** (see `docs/reports/PHASE-16-REPORT.md`). Executed: fresh Compose deployment, monitoring stack, backup/restore drill, worker/DB/queue fault drills, container SBOM/scans. Not evidenced: Kubernetes/Helm, Vault/sealed-secrets, sigstore/SLSA, actual disk-pressure injection, container-layer secret scan, remote public-TLS `.env.hosted` deployment, tagged/signed release, CI replay (workspace is not a Git repository). Phases 13–15 remain PARTIAL.
+- **Status:** **PARTIAL — verified operations-hardening slice; closure withheld** (see `docs/reports/PHASE-16-REPORT.md`). Executed: fresh Compose deployment, monitoring stack, backup/restore drill, worker/DB/queue fault drills, container SBOM/scans. Not evidenced: Kubernetes/Helm, Vault/sealed-secrets, sigstore/SLSA, actual disk-pressure injection, container-layer secret scan, remote public-TLS `.env.hosted` deployment, tagged/signed release, CI replay (workspace is not a Git repository). Phases 13 and 14 closed PASS on 2026-10-26; Phase 15 remains PARTIAL. The Phase 16 status above is otherwise unchanged.
 - **Calendar:** No date or duration assigned; proceed by dependency and evidence gates
 - **Master source:** `DroidTrace_PS02_Master_Dossier_v5.md`
 - **Relevant source sections:** Sections 5, 6, 10, 14, 16 (Phase 16), 23–25.

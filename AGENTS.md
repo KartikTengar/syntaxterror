@@ -118,13 +118,17 @@ This file contains immutable instructions for OpenCode agents working on the Dro
 - Follow dependency order per `README.md` phase index.
 - **Never skip prerequisites**.
 - **One phase at a time**: Complete and verify before next phase.
-- **Current status (2026-10-26)**: Phases 05 and 14 are COMPLETE. Phase 14
-  closed PASS with live MalwareBazaar/URLhaus evidence after an explicit owner
-  waiver of the Phase 13 sequencing dependency for that phase only. Phases 06
-  and 07 are PARTIAL (adapters exist in-process but are not integrated and have
-  no normalizers). Phases 13 and 15–17 are PARTIAL for external evidence.
-  Phase 15's technical gates are green, but its own exit gate still requires
-  Phase 13 to close. See `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` and
+- **Current status (2026-10-26)**: Phases 05, 13 and 14 are COMPLETE. Phase 13
+  closed PASS with a live local Ollama run and an 8/8 human review (6/7 checker
+  agreement, one disclosed mismatch). Phase 14 closed PASS with live
+  MalwareBazaar/URLhaus evidence after an explicit owner waiver of the Phase 13
+  sequencing dependency for that phase only. Phases 06 and 07 are PARTIAL
+  (adapters exist in-process but are not integrated and have no normalizers).
+  Phases 15–17 are PARTIAL for their own evidence gaps. Phase 15's technical
+  gates are green and its Phase 13/14 predecessor gate is satisfied; its own
+  closure decision remains separate. See
+  `docs/reports/PHASE-13-REPORT.md` §12,
+  `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` and
   `docs/reports/PHASE-14-REPORT.md`.
 
 ---

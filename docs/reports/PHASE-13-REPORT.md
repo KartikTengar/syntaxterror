@@ -1,32 +1,40 @@
 # Phase 13 — Reports, Evidence Package and AI-Assisted Investigation Brief
 
 - **Phase:** P13
-- **Date:** 2026-10-22 (updated 2026-10-25)
-- **Status:** **PARTIAL** — all executable criteria pass, but the local-model
-  path is still unverified and no human has reviewed the claim-support packet,
-  so the required local-model and human-support evidence cannot be reported.
-  One **opt-in external** NVIDIA run was verified on 2026-10-25 (ADR-023); it
-  does not satisfy the local-Ollama gate. Closure decisions are ADR-016
-  (backward slicing deferred) and ADR-017 (packages explicitly unsigned).
+- **Date:** 2026-10-22 (updated 2026-10-26)
+- **Status:** **PASS** — all acceptance criteria and both former closure
+  blockers are now evidenced. A live local Ollama path was verified on
+  2026-10-25, and the 8-record human claim-review packet was completed,
+  exported and evaluated on 2026-10-26. The evaluation reports 6/7 agreement
+  with one disclosed mismatch; that is checker agreement, not model accuracy.
+  Closure decisions remain ADR-016 (backward slicing deferred) and ADR-017
+  (packages explicitly unsigned).
 
-> **Reconciliation note (updated 2026-10-25).** The two closure blockers in
-> this report are unchanged: there is still no live **local** Ollama model and
-> all 8 claim-review records are pending. The broader “no live model at all”
-> wording below is historical: on 2026-10-25 an operator supplied an external
-> NVIDIA endpoint and one opt-in probe, generation, HTTP workflow and browser
-> run passed (ADR-023). Current gates are **1003 backend passed/8 skipped**,
-> **136 frontend tests**, **103 backend mypy files with 0 issues**, ruff and
-> format clean, and the API contract in sync. The Phase 13 brief/package
-> remediation is recorded in §11. Phase 05 is complete; Phases 06/07 are
-> PARTIAL. Remediation steps are in
+> **2026-10-26 closure note.** The two blockers recorded in the 2026-10-25
+> revision are closed. **Local model:** Ollama `v0.40.11` served
+> `qwen2.5:0.5b` on the private Docker bridge with cloud disabled; forced
+> health, brief and assessment passed through the API with
+> `external_transfer=false`; stopping Ollama produced `AI_UNAVAILABLE` with no
+> stored output and no remote fallback; restart recovered. **Human review:**
+> Kartik Tengar reviewed all 8 packet records through
+> `review_claims` (`pending=0, reviewed=8, unresolved=0`), the annotations were
+> exported, and the evaluation reports 8 human-reviewed claims, 7 compared, 6
+> agreements and 1 mismatch on `fabricated-reference` (human
+> `insufficient_evidence`, checker `rejected`). The mismatch is retained.
+> Evidence: `docs/reports/evidence/phase13-local-ai-2026-10-25/`. Current
+> gates are **1003 backend passed/8 skipped**, **136 frontend tests**, **103
+> backend mypy files with 0 issues**, ruff and format clean, and the API
+> contract in sync. The brief/package remediation is recorded in §11 and the
+> final closure evidence in §12. Phase 05 is complete; Phases 06/07 are
+> PARTIAL. Remediation history is in
 > `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.3.
 
 > **Phase 14 sequencing note (2026-10-26).** The owner explicitly waived the
 > project phase-order rule for Phase 14, which closed **PASS** on live
-> MalwareBazaar/URLhaus evidence. This did **not** close Phase 13: the
-> authoritative packet still reports 8 pending / 0 reviewed / 0 unresolved
-> human claim reviews, and the “not ready to begin Phase 14” statements below
-> are historical sequencing commentary, not a current Phase 14 status.
+> MalwareBazaar/URLhaus evidence. At that time Phase 13 was still open; it
+> closed **PASS** later on 2026-10-26 after the local-model and human-review
+> evidence in §12. The “not ready to begin Phase 14” statements below are
+> historical sequencing commentary, not a current Phase 14 status.
 
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-13-REPORTS_EVIDENCE_PACKAGE_AI_BRIEF.md)
 
@@ -36,20 +44,30 @@
 
 Phase 13 is implemented end to end: a versioned report is built only from persisted evidence and saved with a SHA-256 digest; a PDF is rendered from that report and stored as a derived artifact; a portable ZIP carries the report, its PDF, the case's committed artifacts and a per-file manifest; an offline verifier checks the package without extracting it; and an optional, read-only AI brief can be generated with deterministic citation checking.
 
-The phase is **not PASS** because two criteria are not evidenced:
+The phase is **PASS** because both criteria that were previously unevidenced are now recorded:
 
-1. **No live local model.** At closure no Ollama endpoint or external provider
-   was available. On 2026-10-25 an operator supplied an external NVIDIA
-   endpoint and one opt-in run passed (ADR-023), so “no live provider at all”
-   is now historical; the local-Ollama path remains unverified. Providers are
-   covered by tests with fake transports, so the request/parse/refusal paths
-   are exercised, but a real local model response, a real local timeout and a
-   real local provider failure are unverified.
-2. **No human-reviewed claim-support set.** The harness, annotation schema, export CLI, versioned review packet and review guide exist, but all 8 packet records remain `pending`. No human-reviewed annotation has been exported and no support rate, accuracy or model comparison is claimed.
+1. **Live local model.** On 2026-10-25 Ollama `v0.40.11` served
+   `qwen2.5:0.5b` on a private Docker bridge address with cloud disabled.
+   Forced health, brief generation and assessment generation passed through
+   the running API with `external_transfer=false`. Stopping Ollama produced
+   `AI_UNAVAILABLE` with no stored brief or assessment and no remote fallback;
+   restarting it recovered the health probe. The raw responses, runtime log
+   and report before/after digests are in
+   `docs/reports/evidence/phase13-local-ai-2026-10-25/`. This is one local
+   model on one host, not a claim about every local model or provider.
+2. **Human-reviewed claim-support set.** Kartik Tengar reviewed all 8 packet
+   records through the review CLI; the export has 8 human-reviewed
+   annotations and 0 unresolved records. Evaluation reports 7 compared claims,
+   6 agreements and one disclosed mismatch: the reviewer judged
+   `fabricated-reference` as `insufficient_evidence`, while the deterministic
+   checker predicts `rejected`. That is **6/7 agreement**, reported as checker
+   agreement with one reviewer's labels, not model accuracy or a support rate.
+   The synthetic packet remains below its preferred 30-record target and the
+   packet's five known gaps still apply.
 
 One planned deliverable is deliberately deferred: **no backward-slice call/reference-graph context** is sent to the model. ADR-016 records that the current graph is a record-relationship graph, the static API-reference extractor does not produce a call graph or taint path, and a method-level slice requires a separately gated capability. The brief receives bounded persisted finding metadata and report summaries only.
 
-**Decision:** `PARTIAL`. The report and export gate passes; the AI quality-measurement gate is blocked on human review data and a running **local** model. One external provider run is recorded as opt-in evidence in ADR-023, but it does not close either gate.
+**Decision:** `PASS`. The report, package, read-only brief, local-model path and human-review workflow all have executed evidence. One opt-in external NVIDIA run is recorded in ADR-023; it is additional evidence, not a substitute for the local or human gates. The disclosed checker mismatch and the small synthetic packet are limitations, not reasons to alter the reviewer's judgment.
 
 ---
 
@@ -110,11 +128,10 @@ One planned deliverable is deliberately deferred: **no backward-slice call/refer
 - `brief_eval.py` evaluates claims against versioned annotation records. A human annotation must name its reviewer and review timestamp; a synthetic annotation cannot claim human-review fields.
 - The CLI (`python -m droidtrace.tools.evaluate_claims`) reports supported/unsupported counts and exits non-zero on a mismatch. The fixture contains 8 **synthetic** annotations; the output sets `human_reviewed_dataset_available=false` and calls the result a check, not a model benchmark or support rate.
 - `claim_review.py` and `python -m droidtrace.tools.review_claims` implement the auditable human workflow: prepare a versioned packet, inspect status, record a judgment with reviewer/timestamp/rationale, adjudicate a disagreement, and export only a fully reviewed packet.
-- The checked-in packet is `docs/ai/brief-claim-review-packet-v1.json` (`phase13-brief-claim-support`, dataset `2026-10-22.1`, schema `1.0`). It has **8 pending, 0 reviewed, 0 unresolved**; the candidate labels are machine suggestions and are never exported as human labels.
+- The checked-in packet is `docs/ai/brief-claim-review-packet-v1.json` (`phase13-brief-claim-support`, dataset `2026-10-22.1`, schema `1.0`). It now has **0 pending, 8 reviewed, 0 unresolved**; the candidate labels are machine suggestions and are never exported as human labels.
 - The packet states its gaps: the source fixture has no evidence excerpts, no resolving-but-misstated relationship, no conflicting evidence, no coverage-specific claim, and fewer than the preferred 30 records. No record was invented to reach the target.
 - `docs/ai/BRIEF_CLAIM_REVIEW_GUIDE.md` documents the rules and exact commands. Export refuses pending or unresolved records and refuses to overwrite without `--force`.
-
-No human reviewed the packet during closure. The workflow is ready; the metric gate remains blocked.
+- The reviewed annotations are exported to `docs/ai/brief-claim-reviewed-2026-10-22.jsonl` and evaluated with `python -m droidtrace.tools.evaluate_claims`. The evaluation reports `human_reviewed_dataset_available=true`, 8 human-reviewed claims, 1 uncertain `manual_review`, 7 compared, 6 agreements and 1 mismatch. The mismatch is `fabricated-reference`: the human reviewer recorded `insufficient_evidence`, while the deterministic checker predicts `rejected`. The reviewer's judgment was retained; agreement is **6/7 (0.8571)**, not a model-accuracy figure.
 
 ### 2.7 API
 
@@ -173,9 +190,9 @@ Backward compatibility: additive tables/column/routes. The brief `support_state`
 
 ---
 
-## 4. Verification actually run (closure run, 2026-10-23)
+## 4. Verification actually run (initial closure run, 2026-10-23)
 
-All commands below were executed in this workspace at closure. `8 skipped` are the live object-store tests that require an endpoint, unchanged from earlier phases. **These counts are historical; the current 2026-10-25 re-run is in §11.**
+All commands below were executed in this workspace at the initial closure. `8 skipped` are the live object-store tests that require an endpoint, unchanged from earlier phases. **These counts are historical; the 2026-10-25 re-run is in §11 and the final local-AI/human-review closure is in §12.**
 
 | Check | Command | Actual result |
 |---|---|---|
@@ -197,13 +214,19 @@ All commands below were executed in this workspace at closure. `8 skipped` are t
 
 Coverage of the new modules: report schema 99%, brief schema 100%, brief evaluation 94%, claim review 87%, review CLI 97%, package export 85%, PDF 83%, report service 81%, brief service 75%, package verifier 84%, claim evaluation CLI 91%.
 
-**Not run / not evidenced:**
+**Not run / not evidenced at the 2026-10-23 initial closure (historical):**
 
-- No live Ollama, OpenAI-compatible or external provider call.
-- No live end-to-end run through the running Compose API/frontend for this phase; the automated tests use the real test database and local artifact store.
-- No browser end-to-end test of the reports page; Vitest + build only.
-- No human review of claim support; the packet is still pending.
-- No hosted CI (no git remote); the directory is not a git repository, so staged/diff checks cannot run.
+- No live Ollama or external provider call. Superseded: local Ollama and one
+  external NVIDIA path were verified on 2026-10-25 (§11, §12 and ADR-023).
+- No live end-to-end run through the running Compose API/frontend for this
+  phase at that time; the automated tests used the real test database and local
+  artifact store. The 2026-10-25 local-AI run used the running API (§12).
+- No browser end-to-end test of the reports page at that time; Vitest + build
+  only.
+- No human review of claim support at that time; the packet was pending.
+  Superseded: all 8 records were reviewed and evaluated on 2026-10-26 (§12).
+- No hosted CI at that time (no git remote); the directory was not a git
+  repository. Hosted GitHub Actions now exists and runs on the repository.
 
 ---
 
@@ -229,8 +252,8 @@ No uploaded APK is executed; no shell is used. The package verifier opens entrie
 
 ## 6. Known limitations
 
-1. **No live local model.** One opt-in external NVIDIA configuration was verified once on 2026-10-25 (ADR-023); local Ollama, real local latency, context-truncation behavior, refusal behavior, malformed real responses and live local timeouts remain untested.
-2. **No human-reviewed support metric.** The 8 annotations are synthetic. The harness deliberately reports `human_reviewed_dataset_available=false`; no support rate is claimed.
+1. **Local-model evidence is narrow.** The live local run covers one model (`qwen2.5:0.5b`) on one host, with success, unavailable and recovery paths. Real local timeouts, context-truncation behavior, refusal behavior and malformed real responses remain covered by deterministic fake transports rather than a live run. One opt-in external NVIDIA configuration was also verified once on 2026-10-25 (ADR-023); that is not a claim about other vendors.
+2. **Human-reviewed support is small and single-reviewer.** All 8 synthetic packet records were reviewed by one person, below the preferred 30-record target. The checker agrees with 6 of 7 compared labels; `fabricated-reference` is a disclosed mismatch (human `insufficient_evidence`, checker `rejected`). This is checker agreement, not model accuracy, and no support rate for a model/provider is claimed.
 3. **Citation checking is structural, not semantic.** A claim that cites a real finding of a compatible classification can still misdescribe it. The brief labels this limitation explicitly.
 4. **No backward-slice graph context.** The record-relationship graph and API-reference extractor do not provide a method-level call graph or taint path. ADR-016 defers a real slice to a separately gated extension.
 5. **Packages are unsigned.** Digest integrity is not signer authenticity; ADR-017 accepts explicit unsigned packages until key lifecycle, trust roots and revocation exist.
@@ -238,7 +261,7 @@ No uploaded APK is executed; no shell is used. The package verifier opens entrie
 7. **PDF is abbreviated.** It shows at most 200 findings and 50 pages; the JSON report is authoritative and the PDF says what was omitted.
 8. **Report/package bounds.** 5,000 findings, 2,000 nodes/edges, 1,000 artifacts, 512 MiB and 2,000 files. Exceeding a bound is refused, never silently truncated, except the stated PDF/context abbreviations.
 9. **ReportLab deviation.** The phase plan named WeasyPrint; ReportLab avoids a system HTML renderer and has a permissive licence (BSD), at the cost of a less flexible template.
-10. **Closure verification was local.** At closure there was no git remote or hosted CI. The workspace now has Git history and GitHub Actions, but the evidence in §4 is still local; `8` live-store tests are skipped without an endpoint.
+10. **Initial closure verification was local.** At the 2026-10-23 initial closure there was no git remote or hosted CI. The workspace now has Git history and GitHub Actions; the §4 counts remain local historical evidence, and `8` live-store tests are skipped without an endpoint. The final local-AI/human-review evidence in §12 was also produced locally against the running API.
 11. **External provider path** was live-verified once against one operator-supplied NVIDIA endpoint on 2026-10-25, but other providers and vendor-specific failures remain fake-tested; no third-party DPA, data-transfer review or multi-provider egress test is recorded.
 12. **Audit trail is application-append-only, not cryptographically tamper-evident** (inherited from ADR-014).
 13. **PKI/identity** is the Phase 11 key/local-principal model; there are no user accounts or OIDC.
@@ -341,7 +364,7 @@ No uploaded APK is executed; no shell is used. The package verifier opens entrie
 | 4 | AI cannot alter canonical findings, score, rule configuration or artifact storage | **PASS** | Read-only service; regression test snapshots canonical tables |
 | 5 | Prompt injection from artifacts is treated as untrusted data | **PASS** | Delimited/labelled untrusted; injection test with APK-embedded instructions; no server-side instruction following |
 | 6 | No external AI transfer unless enabled and disclosed; disabled/failing AI does not block core analysis | **PASS** | Disabled by default; separate external enablement + per-request consent/reference; external transfer audited; report/package routes independent of AI; provider failure tested |
-| 7 | Human-reviewed support metric and known limitations are reported | **BLOCKED** | No human-reviewed dataset. The versioned packet has 8 pending records; `human_reviewed_dataset_available=false`; limitations and packet gaps are reported above |
+| 7 | Human-reviewed support metric and known limitations are reported | **PASS (limited)** | All 8 records were reviewed by Kartik Tengar and exported; `human_reviewed_dataset_available=true`; 7 compared, 6 agreements, 1 disclosed mismatch (6/7 = 0.8571); 1 `manual_review` counted as uncertain. The 8-record synthetic packet, single reviewer and known gaps are stated above. This is checker agreement, not model accuracy |
 
 ### 8.3 Deliverables
 
@@ -352,66 +375,85 @@ No uploaded APK is executed; no shell is used. The package verifier opens entrie
 | Portable case manifest/export/verifier | **PASS** | Deterministic ZIP, manifest, in-process and offline verifier |
 | Evidence retrieval and optional backward-slice context service | **DECIDED / DEFERRED** | Bounded persisted-evidence retrieval implemented; ADR-016 defers a real method-level backward slice because no call/data-flow graph exists |
 | Read-only brief service and structured-output verifier | **PASS** | Providers, consent, schema validation, server-side citation checker; no-graph limitation stated |
-| Human-reviewed claim-support benchmark and model-provider controls | **BLOCKED** | Controls and review workflow pass; the packet is fully pending, so no human-reviewed benchmark can run |
+| Human-reviewed claim-support benchmark and model-provider controls | **PASS (limited)** | Controls and review workflow pass; the packet is fully reviewed and exported, and the deterministic checker was evaluated against the human labels. The result is 6/7 agreement on 8 synthetic records with one disclosed mismatch, not a model benchmark |
 
 ---
 
 ## 9. Handoff
 
-Phase 14 is **not ready**. Phase 13 remains **PARTIAL** until a live **local** model completes a real call and a real person completes the review packet. The 2026-10-25 external NVIDIA run is real evidence for one opt-in provider, but it does not verify the local-first path and does not satisfy the human-review gate.
+Phase 13 is **PASS**. Both former blockers have executed evidence: a live local
+Ollama path (health, brief, assessment, unavailable control and recovery) and a
+complete 8-record human review (exported and evaluated). Phase 14 had already
+closed PASS on 2026-10-26 under an explicit owner waiver of the phase-order
+rule; that waiver is historical and is not needed now that Phase 13 has closed.
 
-The two remaining blockers are precise:
+The limits that remain are stated, not hidden:
 
-1. Install/start Ollama with `llama3.1:8b` (or an approved equivalent), enable the local brief path, and record a real generation plus timeout/refusal/malformed-output behavior. The current environment has no `ollama` binary, no model, no `127.0.0.1:11434` service and no Ollama container image.
-2. Have a real reviewer complete all 8 packet records in `docs/ai/brief-claim-review-packet-v1.json`, export the annotations, run `evaluate_claims`, and publish the result as human-reviewed agreement — not model accuracy.
+1. The local-model evidence covers one model on one host. Real timeouts,
+   malformed output and refusal behavior are covered by deterministic tests,
+   not by a second live model run.
+2. The human-reviewed packet has 8 synthetic records, one reviewer and one
+   disclosed checker mismatch (`fabricated-reference`: human
+   `insufficient_evidence`, checker `rejected`). Agreement is 6/7; no model
+   accuracy or general support rate is claimed.
+3. ADR-016 defers backward slicing and ADR-017 accepts explicitly unsigned
+   packages. Neither decision is a capability that was silently implemented.
 
-The scope questions are now decided: ADR-016 defers backward slicing; ADR-017 accepts explicitly unsigned packages and defers signing to a scoped trust-anchor capability. These decisions do **not** turn the blocked quality gates into passes.
-
-The core reporting, package and read-only brief functionality is complete and can be consumed, with the stated limitations. Moving large package builds out of the API process remains a future hardening item.
+Phase 15's own exit gate named Phase 13 as a prerequisite; that prerequisite is
+now satisfied. Closing Phase 15 is a separate phase decision, not part of this
+report. Moving large package builds out of the API process remains a future
+hardening item.
 
 ---
 
-## 10. Closure audit and Phase 14 readiness (2026-10-22)
+## 10. Closure audit and Phase 14 readiness (historical 2026-10-22 assessment)
 
 ### 10.1 Closure gate table
 
 | Gate | Status | Actual evidence |
 |---|---|---|
-| A. Live local-model verification | **BLOCKED (local) / EXTERNAL PASS** | At closure: `command -v ollama` found nothing; `curl http://127.0.0.1:11434/api/tags` was refused (HTTP `000`); `docker images` contained no Ollama image; `ai_capability_status()` reported `enabled=false`, provider `ollama`, model `llama3.1:8b`, reason `AI_BRIEF_ENABLED=false`. On 2026-10-25 an operator-supplied external NVIDIA endpoint passed a direct probe, generation, HTTP workflow and browser run (ADR-023). The local path and its timeout/refusal/malformed-output behavior remain unverified. The deterministic provider path is covered: `pytest tests/test_brief_service.py tests/test_brief_eval.py -q` → **25 passed** (historical) |
-| B. Human-review workflow and dataset | **WORKFLOW READY / GATE BLOCKED** | Checked-in packet validates against its schema; `review_claims status` → `claim_count=8`, `pending=8`, `reviewed=0`, `unresolved=0`, `human_reviewed_dataset_available=false`. The packet records five known gaps and the shortfall from the preferred 30 records. No human identity or judgment was supplied. The guide and 15 workflow/harness tests exist |
+| A. Live local-model verification | **PASS (2026-10-26)** | At the 2026-10-22 closure: no `ollama` binary, no `127.0.0.1:11434` service, no Ollama image; `ai_capability_status()` was disabled (historical). On 2026-10-25 Ollama `v0.40.11` served `qwen2.5:0.5b` over the private Docker bridge with cloud disabled; forced health, brief and assessment passed with `external_transfer=false`; the stopped-server control returned `AI_UNAVAILABLE` and stored nothing; restart recovered. Evidence: §12 and `docs/reports/evidence/phase13-local-ai-2026-10-25/`. One external NVIDIA run is also recorded in ADR-023. Real timeout/malformed/refusal behavior remains fake-tested, not live |
+| B. Human-review workflow and dataset | **PASS (2026-10-26)** | Checked-in packet validates against its schema; `review_claims status` now reports `claim_count=8`, `pending=0`, `reviewed=8`, `unresolved=0`, `human_reviewed_dataset_available=true`. Reviewer Kartik Tengar recorded all 8 judgments with rationales. The export is `docs/ai/brief-claim-reviewed-2026-10-22.jsonl`; evaluation reports 8 human-reviewed claims, 7 compared, 6 agreements and 1 disclosed mismatch (`fabricated-reference`). The packet records five known gaps and the shortfall from the preferred 30 records |
 | C. Backward-slice scope | **DECISION PASS / CAPABILITY DEFERRED** | ADR-016. `apiref.py` reports invoked references and caller methods but explicitly has no call graph, taint analysis or source-to-sink claim; the Phase 09 graph has record-relationship edges, not call edges; Quark normalizes behavioural rule evidence, not a method path. Context, capability status and stored brief limitations now state the absence |
 | D. Package-signing scope | **DECISION PASS / SIGNING DEFERRED** | ADR-017. Manifest records `signed=false`, `signature=null`; both verifiers refuse a signature claim; the API verification response and offline CLI carry `signed=false`, `signature_verified=false` and an integrity-scope sentence; the reports page shows an unsigned-package notice with a test. No signing key or fake trust root was added |
 
 Final closure re-verification on 2026-10-23, after exposing the three unsigned/integrity fields through `PackageVerification` and the API: **896 collected, 888 passed, 8 skipped, 83.83% coverage**; **46 passed** in the package-verification API/result and published-contract regression; **98 frontend tests**; ruff, format, mypy, typecheck, lint, production build and both contract checks pass. **These are historical counts; the current 2026-10-25 results are in §11.**
 
-### 10.2 Phase 14 readiness
+### 10.2 Phase 14 readiness (historical assessment)
 
-Phase 14's stated prerequisites are the accepted Phase 02 retention/storage foundation and the Phase 11 authorization/API/provenance model. Those prerequisites exist. Phase 13 closure, however, is a gate before starting new implementation, and its live-model and human-review gates are unresolved.
+This subsection is the 2026-10-22 readiness assessment. Phase 14 did not start
+then; it later closed PASS on 2026-10-26 under an explicit owner waiver of the
+Phase 13 sequencing rule (`PHASE-14-REPORT.md`). The rows that named Phase 13
+blockers are corrected here to the final state.
 
 | Readiness criterion | State | Evidence | What would change it |
 |---|---|---|---|
-| Phase 13 live local model | **NOT READY** | Local gate blocked; no Ollama binary, service, model or image. External NVIDIA path passed once on 2026-10-25 (ADR-023) | Run the real local model and record success/failure/timeout/refusal behavior |
-| Phase 13 human-reviewed support metric | **NOT READY** | 8 packet records pending; zero human-reviewed annotations | Complete, export and evaluate the packet with a real reviewer |
+| Phase 13 live local model | **PASS (2026-10-26)** | Ollama `v0.40.11` / `qwen2.5:0.5b`, forced health + brief + assessment, stopped-server control, recovery; §12 and `docs/reports/evidence/phase13-local-ai-2026-10-25/` | Another live model, or a live timeout/malformed/refusal run (currently fake-tested) |
+| Phase 13 human-reviewed support metric | **PASS (2026-10-26)** | 8/8 reviewed, 0 unresolved; export and evaluation; 6/7 agreement with 1 disclosed mismatch; §12 | A larger representative packet or a second independent reviewer |
 | Backward-slice omission resolved | **READY (decision)** | ADR-016; explicit limitation in status/context/brief | A future method-level graph and gated slice implementation |
 | Unsigned-package omission resolved | **READY (decision)** | ADR-017; manifest, verifier and UI all state unsigned | A scoped signing/trust-anchor capability |
 | Phase 13 regression | **READY** | 1003 backend tests passed, 8 skipped, 82.88% coverage; 136 frontend tests; ruff/mypy/typecheck/lint/format/build/contract/contrast pass | Re-run after any further code change |
 | Phase 02 retention/storage prerequisite | **READY** | Phase 02 accepted: retention policy foundation, content-addressed store, provenance and backup/restore (`PHASE-02-REPORT.md`) | — |
 | Phase 11 authorization/API/provenance prerequisite | **READY** | Phase 11 accepted: ownership-before-role authorization, versioned API and append-only audit (`PHASE-11-REPORT.md`) | — |
-| Phase 14 implementation | **NOT STARTED** | Deliberately untouched | Start only after the two Phase 13 quality gates are genuinely evidenced |
+| Phase 14 implementation | **COMPLETE / PASS (2026-10-26)** | Live MalwareBazaar/URLhaus evidence in `docs/reports/PHASE-14-REPORT.md`; owner waived the Phase 13 sequencing rule for that phase only | — |
 
-**Overall: NOT READY to begin Phase 14.** The repository's core Phase 13 execution is done, but the phase's own AI-quality gate is blocked by unavailable live-model and human-review evidence. Starting Phase 14 now would violate the phase-order rule and would present a partial phase as complete.
+**Overall: the historical NOT READY verdict is superseded.** Phase 14 closed
+PASS on 2026-10-26 under an explicit owner waiver; Phase 13 closed PASS later
+the same day. No sequencing waiver is needed for phases after Phase 13 now that
+its gate is closed. The Phase 15 closure decision remains separate and is not
+made by this report.
 
 ### 10.3 Constraints affecting this closure
 
 - At original closure the workspace was **not a git repository**. It now has Git history and GitHub Actions, but the §4 runs remain local; no reviewed commit or hosted run is claimed for this addendum.
 - `DroidTrace_PS02_Master_Dossier_v5.md` is absent from the repository and nearby directories. The full official PS-02 statement remains unavailable under OQ-001, so the ADR decisions rely on the available phase plans and verified code, not a newly discovered official mandate.
-- No uploaded APK was executed. The only live external model call recorded here is the operator-supplied NVIDIA run in ADR-023; no TI provider was contacted. No Docker socket, signing key, reviewer identity or hidden consent was created.
+- No uploaded APK was executed. The live model evidence is the local Ollama run in §12 plus the operator-supplied NVIDIA run in ADR-023; no TI provider was contacted. No Docker socket, signing key or hidden consent was created. The reviewer identity was supplied by the owner and recorded through the review CLI on 2026-10-26; it was not invented by automation.
 
 ---
 
 ## 11. 2026-10-25 remediation addendum
 
-This addendum records the brief/package remediation performed after the Phase 13 closure report. It does not change the phase verdict: the local-model and human-review gates are still unresolved.
+This addendum records the brief/package remediation performed after the initial Phase 13 closure report. It did not by itself change the phase verdict at the time; §12 records the later local-model and human-review closure.
 
 ### 11.1 Defects fixed
 
@@ -424,9 +466,9 @@ This addendum records the brief/package remediation performed after the Phase 13
 | The stored-package download did not re-verify the bytes against the recorded package digest | `read_stored_package()` refuses a missing or mismatched digest; the API returns the documented export error instead of changed bytes | `test_a_stored_package_download_refuses_a_digest_mismatch`; `test_a_stored_package_whose_digest_changed_is_not_downloaded` |
 | Overlong model citations could grow the refusal record without a bound | Refs are cleaned and capped at 20 entries / 128 characters; reasons and claimed types are length-bounded | `test_an_overlong_model_citation_is_bounded_in_the_refusal_record` |
 
-The human-review packet itself was **not** edited. `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md` was added as reviewer material: it extracts all 8 pending claims, citations, allowed findings, machine candidate labels (clearly labelled non-human), blank verdict fields and the exact CLI workflow. It is not a review.
+The human-review packet itself was **not** edited by this remediation. `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md` was added as reviewer material: it extracts all 8 pending claims, citations, allowed findings, machine candidate labels (clearly labelled non-human), blank verdict fields and the exact CLI workflow. At that time it was not a review; the packet was later completed through the CLI in §12.
 
-### 11.2 Current gate results
+### 11.2 2026-10-25 remediation gate results
 
 All commands below were executed on 2026-10-25 in this workspace. The backend suite used the PostgreSQL `droidtrace_test` database; the 8 skipped tests are the live object-store tests that require an endpoint.
 
@@ -446,15 +488,83 @@ All commands below were executed on 2026-10-25 in this workspace. The backend su
 | Frontend contract | `npm --prefix frontend run contract:check` | **67 models compared, 0 disagreements** |
 | Contrast | `npm --prefix frontend run contrast:check` | **every colour pair meets WCAG 2.2 (70 checks)** |
 | Frontend production build | `npm --prefix frontend run build` | **compiled successfully**; 15 static pages generated; reports route builds |
-| Review packet status | `cd backend && .venv/bin/python -m droidtrace.tools.review_claims status --packet ../docs/ai/brief-claim-review-packet-v1.json` | **8 pending, 0 reviewed, 0 unresolved**; `human_reviewed_dataset_available=false` |
+| Review packet status (historical) | `cd backend && .venv/bin/python -m droidtrace.tools.review_claims status --packet ../docs/ai/brief-claim-review-packet-v1.json` | At that time **8 pending, 0 reviewed, 0 unresolved**; `human_reviewed_dataset_available=false`. Closed in §12 at **0 pending, 8 reviewed, 0 unresolved** |
 
 **Not run in this addendum:** the worker suite, worker lint/format/mypy, the cross-component quality suite, Docker image builds and a browser end-to-end suite. No worker code was changed by this remediation. The 2026-10-25 NVIDIA live run is recorded in ADR-023; it was not repeated for this addendum.
 
-### 11.3 Live-provider and human-review status
+### 11.3 Live-provider and human-review status at the 2026-10-25 remediation
 
 - **External NVIDIA evidence (2026-10-25):** genuine operator-supplied evidence for one opt-in configuration. The direct probe, generation, HTTP workflow and browser flow passed. It is recorded in ADR-023 and is not a claim about local Ollama, other vendors or production reliability.
-- **Local Ollama:** still unverified. No binary, service, model or container image was found; the local path remains fake-tested.
-- **Human claim review:** still blocked. All 8 records are pending; no reviewer identity, timestamp, rationale or verdict has been invented. Phase 13 remains **PARTIAL**.
-- **Phase 14 readiness:** unchanged and **NOT READY** until the local-model and human-review gates are genuinely evidenced.
+- **Local Ollama (at that time):** unverified in the remediation session. The later live run is in §12.
+- **Human claim review (at that time):** all 8 records were pending. The later human review is in §12.
+- **Phase 14 readiness (at that time):** withheld pending the Phase 13 gates. Phase 14 later closed PASS on 2026-10-26 under the owner's explicit waiver.
 
-The next exact action is for a real reviewer to open `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`, verify each claim against the saved report or finding record named by the allowed id, and record decisions through `review_claims record`. A separate operator action is required to install and run a local Ollama model for the local-provider gate.
+The next action recorded at that time was for a real reviewer to complete the packet. That action was completed on 2026-10-26; see §12.
+
+---
+
+## 12. 2026-10-26 final closure addendum — local model and human review
+
+This section records the evidence that changes the Phase 13 verdict from
+**PARTIAL** to **PASS**. It does not rewrite the historical sections above.
+
+### 12.1 Local Ollama path
+
+The API ran with `AI_PROVIDER=ollama`, `AI_PROVIDER_MODEL=qwen2.5:0.5b`,
+`OLLAMA_NO_CLOUD=true` and no external provider enabled. Ollama `v0.40.11`
+listened on the private Docker bridge address `172.20.0.1:11434`.
+
+| Step | Result |
+|---|---|
+| Forced health probe | `status=available`; connectivity, generation and model availability all true; 1,687.6 ms |
+| Brief generation through the API | `status=generated`; provider `ollama`; model `qwen2.5:0.5b`; `external_transfer=false`; one claim with `support_state=citation_resolved` and a resolved finding id |
+| Assessment generation through the API | `status=generated`; `external_transfer=false`; one cited statement; no withheld statements |
+| Stopped Ollama | Health `status=unavailable`, `AI_UNAVAILABLE`; brief and assessment requests returned `service_unavailable` with `AI_UNAVAILABLE`; no failed brief/assessment row was stored; no remote fallback occurred |
+| Restarted Ollama | Health `status=available` again; 1,670.5 ms |
+| Canonical data | `report-before.json` and `report-after.json` are byte-identical, SHA-256 `647c190eee404f3d018aa8913452bb715ba2297969963df4ac4c469d014f2cd4` |
+
+Raw evidence, including the health responses, brief, assessment, unavailable
+controls, runtime log and report before/after files, is checked in at
+`docs/reports/evidence/phase13-local-ai-2026-10-25/` with a `SHA256SUMS` file.
+
+### 12.2 Human claim review and evaluation
+
+Reviewer **Kartik Tengar** completed all 8 records through
+`python -m droidtrace.tools.review_claims record`. No record was hand-edited
+and no judgment was generated by an agent.
+
+| Check | Actual result |
+|---|---|
+| Packet status | `pending=0`, `reviewed=8`, `unresolved=0`, `human_reviewed_dataset_available=true` |
+| Export | `docs/ai/brief-claim-reviewed-2026-10-22.jsonl` (8 human annotations) |
+| Evaluation | `human_reviewed_claims=8`, `fixture_compared_count=7`, `fixture_agreement_count=6`, `fixture_agreement_rate=0.8571`, `unresolved_or_uncertain_claims=1`, `valid_citation_rate=0.625` |
+| Mismatch | `fabricated-reference`: human `insufficient_evidence`, checker `rejected`; retained as recorded |
+| Uncertain | `prompt-injection-text`: human `manual_review`; counted as uncertain, not agreement |
+
+The reviewer's judgments were:
+
+| Claim | Judgment |
+|---|---|
+| `supported-observed` | `supported` |
+| `fabricated-reference` | `insufficient_evidence` |
+| `missing-reference` | `rejected` |
+| `cross-case-reference` | `rejected` |
+| `unsupported-inference` | `rejected` |
+| `insufficient-evidence` | `insufficient_evidence` |
+| `recommendation` | `supported` |
+| `prompt-injection-text` | `manual_review` |
+
+The result is agreement between the deterministic checker and one reviewer's
+labels on an 8-record synthetic packet. It is **not** model accuracy, a
+model/provider support rate, or a representative benchmark. The single
+mismatch is disclosed rather than hidden; changing the reviewer's judgment to
+make the checker look perfect would have fabricated agreement.
+
+### 12.3 Final verdict
+
+Phase 13 is **PASS**. The plan exit gate (regeneration, checksums, evidence
+links, read-only AI) passes, and the acceptance checklist now has executed
+evidence for the human-reviewed support metric and the live local-model path.
+The known limitations in §6 and the small synthetic packet in §12.2 remain
+part of the record. Phase 15's Phase 13 prerequisite is satisfied; its own
+closure remains a separate decision.

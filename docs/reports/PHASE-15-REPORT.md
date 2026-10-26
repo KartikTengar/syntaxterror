@@ -1,8 +1,8 @@
 # Phase 15 — Security Validation, Benchmarking and Quality Engineering
 
 - **Phase:** P15
-- **Date:** 2026-10-23 (technical evidence refreshed 2026-10-25)
-- **Status:** **PARTIAL (technical gates green; sequential closure withheld)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. Phase 14 closed PASS on 2026-10-26 with live MalwareBazaar/URLhaus evidence. The remaining blocker is the project's sequential rule: Phase 13 still has eight pending human claim reviews. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
+- **Date:** 2026-10-23 (technical evidence refreshed 2026-10-25; predecessor gate reconciled 2026-10-26)
+- **Status:** **PARTIAL (technical gates green; own closure decision pending)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the sequential predecessor gate is satisfied. Phase 15 remains PARTIAL because its own closure decision has not been recorded and the documented limits in §6 remain. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md)
 - **Threat model:** [`docs/security/THREAT_MODEL.md`](../security/THREAT_MODEL.md)
 - **Residual risks:** [`docs/security/RESIDUAL_RISK_REGISTER.md`](../security/RESIDUAL_RISK_REGISTER.md)
@@ -54,21 +54,30 @@ resolved or re-scoped:
    The successful path used the existing `/ai/health`, brief and assessment
    API routes, not a direct model call.
 
-The phase remains **PARTIAL** for one program-level reason:
+The predecessor gate is now satisfied:
 
-1. **Phase 13 remains partial.** Phase 13 is PARTIAL pending eight human
-   claim reviews (the packet is still **8 pending / 0 reviewed / 0
-   unresolved**). Phase 14 closed PASS on 2026-10-26 with live
-   MalwareBazaar/URLhaus evidence, after the owner explicitly waived its
-   Phase 13 sequencing dependency. The repository's sequential phase rule does
-   not allow Phase 15 to close while Phase 13's human-review gate is open. The
-   local-model gap recorded for Phase 13 is now closed; the human-review gate
-   is not.
+1. **Phase 13 and Phase 14 both closed PASS on 2026-10-26.** Phase 13 closed
+   with a live local Ollama run and an 8/8 human review (7 compared, 6
+   agreements, one disclosed mismatch; 6/7 checker agreement, not model
+   accuracy). Phase 14 closed with live MalwareBazaar/URLhaus evidence. The
+   repository's sequential predecessor rule no longer blocks Phase 15.
 
-**Decision:** `PARTIAL`. The Phase 15 implementation and its technical gates
-are green for the tested surfaces, and no unsupported detection rate is
-claimed. Closure waits on the Phase 13 human-review gate; the remaining Phase
-15 caveats are recorded in §6.
+Phase 15 remains **PARTIAL** for its own reasons, not because of Phase 13:
+
+1. **Its own closure decision has not been recorded as PASS.** The technical
+   gates are green for the tested surfaces, but the limitations in §6 remain
+   (synthetic corpus, no real-world detection metric, no coverage-guided
+   fuzzing, no soak test, no external penetration test, no browser E2E for the
+   Phase 15 clean-room flow, and a point-in-time rather than continuous
+   live-provider/live-model evidence base).
+2. **Closing the predecessor gate does not close this phase.** The phase needs
+   an explicit decision against its own documented limits. This report does not
+   make that decision.
+
+**Decision:** `PARTIAL` pending Phase 15's own closure decision. The Phase 15
+implementation and technical gates are green for the tested surfaces, and no
+unsupported detection rate is claimed. The remaining Phase 15 caveats are
+recorded in §6.
 
 ---
 
@@ -440,8 +449,10 @@ AI_EXTERNAL_PROVIDER_ENABLED=false
 - No real-world labelled corpus, so no precision/recall/accuracy measurement.
 - No coverage-guided fuzzing or sanitizer build.
 - No sustained concurrency/soak benchmark on pinned hardware.
-- No human review of AI brief claims (Phase 13 packet remains 8 pending / 0
-  reviewed / 0 unresolved).
+- No human review of AI brief claims in this pass. The Phase 13 packet was
+  completed separately on 2026-10-26: 8/8 reviewed, 7 compared, 6 agreements,
+  one disclosed mismatch, 1 `manual_review` uncertain (6/7 checker agreement;
+  see `PHASE-13-REPORT.md` §12).
 
 ---
 
@@ -530,10 +541,11 @@ directory for reproducibility.
     bearer/basic/digest Authorization values and bare vendor keys, but there is
     no universal structured-log filter; new credential formats need rules and
     tests.
-17. **Phase 13 and 14 remain PARTIAL.** Phase 13 still has eight pending human
-    claim reviews even though the local-model gap is closed; Phase 14 still
-    lacks a live threat-intelligence provider call. Phase 15 cannot waive their
-    gates.
+17. **Phase 13 and Phase 14 are closed PASS (2026-10-26).** Phase 13 closed
+    with a live local Ollama path and an 8/8 human review; Phase 14 closed with
+    live MalwareBazaar/URLhaus evidence. Phase 15's predecessor gate is
+    satisfied. Phase 15 remains PARTIAL on its own closure decision and the
+    limitations in this section.
 
 ---
 
@@ -643,11 +655,12 @@ No model weights, APK bytes or secrets are committed.
 | Phase exit gate: regressions fail CI | **Pass for the configured workflow** | The workflow runs the quality suite and fails on a test failure; the positive hosted run and local mutation test support enforcement. A negative hosted run is not evidenced. |
 | Phase exit gate: performance/resource assumptions measured on a named environment | **Pass, descriptive only** | `local-linux-x86_64`, 8 CPUs, kernel/package versions recorded; local model latency recorded descriptively (health ~1.7 s, brief 20.9 s, assessment 13.2 s); no throughput claim |
 
-**Overall:** **PARTIAL**. The Phase 15 implementation and technical gates are
-green for the tested surfaces, including live local inference and a no-fallback
-negative control. The phase cannot be marked PASS because Phases 13 and 14
-remain PARTIAL under the repository's sequential rule: eight human claim
-reviews are still pending and no live threat-intelligence provider call exists.
+**Overall:** **PARTIAL pending Phase 15's own closure decision.** The Phase 15
+implementation and technical gates are green for the tested surfaces, including
+live local inference and a no-fallback negative control. Phase 13 and Phase 14
+both closed PASS on 2026-10-26, so the sequential predecessor gate is satisfied.
+The phase is not marked PASS here because its own limits in §6 remain and no
+closure decision has been recorded; that is a separate decision from Phase 13.
 
 ---
 
@@ -655,15 +668,14 @@ reviews are still pending and no live threat-intelligence provider call exists.
 
 Next work in dependency order:
 
-1. **Complete the eight Phase 13 human claim reviews.** A real person must
-   review each record independently with
-   `python -m droidtrace.tools.review_claims`; do not fill the human fields by
-   script, model or placeholder. The packet is still 8 pending / 0 reviewed /
-   0 unresolved.
-2. **Close Phase 14 with a live threat-intelligence call.** Obtain the provider
-   credential, cache key and egress approval, then perform one bounded
-   MalwareBazaar/URLhaus lookup with consent and audit; verify cache, stale and
-   purge behaviour.
+1. **Record Phase 15's own closure decision against the §6 limits.** Do not mark
+   it PASS merely because Phase 13/14 closed. If the remaining limits are
+   acceptable for this phase, record that decision explicitly; otherwise scope
+   the missing evidence (real-world corpus, browser E2E, soak/fuzz) before
+   closing.
+2. **Confirm Phase 14's live-provider evidence remains current.** It closed PASS
+   on 2026-10-26 with MalwareBazaar/URLhaus; re-run the live suite after any
+   provider, schema or network-policy change.
 3. **Commit the current diff and run the hosted workflow on it.** The recorded
    CI run predates these changes. Ideally add a throwaway negative run (a known
    failing test on a scratch branch) to evidence that CI catches a regression;

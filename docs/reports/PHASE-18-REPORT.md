@@ -2,7 +2,12 @@
 
 - **Phase:** P18
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — hackathon readiness audit completed with evidence; demo-capability identified and verified.** All regression gates pass (20/20 research eval, 966/966 backend, 175/176 worker, mypy clean, ruff clean, contract, Alembic). Golden-path end-to-end workflow verified by 25 integration tests with real persisted data. One distinctive capability selected and documented for hackathon demonstration. Traceability matrix grounded in actual implementation. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. Phases 13–16 remain PARTIAL per one-phase-at-a-time rule; Phase 17 remains PARTIAL. No production-readiness or vulnerability-free claim is made.
+- **Status:** **PARTIAL — hackathon readiness audit completed with evidence; demo-capability identified and verified.** All regression gates pass (20/20 research eval, 966/966 backend, 175/176 worker, mypy clean, ruff clean, contract, Alembic). Golden-path end-to-end workflow verified by 25 integration tests with real persisted data. One distinctive capability selected and documented for hackathon demonstration. Traceability matrix grounded in actual implementation. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. At the time of this audit, Phases 13–16 remained PARTIAL per the one-phase-at-a-time rule; Phase 17 remained PARTIAL. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL. No production-readiness or vulnerability-free claim is made.
+
+> **Reconciliation note (2026-10-26).** Phase 13 closed PASS with a live local
+> Ollama run and an 8/8 human review; Phase 14 closed PASS with live
+> MalwareBazaar/URLhaus evidence. Statements below that Phases 13–16 remain
+> PARTIAL are historical; Phases 15–17 remain PARTIAL.
 
 > **Reconciliation note (2026-10-24).** The repository and CI did not exist when
 > this audit ran; they now do, so the “no Git repository” statements below are
@@ -33,7 +38,7 @@ The Phase 18 hackathon readiness audit is **PARTIAL** — the baseline is verifi
 - ✅ Distinctive capability selected: End-to-end evidence-centred investigation workflow with 5-step demo sequence; all 5 demo questions have evidence-based answers.
 - ✅ Documentation complete: Runbook, claims ledger, and Phase 18 report with evidence-backed claims and explicit limitations.
 - ⚠️ OQ-001 UNRESOLVED: Full official PS-02 challenge specification not accessible (portal authentication required); all mappings to the six verified high-level objectives from the accessible summary page.
-- ⚠️ Phases 13–16 remain PARTIAL (not silently upgraded); Phase 17 remains PARTIAL (research extensions implemented and evaluated locally, closure withheld).
+- ⚠️ At audit time Phases 13–16 remained PARTIAL; Phase 17 remained PARTIAL. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL.
 - ✅ Existing stacks preserved: droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) untouched; no volumes deleted; no databases removed; no user changes discarded.
 
 **Final verdict: PARTIAL.** The audit is complete, the demo capability is verified, but the phase is not "complete" in the sense of closed acceptance — several gate requirements (OQ-001, deferred human review, production signing) remain by design.
@@ -50,8 +55,8 @@ Before any work, the following was verified:
 - **PostgreSQL/Redis reachable:** At `172.19.0.2:5432` and `172.19.0.3:6379` with passwords from `infra/secrets/redis_password.txt` (gitignored).
 - **No destructive Git commands used:** No `reset`, `checkout/restore`, `history rewriting`, or `stash` operations performed.
 - **No commits or pushes:** Nothing was committed or pushed to any remote.
-- **Phases 13–16 preserved as PARTIAL:** Per the one-phase-at-a-time rule; no phase statuses silently upgraded.
-- **Phase 17 preserved as PARTIAL:** Research extensions implemented and evaluated locally; closure withheld (no live sandbox/detonation, no production signed-package use, deferred streams awaiting corpora/datasets, Phase 13 AI claim-support 8 pending human-review records).
+- **Phase status preserved at audit time:** Phases 13–16 were PARTIAL and Phase 17 was PARTIAL; no statuses were silently upgraded. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL.
+- **Phase 17 preserved as PARTIAL:** Research extensions implemented and evaluated locally; closure withheld (no live sandbox/detonation, no production signed-package use, deferred streams awaiting corpora/datasets). Phase 13's single-reviewer packet is complete, but the two-reviewer research metric programme has not convened.
 - **FUSE mount limitation documented:** `infra/secrets/` gitignored; FUSE mount shows files as 0777 and ignores `chmod`; on this host any local user can read them; a POSIX host must use ownership-scoped 0440/0444 files.
 
 **Regression gate verification (actual commands + results):**
@@ -112,7 +117,7 @@ The **end-to-end investigation workflow** is fully verified by the 25 integratio
 
 **Where the golden path holds:** All steps execute with actual persisted data through the API → worker → artifact store → report service → package verification pipeline.
 
-**Where the golden path has documented limitations:** Live capture unverified (Phase 08); no production signing; AI brief human review deferred (8 pending); no live TI provider calls.
+**Where the golden path has documented limitations:** Live capture unverified (Phase 08); no production signing; AI brief human review complete at one reviewer / 8 records (6/7 checker agreement, not a model support rate); live TI provider calls verified on 2026-10-26 as point-in-time evidence.
 
 ---
 
@@ -180,7 +185,7 @@ These are explicitly noted as unverified or provisional, not claimed:
 
 - Live sandbox/detonation (Phase 08 — no approved isolation boundary)
 - Production signed-package use (key custody/rotation/revocation/trust-root not established)
-- AI brief human-reviewed support rate (8 pending records; no human labels set)
+- AI brief human-reviewed support rate (8/8 single-reviewer packet complete; 6/7 checker agreement only; no model support rate)
 - Live MalwareBazaar/URLhaus credential/egress (schemas/terms/latency unverified)
 - Full-binary transfer to third parties (no APK/sample bytes leave the worker)
 - Air-gapped production deployment (no live air-gapped Compose run performed)
@@ -197,7 +202,7 @@ These are explicitly noted as unverified or provisional, not claimed:
 | `docs/HACKATHON_DEMO_RUNBOOK.md` | New file | Step-by-step demo sequence with expected outputs; troubleshooting; recovery; fallback |
 | `docs/HACKATHON_CLAIMS_LEDGER.md` | New file | 13 claims with evidence, 35 prohibited claim types, verification status per claim |
 | `docs/requirements/PS02_TRACEABILITY.md` | Updated | Phase 18 audit section added; FR rows re-evaluated against actual implementation; OQ-001 preserved; evidence-backed statuses per FR row |
-| `docs/FEATURE_STATUS.md` | Updated | Phase 18 section not added (Phase 18 is an audit, not a feature phase); Phases 13–16 and 17 kept PARTIAL per requirements; no silent upgrades |
+| `docs/FEATURE_STATUS.md` | Updated | Phase 18 section not added (Phase 18 is an audit, not a feature phase); at audit time Phases 13–17 were kept PARTIAL; Phases 13/14 later closed PASS, Phases 15–17 remain PARTIAL; no silent upgrades |
 | `DroidTrace_Detailed_Phase_Plans/CHECKLIST.md` | Not modified | Phase 18 is an audit, not a phase with new checklist items; the existing Phase 17 row remains accurate |
 | `docs/decisions/ADR-021-detached-package-signatures.md` | Not modified | Already exists from Phase 17; no changes needed |
 | `docs/decisions/ADR-022-stix-export-profile.md` | Not modified | Already exists from Phase 17; no changes needed |
@@ -218,7 +223,7 @@ These are explicitly noted as unverified or provisional, not claimed:
 |------|---------|-------------|--------|
 | 1 | **OQ-001**: Full PS-02 challenge specification inaccessible (portal auth required) | Cannot map to detailed technical requirements, submission rules, or evaluation criteria from the authoritative source; all FR rows without official mapping remain provisional | Documented honestly; audit proceeds without it |
 | 2 | **No live sandbox/detonation** (Phase 08) | Dynamic behaviour examination (OBJ-03) confirmed only for replay-first synthetic traces; live device was not available | Documented as limitation in runbook and claims ledger |
-| 3 | **Phase 13 AI claim-support human review** (8 pending records) | AI brief functionality exists but its claimed support rate is unverified; no human-reviewed labels set | Documented in claims ledger; "insufficient evidence" is first-class |
+| 3 | **Phase 13 AI claim-support human review** (closed 2026-10-26) | The 8-record packet was reviewed by one analyst: 7 compared, 6 agreements, one disclosed mismatch, 1 `manual_review`; this is checker agreement, not a model support rate. The two-reviewer programme remains deferred | Documented in Phase 13 report §12 and the claims ledger; "insufficient evidence" is first-class |
 | 4 | **No production signed-package use** (key custody absent) | Detached signatures provide key-possession proof only; production signing blocked per ADR-021 | Documented in claims ledger; package `signed=false` explicit |
 | 5 | **Deferred streams 003–013** (awaiting corpora/datasets) | Research cards exist with deferral/blocked reasons; no evaluation possible without data | Documented in research cards; not part of hackathon demo |
 
@@ -232,7 +237,7 @@ If further work is desired after Phase 18, the recommended next steps (in Phase 
 
 2. **Live sandbox acquisition:** Obtain an approved isolation boundary with reset/rollback/egress/escape-response verification; enable the Phase 08 live capture capability; update the golden-path to include dynamic behaviour examination.
 
-3. **AI claim-support human review:** Complete human review of the 8 pending claim-support packet records (`docs/ai/brief-claim-review-packet-v1.json`); set human-reviewed labels; compute support rate; update the AI brief workflow.
+3. **AI claim-support human review:** The 8-record packet is complete (one reviewer, 2026-10-26; 6/7 checker agreement, one disclosed mismatch). For a research metric, convene the two-reviewer programme and compute a support rate; do not treat the single-reviewer checker agreement as a model support rate.
 
 4. **Production signing-key custody:** Establish trusted key custody, rotation policy, revocation distribution mechanism, and trust-root publication; enable production signed-package use per ADR-021 §2–6; update the package verification workflow.
 
@@ -270,7 +275,7 @@ If further work is desired after Phase 18, the recommended next steps (in Phase 
 
 2. **Live sandbox:** If an approved isolation boundary is acquired, enable the Phase 08 live capture capability; update the golden-path; update the runbook with live demo steps; document the isolation boundary details.
 
-3. **AI human review:** If the 8 pending claim-support packet records are human-reviewed, set the labels; compute the support rate; update the AI brief workflow and the claims ledger; remove the "no support rate claimed" proviso.
+3. **AI human review:** The 8-record packet is complete. The next step for a research metric is the two-reviewer programme; keep the "no model support rate claimed" proviso for the single-reviewer result.
 
 4. **Production signing:** If key custody/rotation/revocation/trust-root/trusted timestamp semantics are established, enable production signed-package use per ADR-021; update the package verification workflow; update the claims ledger to reflect production-trusted signing (currently prohibited).
 
@@ -302,8 +307,9 @@ Status: PARTIAL
 Date: 2026-10-23
 Evidence: 20/20 research eval checks; 966/966 backend tests; 175/176 worker tests;
          25/25 integration tests; strict mypy clean (95+70); ruff lint+format clean;
-         contract check; Alembic head; OQ-001 UNRESOLVED; Phases 13–16 PARTIAL;
-         Phase 17 PARTIAL; no production-readiness or vulnerability-free claim.
+         contract check; Alembic head; OQ-001 UNRESOLVED; Phases 13–14 PASS
+         (2026-10-26); Phases 15–17 PARTIAL; no production-readiness or
+         vulnerability-free claim.
 ```
 
 *Report version 1.0 — 2026-10-23. Phase 18 remains PARTIAL; audit complete; demo capability verified; no production-readiness or vulnerability-free claim made.*

@@ -1,7 +1,7 @@
 # DroidTrace Threat Model and Security Review
 
-- **Version:** 1.0
-- **Date:** 2026-10-23
+- **Version:** 1.1
+- **Date:** 2026-10-23 (reconciled 2026-10-26)
 - **Phase:** 15 update (reviewed after the Phase 15 adversarial, recovery and clean-room tests)
 - **Status:** Reviewed; residual risks are tracked in the [residual risk register](RESIDUAL_RISK_REGISTER.md)
 - **Related:** [Data classification](DATA_CLASSIFICATION_AND_PRIVACY.md), [audit catalogue](AUDIT_EVENT_CATALOGUE.md), [ADR-007](../decisions/ADR-007-external-network-policy.md), [ADR-014](../decisions/ADR-014-authorization-model.md), [ADR-017](../decisions/ADR-017-package-signing.md)
@@ -214,8 +214,9 @@ The identifiers below are referenced by the residual risk register.
   no sample bytes; redirects disabled; audited.
 - **Evidence:** `backend/tests/test_phase14_intel.py`,
   `backend/tests/test_brief_service.py`, fake-transport assertions.
-- **Residual:** no live provider or egress test; provider-side retention and terms
-  are unverified. See R-06.
+- **Residual:** live MalwareBazaar/URLhaus and one opt-in external AI endpoint
+  were tested on 2026-10-25/26; provider-side retention, terms and other
+  providers remain point-in-time and unverified. See R-06.
 
 ### T-11: Secret leakage in logs, errors or configuration
 
@@ -253,9 +254,11 @@ The identifiers below are referenced by the residual risk register.
   versioned.
 - **Evidence:** `backend/tests/test_brief_service.py`,
   `backend/tests/test_scoring_*`, Phase 13 regression snapshots.
-- **Residual:** local Ollama was unavailable, so local model behaviour remains
-  unverified; one external NVIDIA configuration was live-verified once on
-  2026-10-25 (ADR-023). See R-06.
+- **Residual:** local Ollama `v0.40.11` / `qwen2.5:0.5b` was live-verified on
+  2026-10-25 with a stopped-server control and recovery; one external NVIDIA
+  configuration was live-verified on 2026-10-25 (ADR-023). Real timeout,
+  refusal and malformed-output behavior remains fake-tested rather than live.
+  See R-06.
 
 ### T-14: Dependency, engine or rule-pack supply-chain compromise
 
@@ -312,14 +315,14 @@ The identifiers below are referenced by the residual risk register.
 | Subprocess execution | Yes | Argv-only supervisor, fixed executables, timeouts and resource limits |
 | API authorization and IDOR | Yes | Ownership-before-role, admin gates, worker token, IDOR suite |
 | Exports and packages | Yes | Manifest/digest/inventory checks, verifier fuzz, unsigned notice |
-| AI and LLM boundary | Yes | Read-only brief, citation validation, untrusted-data framing; live model unverified |
-| External network and consent | Yes | Off by default, fixed endpoints, indicator-only bodies, audit; live call unverified |
+| AI and LLM boundary | Yes | Read-only brief, citation validation, untrusted-data framing; live local Ollama and one opt-in NVIDIA run passed; real timeout/refusal behavior fake-tested |
+| External network and consent | Yes | Off by default, fixed endpoints, indicator-only bodies, audit; live MalwareBazaar/URLhaus calls passed 2026-10-26; point-in-time evidence only |
 | Secrets and logs | Yes | Secrets not in Git, no API key in browser, no header logging; no generic redaction filter |
 | Resource exhaustion | Partly | Bounds and fuzz tests; no sustained load/soak test |
 | Failure recovery and idempotency | Yes | 76 backend + 46 worker recovery tests pass |
 | Dependency supply chain | Partly | Lockfiles and inventory; no SBOM/provenance/vulnerability scan |
 | Frontend injection and credential boundary | Yes | React escaping, no `dangerouslySetInnerHTML`, server-side proxy, contract/contrast tests |
-| Human review and live model | No | Phase 13 remains blocked; no live provider/model available |
+| Human review and live model | Yes (limited) | 8/8 human-reviewed packet and live local Ollama passed; one model/host, one reviewer, 6/7 checker agreement, no semantic-entailment or model-accuracy claim |
 
 ## 7. Review conclusion
 

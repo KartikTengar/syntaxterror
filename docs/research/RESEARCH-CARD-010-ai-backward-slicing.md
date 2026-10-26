@@ -6,12 +6,14 @@
   programme"; §3.4
 - **Related:** ADR-016 (no call/reference/data-flow graph is sent to the AI
   path today; source-to-sink claims are unsupported by design);
-  Phase 13's claim-support packet workflow (the harness exists,
-  all 8 packet records are still pending human review — that is the
-  immediate blocker)
-- **Immediate prerequisite:** the 8 pending records in
-  `docs/ai/brief-claim-review-packet-v1.json` must be reviewed before
-  any supported-claim metric is computed or claimed
+  Phase 13's claim-support packet workflow (the harness exists; the 8-record
+  packet was reviewed by one analyst on 2026-10-26 with 6/7 checker agreement,
+  but this card's two-reviewer metric programme has not convened)
+- **Immediate prerequisite:** the 8-record Phase 13 packet was completed on
+  2026-10-26 (`docs/ai/brief-claim-reviewed-2026-10-22.jsonl`). A supported-claim
+  metric for this card still requires a second independent reviewer per claim
+  and a representative claim set; the single-reviewer Phase 13 packet is not
+  that metric programme.
 
 ## 1. Problem statement
 
@@ -53,8 +55,9 @@ out-of-context even when the reasoning is correct.
   tooling decision) or a new Soot/WALA-style analysis. This is the
   hardest prerequisite; the card's feasibility depends on it.
 - Phase 13's claim-support packet workflow (harness, annotation schema,
-  CLI, versioned packet, review guide) — **exists**, with 8 records
-  pending review. The metric infrastructure is ready; the data is not.
+  CLI, versioned packet, review guide) — **exists**. The 8-record packet was
+  reviewed by one analyst on 2026-10-26, but this card requires two reviewers
+  per claim; the single-reviewer data does not meet that standard.
 - The AI provider contract (which models/providers are in scope,
   prompt and schema version pinning) — partially defined in Phase 10;
   the metric requires pinning the *exact* prompt and schema version
@@ -125,10 +128,11 @@ first-party; no new licence constraint.
 
 ## 9. Dataset requirements
 
-- **Immediate:** the 8 pending records in
-  `docs/ai/brief-claim-review-packet-v1.json` reviewed by 2
-  analysts each. This is the first evidence the metric programme
-  can produce, and it must happen before any supported-claim rate
+- **Immediate:** the 8 records in
+  `docs/ai/brief-claim-review-packet-v1.json` were reviewed by one analyst on
+  2026-10-26. This card still requires a second independent review of each
+  claim and a larger representative set. That is the first evidence the metric
+  programme can produce, and it must happen before any supported-claim rate
   is claimed.
 - **For the metric programme:** ≥ 200 claims per model/provider/
   prompt/schema version, reviewed by ≥ 2 analysts, with the
@@ -150,8 +154,9 @@ silently averaged).
 
 ## 11. Acceptance threshold
 
-Ship the **metric programme** only when: (a) the 8 pending packet
-records are reviewed and archived; (b) ≥ 2 reviewers per claim with
+Ship the **metric programme** only when: (a) the 8-record packet is reviewed
+and archived (a single-reviewer pass was completed on 2026-10-26; a second
+independent pass is still required); (b) ≥ 2 reviewers per claim with
 the disagreement log retained; (c) the tuning prompt set is disjoint
 from the generalization set; (d) the report names the model,
 provider, prompt version, schema version, slice depth, and

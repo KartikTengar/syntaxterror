@@ -145,12 +145,16 @@ make them:
 - ❌ “Fully integrated certificate/SCA/evasion engines” — Phases 06 and 07 are
   PARTIAL: the code exists in-process but is not wired into the supervised
   pipeline.
-- ❌ “Live AI inference verified” — no local model exists in this environment;
-  the AI brief is tested with fakes and is disabled by default.
-- ❌ “Live threat-intelligence lookups verified” — no provider credentials or
-  approved egress were available.
+- ❌ “Live AI inference verified” as a general claim — one local model
+  (`qwen2.5:0.5b` on one host) and one opt-in external NVIDIA configuration
+  were verified; this is not a claim about all models/providers, production
+  reliability or model accuracy.
+- ❌ “Live threat-intelligence lookups verified” as a general claim — Phase 14
+  verified MalwareBazaar/URLhaus on 2026-10-26; schemas/terms are point-in-time
+  and no full-binary transfer occurs.
 - ❌ “Production-grade sandbox/detonation” — not implemented.
-- ❌ “Phases 13 and 15–17 complete” — they are PARTIAL for the reasons in the audit. (Phase 14 closed PASS on 2026-10-26 with live provider evidence; do not lump it into that claim.)
+- ❌ “Phases 13 and 15–17 complete” — Phase 13 and Phase 14 closed PASS on
+  2026-10-26; Phase 15–17 remain PARTIAL for the reasons in the audit.
 - ❌ “Daily commit history” — the repository does not contain one.
 - ❌ “MinIO path verified” — the MinIO product image is unpullable; the verified
   store is the RustFS S3-compatible fallback.

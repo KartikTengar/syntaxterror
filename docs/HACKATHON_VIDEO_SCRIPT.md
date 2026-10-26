@@ -96,7 +96,7 @@
 
 > "5. STIX/YARA bounded interoperability — profile `droidtrace-stix-2.1-subset/1.0`; YARA observation tags with `x-droidtrace-yara-observation` and `x_droidtrace_not_an_indicator=true`; never indicators or verdicts."
 
-> "What does DroidTrace not do? It does not claim detection accuracy or malware probability without a labelled corpus. It does not execute uploaded APKs in the API process. It does not perform live sandbox detonation (Phase 08 unverified, no controlled device). It does not produce human-reviewed AI support rates (8 pending records). It does not produce production-trusted signatures (key custody absent). It does not produce a vulnerability-free or production-ready product."
+> "What does DroidTrace not do? It does not claim detection accuracy or malware probability without a labelled corpus. It does not execute uploaded APKs in the API process. It does not perform live sandbox detonation (Phase 08 unverified, no controlled device). It does not claim a human-reviewed AI support rate or model accuracy: the 8-record packet is complete, and the checker agrees with 6 of 7 determinate labels, but that is a small single-reviewer check, not a benchmark. It does not produce production-trusted signatures (key custody absent). It does not produce a vulnerability-free or production-ready product."
 
 > "The honest limitations are not a bug — they are the boundary conditions that keep this work forensic-grade, not marketing-grade."
 
@@ -134,7 +134,7 @@
 > A: The portable ZIP carries a manifest with every object digest. The offline verifier refuses tampering. The package records `signed=false` — integrity is digest-based, not authenticity.
 
 > **Q: What is currently implemented, and what remains experimental?**
-> A: Implemented: end-to-end workflow, investigation graph, triage score w/opacity/coverage, portable package w/verification, STIX/YARA bounded interoperability, RBAC ownership-before-role, honest failure states, AI brief read-only. Experimental/deferred: live sandbox/detonation, production signing, AI human-reviewed support rate, DEX similarity without labelled corpus, native ARM64 expansion.
+> A: Implemented: end-to-end workflow, investigation graph, triage score w/opacity/coverage, portable package w/verification, STIX/YARA bounded interoperability, RBAC ownership-before-role, honest failure states, read-only AI brief with a live local-model path and a completed 8-record human review. Experimental/deferred: live sandbox/detonation, production signing, AI model-accuracy or support-rate claims, DEX similarity without labelled corpus, native ARM64 expansion.
 
 ---
 
@@ -151,4 +151,4 @@
 **Fallback: If the live stack is momentarily unavailable, the recorded narration over screenshots of the 25 integration test results and the test report outputs substitutes for the demo. Each fallback is explicitly labelled as a recording — never implied to be a live run.**
 
 ---
-*Video script version 1.0 — 2026-10-23. All claims grounded in actual test output. No live sandbox, no production signing, no human-reviewed AI rate claimed.*
+*Video script version 1.1 — 2026-10-26. All claims grounded in actual test output. No live sandbox, no production signing, no model-accuracy or human-reviewed support-rate claim; the 8-record review is reported as checker agreement only.*

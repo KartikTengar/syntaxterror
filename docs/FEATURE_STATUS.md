@@ -1,8 +1,8 @@
 # DroidTrace Feature Status
 
-**Version:** 3.3
+**Version:** 3.4
 **Date:** 2026-10-26
-**Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08, 13, 15–20 PARTIAL; Phases 05 and 14 completed on 2026-10-24 and 2026-10-26)
+**Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08, 15–20 PARTIAL; Phases 05, 13 and 14 completed on 2026-10-24 and 2026-10-26)
 **Status:** Living document — reconciled against executed evidence. The full
 evidence and the remediation for every open item are in
 [`docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`](reports/PROJECT-STATUS-AUDIT-2026-10-24.md).
@@ -40,11 +40,11 @@ reports page shows rejection metadata without the refused sentence. The
 package verifier reports malformed artifact paths and finding-id lists as
 named failures instead of crashing, and a stored-package download re-verifies
 the recorded digest and refuses a mismatch. Nine backend regressions and one
-frontend regression cover these paths; reviewer material for all 8 pending
-claims is in `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`. Gates at the time of
-that remediation: **1003 backend passed/8 skipped (82.88%)**, **136 frontend
-tests**, backend mypy clean in 103 files, contract in sync. Phase 13 remains
-PARTIAL.
+frontend regression cover these paths; reviewer material for all 8 claims is
+in `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`. Gates at the time of that
+remediation: **1003 backend passed/8 skipped (82.88%)**, **136 frontend
+tests**, backend mypy clean in 103 files, contract in sync. Phase 13 remained
+open at that point; it closed PASS on 2026-10-26 (below).
 
 **2026-10-25 Phase 14 offline closure audit:** fixed invalid STIX URL ports
 aborting import, shared-normalizer parity for IPv6/trailing-dot URLs and
@@ -76,7 +76,22 @@ advertised and a provider format rejection is an error, not a miss (migration
 set: **107 passed**; changed-file Ruff/mypy clean. Runtime was restored to
 `THREAT_INTEL_ENABLED=false`, no provider/cache keys, both providers disabled.
 The owner explicitly waived the Phase 13 sequencing dependency for Phase 14;
-**Phase 13 remains PARTIAL** with 8 pending human claim reviews.
+Phase 13 was still open at that point and closed later the same day.
+
+**2026-10-26 Phase 13 closure — PASS:** Ollama `v0.40.11` served
+`qwen2.5:0.5b` on the private Docker bridge with cloud disabled. Forced health,
+brief and assessment passed through the running API with
+`external_transfer=false`; stopping Ollama returned `AI_UNAVAILABLE` with no
+stored output and no remote fallback; restart recovered. Kartik Tengar then
+reviewed all 8 claim-support records through the CLI (`pending=0`,
+`reviewed=8`, `unresolved=0`), the annotations were exported to
+`docs/ai/brief-claim-reviewed-2026-10-22.jsonl`, and the evaluation reports 8
+human-reviewed claims, 7 compared, 6 agreements and one disclosed mismatch
+(`fabricated-reference`: human `insufficient_evidence`, checker `rejected`).
+Agreement is 6/7 (0.8571), not model accuracy. Raw evidence is in
+`docs/reports/evidence/phase13-local-ai-2026-10-25/`. Phase 13 is **PASS**
+with the packet's stated limits (8 synthetic records, one reviewer, no semantic
+entailment claim).
 
 > **Rule:** No feature is marked complete without acceptance evidence (tests,
 > docs, demo). “Code generated” ≠ complete. No phase is upgraded to make the
@@ -115,9 +130,9 @@ The owner explicitly waived the Phase 13 sequencing dependency for Phase 14;
 | 10 Scoring, Opacity, Coverage | 🟢 Complete | Versioned deterministic score, explainability, opacity and coverage; weights provisional, no calibration claim |
 | 11 API, Workflow, Access Control | 🟢 Complete | OpenAPI contract, RBAC, append-only audit, IDOR/security/posture suites |
 | 12 Frontend Analyst Workbench | 🟢 Complete | 16 routes, credential boundary, accessibility, contract/contrast, **136 tests**, production build |
-| 13 Reports, Evidence Package, AI Brief | 🟡 Partial | Reports/PDF/package/brief complete; AI Analyst (ADR-023) added 2026-10-25 — providers, probe, provenance-labelled assessments, `/cases/{caseId}/ai`; live-verified 2026-10-25 against an opt-in external NVIDIA endpoint (no local model); brief claims labelled `citation_resolved` and rejected text withheld; 8/8 human claim reviews pending. See audit §4.3 |
+| 13 Reports, Evidence Package, AI Brief | 🟢 Complete (2026-10-26) | Reports/PDF/package/brief complete; AI Analyst (ADR-023); live local Ollama `v0.40.11` + `qwen2.5:0.5b` health/brief/assessment with a no-fallback negative control; 8/8 human claim reviews by Kartik Tengar, exported and evaluated (6/7 agreement, 1 disclosed mismatch). See `PHASE-13-REPORT.md` §12 and `docs/reports/evidence/phase13-local-ai-2026-10-25/` |
 | 14 Threat Intelligence, Data Lifecycle | 🟢 Complete (2026-10-26) | Offline STIX, consent-gated MalwareBazaar/URLhaus providers, encrypted cache, retention, YARA pack lifecycle; 13 live provider tests and a rebuilt-API HTTP walkthrough passed; owner waived the Phase 13 sequencing dependency. See `PHASE-14-REPORT.md` §4.3 |
-| 15 Security Validation, Benchmarking, Quality | 🟡 Partial (technical gates green) | **36/36 quality tests**, mypy green, quality suite enforced in CI; closure now requires Phase 13 (Phase 14 closed 2026-10-26) under the sequential rule. See audit §4.5 |
+| 15 Security Validation, Benchmarking, Quality | 🟡 Partial (technical gates green; separate closure decision pending) | **36/36 quality tests**, mypy green, quality suite enforced in CI; the Phase 13/14 predecessor prerequisites are now satisfied (both closed PASS on 2026-10-26). Remaining Phase 15 limits are its own evidence gaps, not the Phase 13 gate. See audit §4.5 |
 | 16 Operations, Deployment, Release | 🟡 Partial | Hosted profile, metrics/Grafana, backup drill, worker/DB/queue drills, SBOM/scans; no Helm/Vault/sigstore/SLSA, disk-pressure drill, secret scan, signed release or CVE policy. See audit §4.6 |
 | 17 Advanced Research Extensions | 🟡 Partial | STIX/YARA interoperability, detached signatures, research cards, 20/20 eval; no live sandbox, production signing trust root, or deferred-stream corpora. See audit §4.7 |
 | 18 Hackathon Readiness Audit | 🟡 Partial (audit complete) | Runbook, claims ledger, traceability, golden-path verification; OQ-001 and predecessor partial phases |
@@ -420,12 +435,15 @@ contrast all clean; the live workflow probe passes 25/25 and the security probe
 
 ## Phase 13 — Reports, Evidence Package, AI Brief
 
-**Outcome: PARTIAL.** All executable code and safety criteria pass; the human
-claim review gate (8 records) is still genuinely blocked. Live model execution
-is now verified against both an external NVIDIA endpoint and a local Ollama
-model, but that does not substitute for human claim labels.
+**Outcome: PASS (2026-10-26).** All executable code and safety criteria pass.
+Live local inference was verified against Ollama `v0.40.11` serving
+`qwen2.5:0.5b`, and all 8 claim-support records were reviewed by Kartik Tengar,
+exported and evaluated. The evaluation reports 6/7 checker agreement with one
+disclosed mismatch; this is not model accuracy. Evidence:
+`docs/reports/PHASE-13-REPORT.md` §12 and
+`docs/reports/evidence/phase13-local-ai-2026-10-25/`.
 
-**2026-10-25 update (ADR-023):** the AI subsystem was extended from a single
+**2026-10-25 update (ADR-023, historical):** the AI subsystem was extended from a single
 brief route into an analyst-facing surface — a provider framework with five
 equal OpenAI-compatible providers, a capability route that performs no I/O, a
 single consent-gated probe with four separate health states, and case-scoped
@@ -436,8 +454,8 @@ an operator-supplied NVIDIA endpoint (`AI_PROVIDER=nvidia`,
 (consent present/absent, brief, assessment, withheld records, negative cases)
 and a real browser run of the tab all pass. The run found and fixed two real
 defects: a 401 reported as “not connected”, and a proxy origin check that
-refused every browser POST. The human claim review gate is unchanged; no
-local model exists here.
+refused every browser POST. At that time the human claim review was still
+pending and no local model was running; both were closed on 2026-10-26.
 
 **2026-10-25 brief/package remediation:** a passing brief citation check is now
 labelled `citation_resolved`, not `supported`, because it proves resolution and
@@ -464,11 +482,13 @@ the reviewer worksheet is `docs/ai/BRIEF_CLAIM_REVIEW_WORKSHEET.md`.
 | Local Ollama integration | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` served `qwen2.5:0.5b` on the Docker bridge gateway with `OLLAMA_NO_CLOUD=true`; forced health, brief and assessment ran through the API with `external_transfer=false`; stopping Ollama produced `AI_UNAVAILABLE` with no stored brief/assessment and no remote fallback; model files stay outside the repo |
 | External LLM opt-in | 🟢 Complete | Disabled by default; consent + reference + audit; fake-provider tests plus a live NVIDIA run (2026-10-25) |
 | Live provider smoke | 🟢 Complete (opt-in, two paths) | 2026-10-25: direct probe, HTTP workflow and browser flow pass against `minimaxai/minimax-m3.1-flash`; local Ollama health/brief/assessment pass with a no-fallback negative control; OpenRouter, Groq and generic OpenAI-compatible vendors remain unverified |
-| Human claim support | 🔴 Blocked | 8/8 packet records pending; no human-reviewed label set |
+| Human claim support | 🟢 Complete (2026-10-26) | Kartik Tengar reviewed 8/8 records; `pending=0`, `reviewed=8`, `unresolved=0`; export `docs/ai/brief-claim-reviewed-2026-10-22.jsonl`; 7 compared, 6 agreements, 1 disclosed mismatch (6/7 = 0.8571), 1 `manual_review` uncertain |
 
-**Remediation:** audit §4.3 (complete the 8-record review with
-`python -m droidtrace.tools.review_claims`; the live local-model path is now
-verified, but the human labels are still absent).
+**Closure evidence:** `docs/reports/PHASE-13-REPORT.md` §12 and
+`docs/reports/evidence/phase13-local-ai-2026-10-25/`. The packet is synthetic,
+has 8 records (below the preferred 30) and one reviewer; the mismatch is
+retained rather than relabelled. No model accuracy or general support rate is
+claimed.
 
 ---
 
@@ -480,7 +500,8 @@ verification passed on 2026-10-26 (13 live tests plus a rebuilt-API HTTP
 walkthrough). The 2026-10-25 offline closure audit fixed a set of implementation
 defects and raised the focused suite to 42 tests; the live run raised it to 43
 and fixed two provider-schema defects. The owner explicitly waived the Phase 13
-sequencing dependency for Phase 14; Phase 13 itself remains PARTIAL.
+sequencing dependency for Phase 14; Phase 13 was open at that point and closed
+PASS later on 2026-10-26.
 
 **2026-10-24 update:** A real YARA rule pack "DroidTrace Baseline" (pack `yara_ce462be3ab0c272e2a9e42b8`, 4 rules: `embedded_apk`, `dex_file`, `private_key_marker`, `cleartext_http`) has been created and activated. The YARA engine now scans and reports matches (e.g., cleartext HTTP URLs found in DVBA: `http://www.iec.ch`, `http://ns.adobe.com`, `http://www.w3.org`, `https://plus.google.com/`, `https://www.xe.com/`, `https://damn-vulnerable-bank.firebaseio.com`). The pack uses first-party rules under MIT license.
 
@@ -512,9 +533,9 @@ IPv6 capability claim; `invalid_host` is now an error, not a miss. Evidence:
 **43 focused tests**, **107 affected regression tests**, changed-file Ruff/mypy
 clean, production DB head `c2d3e4f5a6b7`. Runtime was restored to
 `THREAT_INTEL_ENABLED=false`, no provider/cache keys, both providers disabled,
-and the gitignored `backend/.env` sanitized. Phase 13 remains 8 pending/0
-reviewed/0 unresolved; its sequencing dependency was waived by the owner for
-Phase 14 only.
+and the gitignored `backend/.env` sanitized. At that point Phase 13 was still
+8 pending/0 reviewed/0 unresolved; it closed PASS later on 2026-10-26. The
+owner's waiver covered the Phase 13 sequencing dependency for Phase 14 only.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
@@ -532,17 +553,18 @@ Phase 13 sequencing rule only. For a deployment that wants live lookups, supply
 `INTEL_MALWAREBAZAAR_API_KEY`/`INTEL_URLHAUS_API_KEY` and
 `INTEL_CACHE_ENCRYPTION_KEY` through `_FILE` secrets, enable both switches, and
 run `DROIDTRACE_LIVE_TI_KEY=<key> uv run pytest backend/tests/test_phase14_live.py -v`.
-Closing Phase 13's 8 human claim reviews remains the next project-level gate;
-it is not part of this phase.
+Phase 13 closed PASS on 2026-10-26, so the sequencing dependency is satisfied;
+Phase 15's own closure decision is separate and is not part of this phase.
 
 ---
 
 ## Phase 15 — Security Validation, Benchmarking, Quality
 
-**Outcome: PARTIAL (technical gates green, sequential closure withheld).**
-Live local inference and no-fallback behaviour were verified on 2026-10-25;
-closure remains blocked by the Phase 13 human-review gate (Phase 14 closed PASS
-with live provider evidence on 2026-10-26).
+**Outcome: PARTIAL (technical gates green; own closure decision pending).**
+Live local inference and no-fallback behaviour were verified on 2026-10-25.
+Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the predecessor gate
+is satisfied; Phase 15's remaining closure question is its own documented
+evidence scope, not a Phase 13 blocker.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
@@ -555,10 +577,10 @@ with live provider evidence on 2026-10-26).
 | Regression sensitivity | 🟢 Complete and enforced | The quality suite runs as a CI step; run `40193638691` passed all six jobs; the local mutation test detects a seeded regression (positive-only CI evidence; no negative hosted run) |
 | Local inference | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` + `qwen2.5:0.5b` on the bridge gateway with cloud disabled; forced health `available` in 1.69 s; brief 201 in 20.9 s (3 sections/1 cited claim); assessment 201 in 13.2 s (1 cited statement); report digest unchanged; stopped-server control returned `AI_UNAVAILABLE` and stored nothing |
 | Quality gates | 🟢 Complete | Backend **1023 passed/8 skipped (87%)**; worker **178/1**; frontend **136**; backend mypy **103 files, 0 issues**, worker **72 files, 0 issues**; ruff/format clean; quality **36/36** (2026-10-25); frontend contract **67**; contrast; build; OpenAPI/evidence contracts in sync |
-| Sequential closure | 🔴 Blocked | The phase’s own exit gate requires Phase 13 to close; Phase 14 closed PASS with live provider evidence on 2026-10-26. Phase 13 still has 8 pending human claim reviews |
+| Sequential closure | 🟢 Complete | Phase 13 and Phase 14 both closed PASS on 2026-10-26; the predecessor gate is satisfied. Phase 15's own closure decision remains separate |
 
-**Remediation:** complete the eight Phase 13 human reviews (Phase 14 is now
-closed), then commit the current diff and run the hosted workflow against it.
+**Remediation:** Phase 13/14 predecessor gates are satisfied as of 2026-10-26.
+Review Phase 15's documented limitations and record its own closure decision.
 Do not report a detection rate without a licensed corpus.
 
 ---

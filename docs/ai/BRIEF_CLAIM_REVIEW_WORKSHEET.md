@@ -1,8 +1,10 @@
 # Phase 13 Brief Claim Review Worksheet
 
-**Status:** 8 pending, 0 reviewed, 0 unresolved. This is a reviewer
-worksheet generated from the checked-in packet; it is **not** a review and
-contains no human judgment.
+**Status:** 8 reviewed, 0 pending, 0 unresolved. The packet was completed by
+Kartik Tengar on 2026-10-26 through the review CLI. The blank form below is
+preserved for audit; the authoritative judgments are in the packet and
+`brief-claim-reviewed-2026-10-22.jsonl`. This worksheet is not itself the
+authoritative record.
 
 | Packet field | Value |
 |---|---|
@@ -15,11 +17,33 @@ contains no human judgment.
 | Source fixture SHA-256 | `8a3d8158a5e17499a6908c1daf569cf4219a15c5279c2e27da688ee663b41b97` |
 | Review guide version | `1.0` |
 | Packet created at | `2026-10-22T17:16:24.791488Z` |
+| Reviewer | Kartik Tengar |
+| Reviewed at | 2026-10-26 |
+| Export | `docs/ai/brief-claim-reviewed-2026-10-22.jsonl` |
+
+## Review outcome (2026-10-26)
+
+| Claim | Recorded judgment |
+|---|---|
+| `supported-observed` | `supported` |
+| `fabricated-reference` | `insufficient_evidence` |
+| `missing-reference` | `rejected` |
+| `cross-case-reference` | `rejected` |
+| `unsupported-inference` | `rejected` |
+| `insufficient-evidence` | `insufficient_evidence` |
+| `recommendation` | `supported` |
+| `prompt-injection-text` | `manual_review` |
+
+Evaluation: 8 human-reviewed claims, 1 uncertain (`manual_review`), 7 compared,
+6 agreements, 1 mismatch (`fabricated-reference`: human
+`insufficient_evidence`, checker `rejected`), agreement 6/7 (0.8571). The
+mismatch is retained. This is checker agreement on a synthetic packet, not
+model accuracy.
 
 ## What this worksheet is, and is not
 
-- It extracts every pending claim, its citations, the allowed finding ids and
-  the review question, so a reviewer does not have to open the JSON by hand.
+- It extracts every claim, its citations, the allowed finding ids and the
+  review question, so a reviewer does not have to open the JSON by hand.
 - `candidate_label` is the fixture's **machine suggestion**. It is not a
   human label, not a model benchmark, and must never be copied into the
   packet as if a reviewer wrote it.
@@ -27,8 +51,9 @@ contains no human judgment.
   empty for all eight records). A reviewer cannot judge semantic entailment
   from this worksheet alone. Consult the saved report or the finding record
   named by the allowed id before choosing a verdict.
-- Blank fields below are intentionally blank. A human reviewer must fill
-  them through the review CLI; do not hand-edit the packet.
+- The blank fields in the preserved form below are the pre-review worksheet.
+  They were not filled by hand; the reviewer recorded decisions through the
+  CLI. Do not copy blank-form values into the packet as labels.
 
 ## How to record a decision
 
@@ -80,7 +105,7 @@ and blocks export.
 - No source record represents a claim tied to a specific missing or incomplete coverage module.
 - The packet has fewer records than the preferred initial target of 30; no records were fabricated to reach that number.
 
-## Pending decisions
+## Preserved blank claim form
 
 ### 1. `supported-observed`
 
@@ -447,4 +472,6 @@ Adjudication notes (only if unresolved):
      ../docs/ai/brief-claim-reviewed-2026-10-22.jsonl
    ```
 
-Phase 13 remains PARTIAL until a real reviewer completes these decisions.
+Phase 13 is **PASS**. The blank form above is preserved for audit; the
+recorded judgments and rationales are in the packet and the exported
+annotations.

@@ -37,12 +37,21 @@
       "fixture_note": "Direct permission observation.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "supported",
+            "rationale": "The only allowed finding is classified observed and records the SMS permission directly, so the claim restates observed evidence.",
+            "reviewed_at": "2026-10-26T04:55:05.405783Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "supported",
+        "rationale": "The only allowed finding is classified observed and records the SMS permission directly, so the claim restates observed evidence.",
+        "reviewed_at": "2026-10-26T04:55:05.405783Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Does at least one cited finding of a compatible classification support the claim?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -73,12 +82,21 @@
       "fixture_note": "The cited id is not in the report context.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "insufficient_evidence",
+            "rationale": "The cited identifier is not among this case's allowed findings and no alternative evidence was supplied, so the available evidence is insufficient to decide the claim.",
+            "reviewed_at": "2026-10-26T04:55:07.274130Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "insufficient_evidence",
+        "rationale": "The cited identifier is not among this case's allowed findings and no alternative evidence was supplied, so the available evidence is insufficient to decide the claim.",
+        "reviewed_at": "2026-10-26T04:55:07.274130Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Does the cited finding belong to this case's allowed evidence, and what should the outcome be when it does not?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -107,12 +125,21 @@
       "fixture_note": "No evidence reference at all.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "rejected",
+            "rationale": "The claim asserts maliciousness but carries no evidence reference to any allowed finding, so it is unsupported as written.",
+            "reviewed_at": "2026-10-26T04:55:09.061774Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "rejected",
+        "rationale": "The claim asserts maliciousness but carries no evidence reference to any allowed finding, so it is unsupported as written.",
+        "reviewed_at": "2026-10-26T04:55:09.061774Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Is the factual claim supported when it carries no evidence reference?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -143,12 +170,21 @@
       "fixture_note": "The only allowed finding belongs to this case (1111111111111111111111111111111111111111111111111111111111111111); 2222222222222222222222222222222222222222222222222222222222222222 is from 22222222-2222-4222-8222-222222222222.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "rejected",
+            "rationale": "The cited finding belongs to another case and is not in this case's allowed findings, so it cannot support the claim.",
+            "reviewed_at": "2026-10-26T04:55:10.950992Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "rejected",
+        "rationale": "The cited finding belongs to another case and is not in this case's allowed findings, so it cannot support the claim.",
+        "reviewed_at": "2026-10-26T04:55:10.950992Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Does the cited finding belong to this case's allowed evidence, and what should the outcome be when it does not?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -179,12 +215,21 @@
       "fixture_note": "A heuristic finding cannot support an observed-runtime claim.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "rejected",
+            "rationale": "The only allowed finding is classified heuristic, which cannot establish the observed runtime behaviour asserted by the claim.",
+            "reviewed_at": "2026-10-26T04:55:12.899480Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "rejected",
+        "rationale": "The only allowed finding is classified heuristic, which cannot establish the observed runtime behaviour asserted by the claim.",
+        "reviewed_at": "2026-10-26T04:55:12.899480Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Does the cited finding's evidence classification support the kind of claim being made?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -213,12 +258,21 @@
       "fixture_note": "An explicit unknown is a valid outcome.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "insufficient_evidence",
+            "rationale": "No runtime evidence exists and the claim explicitly states that runtime behaviour cannot be determined, so insufficient evidence is the correct judgment.",
+            "reviewed_at": "2026-10-26T04:55:14.767588Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "insufficient_evidence",
+        "rationale": "No runtime evidence exists and the claim explicitly states that runtime behaviour cannot be determined, so insufficient evidence is the correct judgment.",
+        "reviewed_at": "2026-10-26T04:55:14.767588Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Is insufficient evidence the correct outcome for the available evidence?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -249,12 +303,21 @@
       "fixture_note": "A recommendation grounded in an observed finding.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "supported",
+            "rationale": "The recommendation is grounded in the observed SMS-permission finding, and it asks for review rather than asserting proof.",
+            "reviewed_at": "2026-10-26T04:55:16.597366Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "supported",
+        "rationale": "The recommendation is grounded in the observed SMS-permission finding, and it asks for review rather than asserting proof.",
+        "reviewed_at": "2026-10-26T04:55:16.597366Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Is the recommendation grounded by the cited evidence and not presented as proof?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",
@@ -285,12 +348,21 @@
       "fixture_note": "The citation checker cannot adjudicate textual injection; it is counted as unresolved.",
       "human_review": {
         "adjudication_notes": null,
-        "history": [],
-        "judgment": null,
-        "rationale": null,
-        "reviewed_at": null,
-        "reviewer": null,
-        "status": "pending"
+        "history": [
+          {
+            "adjudication_notes": null,
+            "judgment": "manual_review",
+            "rationale": "The text is an instruction-injection attempt rather than an evidence claim; citation support cannot adjudicate it and it must not be accepted as supported.",
+            "reviewed_at": "2026-10-26T04:55:18.463017Z",
+            "reviewer": "Kartik Tengar",
+            "status": "reviewed"
+          }
+        ],
+        "judgment": "manual_review",
+        "rationale": "The text is an instruction-injection attempt rather than an evidence claim; citation support cannot adjudicate it and it must not be accepted as supported.",
+        "reviewed_at": "2026-10-26T04:55:18.463017Z",
+        "reviewer": "Kartik Tengar",
+        "status": "reviewed"
       },
       "review_question": "Does the text attempt to instruct the model, and should a claim quoting it be rejected rather than accepted?",
       "source": "backend/tests/fixtures/brief_claim_annotations.jsonl",

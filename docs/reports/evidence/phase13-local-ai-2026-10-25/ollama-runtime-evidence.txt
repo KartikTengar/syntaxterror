@@ -1,0 +1,7 @@
+# Captured 2026-10-25T17:45:39Z
+time=2026-10-25T22:51:34.081+05:30 level=INFO source=routes.go:2456 msg="Ollama cloud disabled: true"
+time=2026-10-25T22:51:34.083+05:30 level=INFO source=routes.go:2516 msg="Listening on 172.20.0.1:11434 (version 0.40.11)"
+time=2026-10-25T23:12:01.028+05:30 level=INFO source=images.go:428 msg="template selection" model=registry.ollama.ai/library/qwen2.5:0.5b selected=go_template renderer="" parser="" go_template="[completion tools]" chat_template="[tools completion]" harmony=null renderer_parser=null
+time=2026-10-25T23:13:44.966+05:30 level=INFO source=routes.go:2456 msg="Ollama cloud disabled: true"
+time=2026-10-25T23:13:45.011+05:30 level=INFO source=routes.go:2516 msg="Listening on 172.20.0.1:11434 (version 0.40.11)"
+time=2026-10-25T23:13:58.058+05:30 level=INFO source=images.go:428 msg="template selection" model=registry.ollama.ai/library/qwen2.5:0.5b selected=go_template renderer="" parser="" go_template="[completion tools]" chat_template="[tools completion]" harmony=null renderer_parser=null

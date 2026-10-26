@@ -2,14 +2,21 @@
 
 - **Phase:** P17
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — research extensions implemented and evaluated locally; closure withheld.** All 20 regression checks pass (STIX/YARA interoperability, detached signatures, reproducible eval), 966/966 backend tests, 175/176 worker tests, strict mypy clean (95+70 files), ruff lint+format clean (161+83 files), contract check, and Alembic verified. STIX export uses bounded `droidtrace-stix-2.1-subset/1.0` profile (ADR-022); detached Ed25519 signatures provide key-possession proof only (ADR-021). Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use (key custody/rotation/revocation/trust-root not established), deferred streams 003–013 minus 012/013 awaiting corpora/datasets, Phase 13 AI claim-support metric has 8 pending human-review records. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams.
+- **Status:** **PARTIAL — research extensions implemented and evaluated locally; closure withheld.** All 20 regression checks pass (STIX/YARA interoperability, detached signatures, reproducible eval), 966/966 backend tests, 175/176 worker tests, strict mypy clean (95+70 files), ruff lint+format clean (161+83 files), contract check, and Alembic verified. STIX export uses bounded `droidtrace-stix-2.1-subset/1.0` profile (ADR-022); detached Ed25519 signatures provide key-possession proof only (ADR-021). Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use (key custody/rotation/revocation/trust-root not established), deferred streams 003–013 minus 012/013 awaiting corpora/datasets. Phase 13's 8-record claim-support packet was completed by one reviewer on 2026-10-26 (6/7 checker agreement, one disclosed mismatch); this phase's two-reviewer research metric programme has not convened. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams.
+
+> **Reconciliation note (2026-10-26).** Phase 13 and Phase 14 closed PASS on
+> 2026-10-26. Phase 13's live local Ollama path and 8/8 human review are
+> recorded in `PHASE-13-REPORT.md` §12; its packet is no longer pending. The
+> single-reviewer packet does not satisfy this phase's two-reviewer research
+> metric programme. The other research blockers in the status are unchanged.
 
 > **Reconciliation note (2026-10-24).** The “no Git repository” statements later
 > in the report are historical; the private repository and GitHub Actions now
 > exist. Current gates are 966 backend passed/8 skipped, 178 worker passed/1
 > skipped, 114 frontend, 36/36 quality, mypy clean in 95 + 72 files. The
 > research blockers listed in the status (live sandbox, production signing trust
-> root, deferred corpora, human claim review) are unchanged. Remediation is in
+> root, deferred corpora, human claim review) were unchanged at that time.
+> Remediation is in
 > `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.7.
 - **Plan:** [`PHASE-17-ADVANCED_RESEARCH_EXTENSIONS.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-17-ADVANCED_RESEARCH_EXTENSIONS.md)
 - **Runbook:** [`docs/OPERATIONS.md`](../../OPERATIONS.md)
@@ -127,7 +134,7 @@ All 20 research-eval checks pass with a fresh timestamp, confirming reproducibil
 1. **No live sandbox/detonation**: No approved isolation boundary with reset/rollback/egress/escape-response verification (card 006 blocked).
 2. **No production signed-package use**: No trusted key custody, rotation, revocation distribution, trust-root publication, or trusted timestamp/authorization semantics exist. Detached signatures provide key-possession proof only.
 3. **Deferred streams 003–013 (minus 012/013)**: Awaiting representative corpora/datasets and evaluation programmes; deferral/blocked reasons recorded in each card.
-4. **Phase 13 AI claim-support metric**: All 8 records in `docs/ai/brief-claim-review-packet-v1.json` pending human review; no support rate or accuracy claimed.
+4. **Phase 13 AI claim-support metric**: The 8-record packet was reviewed by one analyst on 2026-10-26 (6/7 checker agreement, one disclosed mismatch). This phase's two-reviewer metric programme remains deferred; no model-accuracy or general support rate is claimed.
 5. **Exit-gate items 2–5 not-applicable/blocked**: Items relating to unimplemented streams (full-binary transfer, live provider calls, etc.) marked not-applicable/blocked.
 6. **No full-binary transfer to third parties**: No APK/sample bytes leave the worker; no live external provider calls.
 7. **FUSE mount limitation**: `infra/secrets/` gitignored; FUSE mount shows files as 0777 and ignores chmod.
@@ -158,9 +165,9 @@ Before Phase 17 can close (or before further extensions are started):
 1. **Key custody & rotation**: Establish trusted key custody, rotation policy, revocation distribution mechanism, and trust-root publication before enabling production signed-package use. (ADR-021 §2–6)
 2. **Live sandbox/detonation**: Acquire approved isolation boundary with reset/rollback/egress/escape-response verification before enabling card 006.
 3. **Deferred stream corpora**: Obtain representative corpora/datasets for streams 003–013 (minus 012/013) and run evaluation programmes; record deferral/blocked reasons in each card.
-4. **Phase 13 AI claim-support human review**: Complete human review of the 8 pending claim-support packet records (`docs/ai/brief-claim-review-packet-v1.json`); set human-reviewed labels; compute support rate.
+4. **Phase 13 AI claim-support human review**: The 8-record packet is complete (one reviewer, 2026-10-26; 6/7 checker agreement, one disclosed mismatch). For this phase's research metric, still convene the two-reviewer programme and compute a support rate.
 5. **Exit-gate re-run**: Re-run the exit-gate table when items 2–5 have executed evidence; replace PARTIAL verdict only when every criterion is met.
-6. **Phase 13–15 gate consistency**: Ensure Phases 13–15 remain PARTIAL per the one-phase-at-a-time rule; Phase 17 closure depends on them staying bounded.
+6. **Phase 13–15 gate consistency**: Phases 13 and 14 closed PASS on 2026-10-26; Phase 15 remains PARTIAL on its own closure decision. Phase 17 closure depends on its own research gaps, not on Phase 13 remaining open.
 7. **No production claims**: Do not claim detection accuracy, malware probability, human-reviewed rates, feed conformance, signature authenticity, or signer authorization without evidence.
 
-**Next dependency**: Phase 13 AI claim-support human-review gate and key custody/rotation resolution (ADR-021). Phase 14 closure also awaits the Phase 13 gate.
+**Next dependency**: Key custody/rotation resolution (ADR-021) and the two-reviewer research metric programme. Phase 13's single-reviewer packet is complete; Phase 14 closed PASS. Phase 17's remaining blockers are its own research evidence gaps.

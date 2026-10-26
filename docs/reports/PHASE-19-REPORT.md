@@ -2,7 +2,12 @@
 
 - **Phase:** P19
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — audit complete; critical submission-compliance blockers identified; video script and submission checklist created; Phase 19 report documents everything honestly.** All regression gates pass (20/20 research eval, 966/966 backend tests, 175/176 worker tests, strict mypy clean, ruff clean, contract check, 25/25 integration tests). Golden-path workflow verified. OQ-001 (full PS-02 spec inaccessible) documented honestly. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. Phases 13–17 remain PARTIAL. No production-readiness or vulnerability-free claim is made.
+- **Status:** **PARTIAL — audit complete; critical submission-compliance blockers identified; video script and submission checklist created; Phase 19 report documents everything honestly.** All regression gates pass (20/20 research eval, 966/966 backend tests, 175/176 worker tests, strict mypy clean, ruff clean, contract check, 25/25 integration tests). Golden-path workflow verified. OQ-001 (full PS-02 spec inaccessible) documented honestly. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. At the time of this audit, Phases 13–17 remained PARTIAL; Phase 13 and Phase 14 later closed PASS on 2026-10-26, while Phases 15–17 remain PARTIAL. No production-readiness or vulnerability-free claim is made.
+
+> **Reconciliation note (2026-10-26).** Phase 13 closed PASS with a live local
+> Ollama run and an 8/8 human review; Phase 14 closed PASS with live
+> MalwareBazaar/URLhaus evidence. Statements below that Phases 13–17 remain
+> PARTIAL are historical; Phases 15–17 remain PARTIAL.
 
 > **Reconciliation note (2026-10-24).** The repository and CI now exist, so the
 > “no Git repository” / “no commits or pushes” statements below are historical.
@@ -231,7 +236,7 @@ All commands executed on 2026-10-23 with live Postgres at `172.19.0.2:5432` and 
 | `docs/requirements/PS02_TRACEABILITY.md` | Updated | OQ-001 disposition; FR rows re-evaluated; audit section added |
 | `docs/HACKATHON_CLAIMS_LEDGER.md` | Updated | 13 claims verified; 35 prohibited types cataloged |
 | `docs/HACKATHON_DEMO_RUNBOOK.md` | Not modified | Already exists from Phase 18; content still valid |
-| `docs/FEATURE_STATUS.md` | Not modified | Phases 13–17 preserved as PARTIAL; no silent upgrades |
+| `docs/FEATURE_STATUS.md` | Not modified | At audit time Phases 13–17 were preserved as PARTIAL; Phases 13/14 later closed PASS, Phases 15–17 remain PARTIAL; no silent upgrades |
 | `DroidTrace_Detailed_Phase_Plans/CHECKLIST.md` | Not modified | Phase 17 row accurate; no changes needed |
 | `docs/reports/PHASE-17-REPORT.md` | Not modified | Already exists; not overwritten |
 | `docs/reports/PHASE-18-REPORT.md` | Not modified | Already exists; not overwritten |
