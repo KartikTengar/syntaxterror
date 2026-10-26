@@ -42,6 +42,9 @@ Full setup, testing, and troubleshooting: [`docs/DEVELOPMENT.md`](docs/DEVELOPME
 
 - [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) — system context, components, trust zones
 - [`docs/architecture/PRODUCT_SCOPE.md`](docs/architecture/PRODUCT_SCOPE.md) — users, workflow, non-goals
+- [`docs/architecture/DROIDTRACE_ARCHITECTURE.md`](docs/architecture/DROIDTRACE_ARCHITECTURE.md) — expanded system architecture, data flow, stack rationale, trust zones and limitations
+- [`docs/user-guides/DROIDTRACE_USER_GUIDE.md`](docs/user-guides/DROIDTRACE_USER_GUIDE.md) — end-to-end user workflows and troubleshooting
+- [`docs/engineering/OPEN_SOURCE_TOOLS_AND_VERIFICATION.md`](docs/engineering/OPEN_SOURCE_TOOLS_AND_VERIFICATION.md) — integrated open-source engines, license notes and verification evidence
 - [`docs/requirements/PS02_TRACEABILITY.md`](docs/requirements/PS02_TRACEABILITY.md) — requirement traceability matrix
 - [`docs/decisions/`](docs/decisions/) — architecture decision records (ADR-001…ADR-010)
 - [`docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md`](docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md) — data classes, consent, retention
