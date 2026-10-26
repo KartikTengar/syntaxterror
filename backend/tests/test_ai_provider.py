@@ -83,9 +83,14 @@ def _probe(client) -> dict:
 # ── NVIDIA model-specific request settings ──────────────────────────
 
 
-def _nvidia_config(model: str, *, thinking_mode: str = "disabled") -> AIProviderConfig:
+def _nvidia_config(
+    model: str,
+    *,
+    thinking_mode: str = "disabled",
+    provider: str = "nvidia",
+) -> AIProviderConfig:
     return AIProviderConfig(
-        provider="nvidia",
+        provider=provider,
         model=model,
         base_url="https://integrate.api.nvidia.com/v1",
         api_key="test-nvidia-key",
@@ -118,6 +123,31 @@ def test_nemotron_disables_thinking_even_when_the_repair_call_omits_extensions()
     )
     assert request["extra_body"] == expected
     assert request["max_tokens"] == 4096
+
+
+def test_generic_openai_compatible_nvidia_endpoint_gets_nemotron_settings():
+    # Settings-style presets in SecureMailScope use the generic provider label
+    # while still targeting NVIDIA NIM.
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config(
+            "nvidia/nemotron-3.5-super-30b-a3b",
+            provider="openai_compatible",
+        ),
+        client=_stub_client(),
+    )
+
+    assert provider._extra_body() == {
+        "chat_template_kwargs": {"enable_thinking": False}
+    }
+
+
+def test_generic_nvidia_muse_glimmer_uses_low_reasoning_effort():
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config("nvidia/muse-glimmer-30b-a3b", provider="openai_compatible"),
+        client=_stub_client(),
+    )
+
+    assert provider._extra_body() == {"reasoning_effort": "low"}
 
 
 def test_minimax_uses_thinking_mode_not_nemotron_enable_thinking():
