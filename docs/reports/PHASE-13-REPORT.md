@@ -440,8 +440,8 @@ blockers are corrected here to the final state.
 **Overall: the historical NOT READY verdict is superseded.** Phase 14 closed
 PASS on 2026-10-26 under an explicit owner waiver; Phase 13 closed PASS later
 the same day. No sequencing waiver is needed for phases after Phase 13 now that
-its gate is closed. The Phase 15 closure decision remains separate and is not
-made by this report.
+its gate is closed. Phase 15's separate closure decision was recorded as
+**PASS (limited)** later on 2026-10-26; this report does not make it.
 
 ### 10.3 Constraints affecting this closure
 

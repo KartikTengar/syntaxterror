@@ -44,11 +44,18 @@ from typing import Literal
 from droidtrace.config import worker_settings
 from droidtrace.engines.adapters.androguard import AndroguardAdapter
 from droidtrace.engines.adapters.apkid import ApkidAdapter
+from droidtrace.engines.adapters.certificate import CertificateAdapter
 from droidtrace.engines.adapters.dynamic_trace import DynamicTraceAdapter
+from droidtrace.engines.adapters.elf_jni import ElfJniAdapter
+from droidtrace.engines.adapters.entropy_analysis import EntropyAnalysisAdapter
 from droidtrace.engines.adapters.generic import GenericAdapter
+from droidtrace.engines.adapters.nested_artifacts import NestedArtifactsAdapter
+from droidtrace.engines.adapters.packer_signals import PackerSignalsAdapter
 from droidtrace.engines.adapters.quark import QuarkAdapter
+from droidtrace.engines.adapters.sca_adapter import ScaEngineAdapter
 from droidtrace.engines.adapters.static import StaticAdapter
 from droidtrace.engines.adapters.yara import YaraAdapter
+from droidtrace.engines.adapters.zip_inventory import ZipInventoryAdapter
 from droidtrace.engines.base import EngineAdapter
 from droidtrace.logging import get_logger
 
@@ -79,6 +86,14 @@ YARA_PATH = ENGINE_BIN_DIR / "droidtrace-yara"
 
 #: The first-party static analysis runner (Phase 05).
 STATIC_PATH = ENGINE_BIN_DIR / "droidtrace-static"
+
+#: The signing-certificate and SCA runner programs (Phase 06).
+CERTIFICATE_PATH = ENGINE_BIN_DIR / "droidtrace-certificates"
+SCA_PATH = ENGINE_BIN_DIR / "droidtrace-sca"
+
+#: The mode-driven safe-archive runner (Phase 07). The mode is chosen by the
+#: adapter, never by the request.
+PHASE07_PATH = ENGINE_BIN_DIR / "droidtrace-phase07"
 
 #: The rule set of Quark Engine, installed in the worker image.
 QUARK_RULES_DIR = Path(worker_settings.QUARK_RULES_DIR)
@@ -199,8 +214,31 @@ ENGINE_REGISTRY: dict[str, EngineSpec] = {
         ),
         adapter=YaraAdapter(YARA_PATH, version="3.11.0"),
     ),
-    "certificates": _declared("certificates", "1.0", "Signing certificate analysis"),
-    "sca": _declared("sca", "1.0", "Dependency and known-vulnerability matching"),
+    "certificates": EngineSpec(
+        name="certificates",
+        version="1.0.0",
+        integration="integrated",
+        executable=CERTIFICATE_PATH,
+        ruleset_version=None,
+        description=(
+            "Signing-certificate evidence from the v1 signature files and the "
+            "APK Signing Block, with apksigner used when the image provides it, "
+            "run through a supervised runner program."
+        ),
+        adapter=CertificateAdapter(CERTIFICATE_PATH, version="1.0.0"),
+    ),
+    "sca": EngineSpec(
+        name="sca",
+        version="1.0.0",
+        integration="integrated",
+        executable=SCA_PATH,
+        ruleset_version=None,
+        description=(
+            "APK-inferred library-family inventory and optional offline OSV "
+            "matching, run through a supervised runner program."
+        ),
+        adapter=ScaEngineAdapter(SCA_PATH, version="1.0.0"),
+    ),
     "evasion": _declared("evasion", "1.0", "Concealment and evasion heuristics"),
     "droidtrace-static": EngineSpec(
         name="droidtrace-static",
@@ -215,23 +253,61 @@ ENGINE_REGISTRY: dict[str, EngineSpec] = {
         ),
         adapter=StaticAdapter(STATIC_PATH, version="1.0.0"),
     ),
-    "zip_inventory": _declared(
-        "zip_inventory", "1.0", "Safe ZIP inventory and anomaly analysis (Phase 07 Slice A)"
+    "zip_inventory": EngineSpec(
+        name="zip_inventory",
+        version="1.0.0",
+        integration="integrated",
+        executable=PHASE07_PATH,
+        description=(
+            "Safe ZIP inventory and anomaly signals, run through the supervised "
+            "Phase 07 archive runner (mode zip_inventory)."
+        ),
+        adapter=ZipInventoryAdapter(PHASE07_PATH, version="1.0.0"),
     ),
-    "nested_artifacts": _declared(
-        "nested_artifacts", "1.0", "Nested-artifact discovery and extraction (Phase 07 Slice B)"
+    "nested_artifacts": EngineSpec(
+        name="nested_artifacts",
+        version="1.0.0",
+        integration="integrated",
+        executable=PHASE07_PATH,
+        description=(
+            "Nested-archive discovery without extraction, run through the "
+            "supervised Phase 07 archive runner (mode nested_artifacts)."
+        ),
+        adapter=NestedArtifactsAdapter(PHASE07_PATH, version="1.0.0"),
     ),
-    "entropy_analysis": _declared(
-        "entropy_analysis",
-        "1.0",
-        "Entropy analysis and string-decoding candidates (Phase 07 Slice C)",
+    "entropy_analysis": EngineSpec(
+        name="entropy_analysis",
+        version="1.0.0",
+        integration="integrated",
+        executable=PHASE07_PATH,
+        description=(
+            "Entropy and encoded-string candidates, run through the supervised "
+            "Phase 07 archive runner (mode entropy_analysis)."
+        ),
+        adapter=EntropyAnalysisAdapter(PHASE07_PATH, version="1.0.0"),
     ),
-    "packer_signals": _declared(
-        "packer_signals",
-        "1.0",
-        "Packer, obfuscation, anti-analysis, and masquerade signals (Phase 07 Slice D)",
+    "packer_signals": EngineSpec(
+        name="packer_signals",
+        version="1.0.0",
+        integration="integrated",
+        executable=PHASE07_PATH,
+        description=(
+            "Packer, obfuscation, anti-analysis and masquerade signals, run "
+            "through the supervised Phase 07 archive runner (mode packer_signals)."
+        ),
+        adapter=PackerSignalsAdapter(PHASE07_PATH, version="1.0.0"),
     ),
-    "elf_jni": _declared("elf_jni", "1.0", "Native ELF/JNI metadata extraction (Phase 07 Slice E)"),
+    "elf_jni": EngineSpec(
+        name="elf_jni",
+        version="1.0.0",
+        integration="integrated",
+        executable=PHASE07_PATH,
+        description=(
+            "Native ELF/JNI metadata, run through the supervised Phase 07 archive "
+            "runner (mode elf_jni)."
+        ),
+        adapter=ElfJniAdapter(PHASE07_PATH, version="1.0.0"),
+    ),
     "dynamic-trace": EngineSpec(
         name="dynamic-trace",
         version="1.0",

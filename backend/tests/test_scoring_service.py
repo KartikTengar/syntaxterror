@@ -428,7 +428,7 @@ async def test_the_engines_that_are_not_integrated_are_listed(db, case) -> None:
     _, _, coverage = await compute_analysis_surface(
         db, analysis_run_id=analysis.id, created_by="analyst"
     )
-    assert "sca" in coverage.not_integrated_engines
+    assert "evasion" in coverage.not_integrated_engines
     assert "not integrated" in coverage.limitations
 
 

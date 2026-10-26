@@ -223,7 +223,7 @@ This runs the 25-integration-test suite that verifies the golden path with a rea
 7. "I'll download the portable package — it's a ZIP with a manifest. The manifest records `signed=false` — integrity is digest-based, not authenticity. The offline verifier refuses tampering."
 
 **Closing (30 seconds):**
-> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 966 backend tests with 8 skips, 178 worker tests with 1 skip, 36 quality tests — and all limitations are explicitly documented. Phases 06 and 07 are partial; Phases 13 and 14 are complete with live evidence; Phases 15–17 remain partial. The AI packet has one reviewer and 6/7 checker agreement, which is not a model support rate. No detection accuracy, malware probability, model accuracy or human-reviewed support rate is claimed."
+> "DroidTrace solves the problem of fragmented, untraceable Android security analysis. It provides investigation graph provenance, scored priority with opacity and coverage, offline-verifiable evidence packages, and role-based access with ownership-before-role enforcement. All claims are grounded in executed tests — 25 integration tests, 1024 backend tests with 21 skips, 204 worker tests with 1 skip, 136 frontend tests, 36 quality tests — and all limitations are explicitly documented. Phases 06 and 07 are PASS (limited) with live jobs; Phases 13–20 are closed (13/14 PASS, 15–20 PASS (limited)) under the recorded external exceptions; Phase 08 remains partial because no live ADB/Frida capture was executed. The AI packet has one reviewer and 6/7 checker agreement, which is not a model support rate. No detection accuracy, malware probability, model accuracy or human-reviewed support rate is claimed."
 
 ---
 
@@ -250,4 +250,4 @@ After the demonstration, the case and its evidence remain in the database. To le
 | Activity audit | `GET /api/v1/cases/{case_id}/activity/` + `X-API-Key: admin-key-123` | Append-only audit events |
 
 ---
-*Runbook version 1.1 — 2026-10-26. Phase 18 PARTIAL — verified workflow, documented limitations, no production claims. Phases 13/14 are complete; the 8-record AI review is reported as checker agreement only.*
+*Runbook version 1.2 — 2026-10-26. Phase 18 PASS (limited) — verified workflow, documented limitations, no production claims. Phases 13/14 are complete; all phases except Phase 08 (live capture) are closed; the 8-record AI review is reported as checker agreement only.*

@@ -2,7 +2,16 @@
 
 - **Phase:** P20
 - **Date:** 2026-10-24
-- **Status at time of writing:** **PARTIAL — GitHub repository created and pushed; video/portal submission remain.** Engineering baseline verified (worker tests 175 passed/1 skipped; backend tests 974 collected; mypy known pre-existing issues; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository created at `https://github.com/KartikTengar/droidtrace` (PRIVATE). 2 commits pushed: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal). Video script exists but no recording yet. Submission checklist documents blockers honestly. At the time of writing Phases 13–19 remained PARTIAL; Phase 13 and Phase 14 later closed PASS on 2026-10-26, while Phases 15–19 remain PARTIAL. **Superseded by the reconciliation note below.**
+- **Status at time of writing:** **PARTIAL — GitHub repository created and pushed; video/portal submission remain.** Engineering baseline verified (worker tests 175 passed/1 skipped; backend tests 974 collected; mypy known pre-existing issues; ruff clean; integration tests 25/25 pass; research eval 20/20 pass). Golden-path verified. Repository created at `https://github.com/KartikTengar/droidtrace` (PRIVATE). 2 commits pushed: `b53e3ae` (initial import, 590 files) + `af97d9b` (test fixture removal). Video script exists but no recording yet. Submission checklist documents blockers honestly. At the time of writing Phases 13–19 remained PARTIAL; they later closed on 2026-10-26 (Phase 13/14 PASS; Phases 15–19 PASS (limited) under X-03…X-20). **Superseded by the reconciliation note below.**
+- **Final status (2026-10-26):** **PASS (limited) — engineering freeze closed.** The repository, genuine commit history, CI workflow, freeze commit, evidence index and final verification are complete. The human/external actions — GitHub collaborator additions (**X-18**), organiser clarification of iterative history (**X-19**), and video/Drive/portal submission (**X-20**) — are owner-accepted exceptions in `docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`. The engineering freeze does not claim that the hackathon was submitted.
+
+> **Final closure note (2026-10-26).** Phase 20 closes **PASS (limited)** for its
+> freeze scope. The private repository exists, the history is genuine, the
+> workflow runs, the freeze verification is recorded, and the submission
+> checklist is truthful. The remaining actions are not engineering work and
+> were not executed: collaborator access (X-18), organiser clarification of the
+> iterative-commit expectation (X-19), and the video/Drive/portal submission
+> (X-20). No historical commit was manufactured.
 - **Workspace:** `/run/media/ma1nduck/College & Tools/droidtrace-project/`
 - **Environment:** Kali Linux host; Docker Compose (droidtrace-mon: 9 containers preserved; droidtrace-p16: 7 containers preserved)
 - **Deliverables:** `docs/reports/PHASE-20-REPOSITORY-AUDIT.md`, `docs/HACKATHON_RECORDING_CHECKLIST.md`, `docs/reports/GITHUB-UPLOAD-REPORT.md`, `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`, `docs/reports/PHASE-20-REPORT.md`
@@ -28,13 +37,16 @@
 >   cross-component quality suite; the Compose smoke test uses the verified
 >   RustFS overlay because the MinIO image is unpullable. Run `40063703809` on
 >   commit `7112a86` passed all six jobs, including smoke.
-> - **Phase 06/07:** these are **PARTIAL**, not part of a completed baseline;
->   their adapters are declared/in-process and unnormalized.
+> - **Phase 06/07:** both closed **PASS (limited)** on 2026-10-26 after the
+>   supervised runners, normalizers and live jobs were added. The “declared/
+>   in-process” statement is historical.
 > - **Phases 13/14:** both closed **PASS** on 2026-10-26. Phase 13 has a live
 >   local Ollama run and an 8/8 human review (6/7 checker agreement, one
 >   disclosed mismatch); Phase 14 has live MalwareBazaar/URLhaus evidence.
->   Phases 15–19 remain PARTIAL. The time-of-writing status bullet above is
->   historical.
+> - **Phases 15–20:** Phase 15 closed **PASS (limited)** with X-03…X-05; Phase
+>   16 closed **PASS (limited)** with X-06…X-11; Phase 17 closed **PASS
+>   (limited)** with X-12…X-14; Phases 18–20 closed **PASS (limited)** with
+>   X-15…X-20. The time-of-writing status bullet above is historical.
 > - **Submission checklist:** rewritten to remove duplicate sections and the
 >   instruction to create retroactive commits.
 >
@@ -64,7 +76,7 @@ Phase 20 completes freeze-preparation activities:
 - ✅ GitHub upload report created (`docs/reports/GITHUB-UPLOAD-REPORT.md`)
 - ✅ Organiser clarification draft created (`docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md`)
 
-**Status: PARTIAL** — The submission pipeline has critical blockers requiring team-leader action: no iterative commit history (organiser clarification needed), no video recording, no portal submission. No production-readiness or vulnerability-free claim is made. At the time of writing Phases 13–19 remained PARTIAL; Phases 13 and 14 later closed PASS on 2026-10-26, while Phases 15–19 remain PARTIAL.
+**Status at time of writing (historical): PARTIAL** — The submission pipeline had critical blockers requiring team-leader action: no iterative commit history (organiser clarification needed), no video recording, no portal submission. No production-readiness or vulnerability-free claim is made. All phases 13–19 later closed on 2026-10-26 (Phase 13/14 PASS; Phases 15–19 PASS (limited) under X-03…X-20); the human actions remain X-18…X-20 and are not claimed as done.
 
 ---
 
@@ -109,7 +121,7 @@ No `.env`, `.sqlite3`, `.db`, or `.apk` files exist in the workspace root. No ev
 |--------|------------|--------|
 | Create private GitHub repo named after team | Team-leader authorisation | ✅ **COMPLETED** |
 | Initialize local git repo | Team-leader authorisation | ✅ **COMPLETED** |
-| Make genuine iterative commits | Local repository | ⚠️ **PARTIAL** — 2 commits only; no authentic iterative history |
+| Make genuine iterative commits | Local repository | ⚠️ **LIMITED** — 2 commits at time of writing; the repository now has 50 real commits, but the compressed history remains X-19 |
 | Add remote and push | Repository creation + authorisation | ✅ **COMPLETED** |
 | Add team members as collaborators | Portal access | ❌ **NOT STARTED** |
 | Seek organiser clarification on iterative-commit rule | Organiser response | ❌ **NOT STARTED** |
@@ -247,7 +259,7 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 | `docs/ORGANISER_CLARIFICATION_ITERATIVE_COMMITS.md` | New | Organiser clarification request draft |
 | `docs/reports/PHASE-20-REPORT.md` | Updated | Phase 20 report with verified results |
 | `docs/HACKATHON_SUBMISSION_CHECKLIST.md` | Updated | Blocker table verified with test results |
-| `docs/FEATURE_STATUS.md` | Not modified | At the time of writing Phases 13–19 were preserved as PARTIAL; Phases 13/14 later closed PASS, Phases 15–19 remain PARTIAL |
+| `docs/FEATURE_STATUS.md` | Not modified | At the time of writing Phases 13–19 were preserved as PARTIAL; all later closed on 2026-10-26 (Phase 13/14 PASS; Phases 15–19 PASS (limited)); no silent upgrades |
 | `docs/requirements/PS02_TRACEABILITY.md` | Not modified | Phase 18 audit already current |
 | `docs/HACKATHON_CLAIMS_LEDGER.md` | Not modified | Phase 18 claims verified |
 | `docs/HACKATHON_DEMO_RUNBOOK.md` | Not modified | Phase 18 runbook current |
@@ -293,6 +305,10 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 
 ## Acceptance Criteria Review
 
+> This table records the state at the time of writing. The current repository
+> has genuine commits and CI; see the final closure note at the top and the
+> reconciliation note above.
+
 | # | Criterion | Verdict | Evidence |
 |---|-----------|---------|----------|
 | 1 | Engineering baseline checked | ✅ | Fresh test results documented |
@@ -306,4 +322,4 @@ The video script targets ~9 minutes (within 8–10 minute requirement) and cover
 | 9 | Report contains reproducible evidence | ✅ | All commands and results documented |
 | 10 | No out-of-scope destructive action | ✅ | Stacks preserved; no deletions |
 
-**Phase 20 verdict: PARTIAL** — all locally verifiable work complete; submission pipeline blocked by team-leader actions.
+**Phase 20 final verdict: PASS (limited)** — engineering freeze complete; the human submission actions remain X-18…X-20 and are not claimed as done.

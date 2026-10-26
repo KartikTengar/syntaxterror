@@ -31,6 +31,48 @@ REPORT_FORMAT = "droidtrace.dynamic-trace/1.0"
 _KNOWN_CLASSIFICATIONS = {member.value for member in EvidenceClassification}
 
 
+def _bind_to_raw_report(finding: Finding, context: NormalizationContext) -> Finding:
+    """Point an embedded finding at the report it was just read from.
+
+    Replay builds findings before the final engine report exists, so its
+    provenance names the input trace digest.  Once the report is stored, the
+    raw-output digest is known; a finding that still named the trace would
+    send a reader to the wrong evidence.  The current normalizer version is
+    bound at the same time, which is what makes re-normalization meaningful.
+    """
+    provenance = finding.provenance.model_copy(
+        update={
+            "normalizer_version": context.normalizer_version,
+            "raw_output_format": (
+                context.raw_output_format or finding.provenance.raw_output_format
+            ),
+        }
+    )
+    if context.raw_output_sha256:
+        provenance = provenance.model_copy(
+            update={
+                "raw_output_sha256": context.raw_output_sha256,
+                "raw_output_object_id": context.raw_output_object_id,
+            }
+        )
+    evidence = tuple(
+        ref.model_copy(
+            update={
+                "raw_output_object_id": (ref.raw_output_object_id or context.raw_output_object_id),
+                "raw_output_sha256": (ref.raw_output_sha256 or context.raw_output_sha256),
+            }
+        )
+        for ref in finding.evidence
+    )
+    return finding.model_copy(
+        update={
+            "normalizer_version": context.normalizer_version,
+            "provenance": provenance,
+            "evidence": evidence,
+        }
+    )
+
+
 def normalize(raw: bytes, context: NormalizationContext) -> NormalizedResult:
     """Turn a dynamic-trace report into normalized findings."""
     document = parse_json_report(raw)
@@ -67,7 +109,7 @@ def normalize(raw: bytes, context: NormalizationContext) -> NormalizedResult:
             )
             continue
 
-        result.findings.append(finding)
+        result.findings.append(_bind_to_raw_report(finding, context))
 
     coverage = document.get("coverage")
     if isinstance(coverage, dict):

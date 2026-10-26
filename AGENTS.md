@@ -118,18 +118,20 @@ This file contains immutable instructions for OpenCode agents working on the Dro
 - Follow dependency order per `README.md` phase index.
 - **Never skip prerequisites**.
 - **One phase at a time**: Complete and verify before next phase.
-- **Current status (2026-10-26)**: Phases 05, 13 and 14 are COMPLETE. Phase 13
-  closed PASS with a live local Ollama run and an 8/8 human review (6/7 checker
-  agreement, one disclosed mismatch). Phase 14 closed PASS with live
-  MalwareBazaar/URLhaus evidence after an explicit owner waiver of the Phase 13
-  sequencing dependency for that phase only. Phases 06 and 07 are PARTIAL
-  (adapters exist in-process but are not integrated and have no normalizers).
-  Phases 15–17 are PARTIAL for their own evidence gaps. Phase 15's technical
-  gates are green and its Phase 13/14 predecessor gate is satisfied; its own
-  closure decision remains separate. See
+- **Current status (2026-10-26 final freeze)**: Phases 00, 01–07 and 09–20 are
+  PASS or PASS (limited). Phase 13 closed PASS with a live local Ollama run and
+  an 8/8 human review (6/7 checker agreement, one disclosed mismatch). Phase 14
+  closed PASS with live MalwareBazaar/URLhaus evidence after an explicit owner
+  waiver of the Phase 13 sequencing dependency for that phase only. Phases 06
+  and 07 are PASS (limited): supervised runners, normalizers, integrated
+  registries and live jobs exist. Phases 15–20 close PASS (limited) under the
+  owner-accepted external exceptions X-01…X-20 in
+  `docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`. **Phase 08 remains PARTIAL**:
+  its live ADB/Frida capture was not executed, and the project rule forbids
+  marking it green on synthetic/replay evidence alone. See
   `docs/reports/PHASE-13-REPORT.md` §12,
-  `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` and
-  `docs/reports/PHASE-14-REPORT.md`.
+  `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` (final-freeze addendum) and
+  `docs/reports/PHASE-08-REPORT.md`.
 
 ---
 

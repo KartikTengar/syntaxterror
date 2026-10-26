@@ -525,4 +525,4 @@ report's evidence or its waiver record.
 5. **Backup storage policy:** decide how long pre-deletion backup bundles are retained and how they are purged; tombstone refusal prevents restore but does not erase those bytes.
 6. **Future work:** general STIX/MISP import, snapshot signatures, per-case YARA packs, a scheduled retention runner and a browser E2E pass remain out of scope for this phase.
 
-**Next dependency.** Phase 15 (security validation/benchmarking) was implemented and rehearsed locally with its status recorded as PARTIAL in `docs/reports/PHASE-15-REPORT.md`. Phase 13 and Phase 14 both closed PASS on 2026-10-26, so Phase 15's predecessor gate is satisfied; its own closure decision remains separate. Phase 16/17 and later work remain governed by the project phase-order rule.
+**Next dependency.** Phase 15 (security validation/benchmarking) later closed **PASS (limited)** on 2026-10-26 under X-03…X-05. Phase 13 and Phase 14 both closed PASS, so Phase 15's predecessor gate was satisfied; its own closure decision was recorded separately. Phases 16–20 subsequently closed PASS (limited) under X-06…X-20.

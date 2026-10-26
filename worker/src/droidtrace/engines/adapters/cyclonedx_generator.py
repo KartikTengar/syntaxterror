@@ -1,41 +1,38 @@
-"""CycloneDX SBOM generator (Phase 06).
+"""CycloneDX SBOM generation from the two-tier SCA result (Phase 06).
 
-Generates validated CycloneDX 1.4 SBOMs from DroidTrace's two-tier SCA
-component identification.  Component discovery comes from the SCA adapter's
-Tier A (build-provenance) and Tier B (APK-inferred) outputs.
+The SBOM is built from the component inventory the SCA engine already
+produced: Tier A (build-provenance metadata) and Tier B (library families
+inferred from DEX namespaces). It never invents a version. A component whose
+version is not present in the evidence is emitted without a ``version`` and
+with a ``droidtrace:version_state=version_unknown`` property, so a consumer
+cannot mistake the absence for a resolved dependency.
 
-Never invents a placeholder version that looks real.  Unknown versions are
-recorded as ``version`` = ``null`` and annotated as ``version_unknown``
-confidence.
+The emitted document follows the CycloneDX 1.4 object shape for the fields it
+uses (``bomFormat``, ``specVersion``, ``serialNumber``, ``version``,
+``metadata`` and ``components``). It is a bounded inventory, not a full
+build SBOM: the worker sees the APK, not the build's lockfiles.
 
 References:
 - https://cyclonedx.org/specification/overview/
-- https://github.com/CycloneDX/cyclonedx-python-lib
+- https://github.com/CycloneDX/specification/tree/master/schema
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import uuid
+from datetime import datetime
 from typing import Any
 
-# CycloneDX 1.4 specification constants
 _CDX_SPEC_VERSION = "1.4"
 _CDX_BOM_FORMAT = "CycloneDX"
-_VALID_COMPONENT_TYPES = {
-    "library",
-    "container",
-    "container-layer",
-    "os",
-    "application",
-    "tool",
-    "framework",
-    "device",
-    "service",
-    "library-group",
-}
 
-# PURL schemes supported by CycloneDX 1.4
+#: The component types this inventory can legitimately emit.
+_VALID_COMPONENT_TYPES = {"library", "framework"}
+
+#: PURL schemes supported by CycloneDX 1.4 (kept for the PURL helper).
 _SUPPORTED_PURL_SCHEMES = {
     "maven",
     "npm",
@@ -55,210 +52,186 @@ _SUPPORTED_PURL_SCHEMES = {
 }
 
 
-def _purl(group: str | None, name: str | None, version: str | None, scheme: str) -> str | None:
-    """Construct a Package URL (PURL) following the CycloneDX convention.
+def _purl(
+    group: str | None,
+    name: str | None,
+    version: str | None,
+    scheme: str = "maven",
+) -> str | None:
+    """Build a Package URL, omitting the version when it is unknown.
 
-    The format is: ``scheme:artifact@version`` where *artifact* may include
-    the group path (e.g. ``maven:group/artifact@version``).
-
-    Returns ``None`` if the required fields are not available.
+    A missing version is not rendered as ``@unknown``: that would look like a
+    resolved coordinate. The qualifier-free PURL is the honest form.
     """
-    if not group or not name:
+    if not name or scheme not in _SUPPORTED_PURL_SCHEMES:
         return None
-    ver = version if version else "unknown"
-    # Normalise the group/path: replace dots with path separators for Maven
-    artifact = f"{group}/{name}" if group else name
-    return f"{scheme}:{artifact}@{ver}"
+    # Maven groups are dot-separated namespaces; PURL uses path separators.
+    artifact = f"{group.replace('.', '/')}/{name}" if group else name
+    if version:
+        return f"pkg:{scheme}/{artifact}@{version}"
+    return f"pkg:{scheme}/{artifact}"
 
 
 def _validate_version(version: str | None) -> str | None:
-    """Ensure a version string is valid or return ``None``.
+    """Return a version string only when it is evidence, never a placeholder.
 
-    A version string must not be a plausible-looking placeholder (e.g.
-    ``99.99.99`` or ``v99.99.99``).  If *version* is ``None`` or a valid
-    semver-like string it is returned as-is; otherwise ``None`` is returned.
+    ``unknown`` is a state, not a version. Obvious placeholders such as
+    ``99.99.99`` are rejected rather than rendered as a real coordinate.
     """
     if version is None:
         return None
-    v = version.strip()
-    if not v:
+    value = version.strip()
+    if not value or value.lower() == "unknown":
         return None
-    # Reject obvious placeholder patterns
-    if re.match(r"^v?\d+\.\d+\.\d+$", v):
-        return v
-    # Accept any non-empty string that is not a placeholder;
-    # the SBOM will annotate truly unknown versions via the
-    # ``version_unknown`` confidence state in the SCA output.
-    return v if v != "unknown" else None
+    if re.match(r"^v?99\.99\.99$", value):
+        return None
+    return value
 
 
-def _serialize_component(comp: dict[str, Any]) -> dict[str, Any]:
-    """Serialize a single SCA component into a CycloneDX component object.
-
-    The SCA component must have the following keys (others are ignored):
-      - ``group`` | ``name`` | ``version`` | ``status``
-      - ``confidence`` | ``identification_method`` | ``purl`` (optional)
-      - ``_uncertain`` | ``_caveat`` (internal flags, omitted from output)
-
-    Unknown versions are presented as ``null`` in the PURL and component
-    version field — not as a guessed string.
-    """
-    group = comp.get("group", "")
-    name = comp.get("name", "")
-    version = comp.get("version")
-    identification_method = comp.get("identification_method", "unknown")
-    purl_val = comp.get("purl")
-
-    _version = _validate_version(version)
-
-    # Determine the CycloneDX component type based on the identification tier
-    # and confidence state.
-    ctype = "library"  # default
-
-    # Build the PURL — if no exact version is known, set it to null so that
-    # the output does not imply a resolved version.
-    purl_str = _purl(group, name, _version, "maven") if purl_val is None else purl_val
-
-    component: dict[str, Any] = {
-        "type": ctype,
-        "group": group or None,
-        "name": name or None,
-        "version": _version,  # null if unknown → never a guessed version
-        "purl": purl_str,
-        "metadata": [],
-    }
-
-    # Add licenses if identifiable from the evidence
-    # (SCA adapter does not currently extract licenses; we leave this empty).
-    # Add external references for the identification evidence
+def _properties(component: dict[str, Any], version: str | None) -> list[dict[str, str]]:
+    """The provenance properties carried on a component."""
+    properties: list[dict[str, str]] = [
+        {
+            "name": "droidtrace:version_state",
+            "value": "version_known" if version else "version_unknown",
+        }
+    ]
+    identification_method = component.get("identification_method")
     if identification_method:
-        component.setdefault("externalReferences", []).append(
+        properties.append(
             {
-                "type": "analysis",
-                "name": "identification-method",
-                "value": identification_method,
+                "name": "droidtrace:identification_method",
+                "value": str(identification_method),
             }
         )
+    confidence = component.get("confidence")
+    if confidence:
+        properties.append({"name": "droidtrace:confidence", "value": str(confidence)})
+    return properties
 
-    # Annotate uncertainty through extensions only if the format supports it;
-    # CycloneDX 1.4 does not define a generic 'confidence' extension, so we
-    # instead record the confidence and version state in the SBOM's metadata
-    # section (see :func:`_serialize_sbom`).
-    if comp.get("_uncertain"):
-        component.setdefault("_note", "").update(
-            {
-                "uncertain": True,
-            }
-        )
 
-    return component
+def _serialize_component(component: dict[str, Any]) -> dict[str, Any] | None:
+    """Serialize one SCA component into a CycloneDX 1.4 component object."""
+    name = component.get("name")
+    if not isinstance(name, str) or not name:
+        return None
+    group = component.get("group")
+    group = group if isinstance(group, str) and group else None
+    version = _validate_version(
+        component.get("version") if isinstance(component.get("version"), str) else None
+    )
+
+    # The SCA report's PURL may carry the literal "@unknown" placeholder from
+    # an earlier representation; recompute rather than pass it through.
+    purl_value = component.get("purl")
+    if not isinstance(purl_value, str) or "@unknown" in purl_value:
+        purl_value = _purl(group, name, version, "maven") or ""
+
+    confidence = component.get("confidence")
+    component_type = (
+        "framework"
+        if isinstance(confidence, str) and "framework" in confidence.lower()
+        else "library"
+    )
+    if component_type not in _VALID_COMPONENT_TYPES:
+        component_type = "library"
+
+    serialized: dict[str, Any] = {"type": component_type, "name": name}
+    if group:
+        serialized["group"] = group
+    if version:
+        serialized["version"] = version
+    if purl_value:
+        serialized["purl"] = purl_value
+    serialized["properties"] = _properties(component, version)
+    return serialized
 
 
 def _serialize_sbom(
-    tier_a: dict[str, Any], tier_b: dict[str, Any], generator_version: str = "droidtrace-sca/1.0"
+    tier_a: dict[str, Any],
+    tier_b: dict[str, Any],
+    generator_version: str = "droidtrace-sca/1.0",
+    *,
+    generated_at: datetime | None = None,
 ) -> dict[str, Any]:
-    """Produce a complete CycloneDX 1.4 SBOM dict from Tier A and Tier B data.
+    """Produce a CycloneDX 1.4-shaped SBOM from Tier A and Tier B results.
 
-    The resulting dict can be serialized with ``json.dumps(..., indent=2)``
-    and validated against the CycloneDX 1.4 JSON Schema.
-
-    Structure:
-    - ``bomFormat``: always ``"CycloneDX"``
-    - ``specVersion``: always ``"1.4"``
-    - ``serialNumber``: deterministic UUID v5 based on input evidence
-    - ``group``: organization/analyst identifier
-    - ``components``: Tier A (exact) + Tier B (confident) components
-    - ``metadata``: generator version, serial, time
+    Only components with a confident identification are included. Tier A
+    components are build-provenance evidence; Tier B components are APK-
+    inferred families and normally carry no version.
     """
-    import hashlib
+    components: list[dict[str, Any]] = []
+    for source in (tier_a, tier_b):
+        entries = source.get("components")
+        if not isinstance(entries, list):
+            continue
+        for component in entries:
+            if not isinstance(component, dict):
+                continue
+            confidence = component.get("confidence")
+            if confidence not in ("identified_exact", "identified_likely"):
+                continue
+            serialized = _serialize_component(component)
+            if serialized is not None:
+                components.append(serialized)
 
-    # --- Assemble the component list ---
-    # Tier A: only exact-confidence components (identified_exact or identified_likely)
-    exact_components: list[dict[str, Any]] = []
-    for comp in tier_a.get("components", []):
-        confidence = comp.get("confidence", "")
-        version = comp.get("version")
-        if confidence in ("identified_exact", "identified_likely") and version:
-            # Deep copy, removing internal flags
-            c = {k: v for k, v in comp.items() if not k.startswith("_")}
-            exact_components.append(c)
-
-    # Tier B: only confident identifications
-    confident_components: list[dict[str, Any]] = []
-    for ident in tier_b.get("components", []):
-        confidence = ident.get("confidence", "")
-        if confidence in ("identified_exact", "identified_likely"):
-            # Deep copy, removing internal flags
-            c = {k: v for k, v in ident.items() if not k.startswith("_")}
-            confident_components.append(c)
-
-    all_components = exact_components + confident_components
-
-    # --- Determine serial number ---
-    # Use a hash of the input evidence for determinism
     evidence_hash = hashlib.sha256(
         json.dumps(
-            {
-                "tier_a": tier_a,
-                "tier_b": tier_b,
-            },
+            {"tier_a": tier_a, "tier_b": tier_b},
             sort_keys=True,
+            default=str,
         ).encode("utf-8")
     ).hexdigest()
-    serial_number = f"droidtrace-{evidence_hash[:12]}"
+    serial_number = f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, f'droidtrace-sca:{evidence_hash}')}"
 
-    # --- Build the SBOM ---
-    sbom: dict[str, Any] = {
+    unknown_versions = sum(1 for component in components if "version" not in component)
+    metadata: dict[str, Any] = {
+        "tools": [
+            {
+                "vendor": "droidtrace",
+                "name": "droidtrace-sca",
+                "version": generator_version,
+            }
+        ],
+        "properties": [
+            {
+                "name": "droidtrace:tier_a_count",
+                "value": str(len(tier_a.get("components", []))),
+            },
+            {
+                "name": "droidtrace:tier_b_count",
+                "value": str(len(tier_b.get("components", []))),
+            },
+            {
+                "name": "droidtrace:unknown_version_count",
+                "value": str(unknown_versions),
+            },
+        ],
+    }
+    if generated_at is not None:
+        metadata["timestamp"] = generated_at.isoformat().replace("+00:00", "Z")
+
+    return {
         "bomFormat": _CDX_BOM_FORMAT,
         "specVersion": _CDX_SPEC_VERSION,
         "serialNumber": serial_number,
-        "group": "droidtrace",
-        "components": all_components,
+        "version": 1,
+        "metadata": metadata,
+        "components": components,
     }
-
-    # --- Generator metadata ---
-    sbom["metadata"] = [
-        {
-            "type": "tool",
-            "vendor": "droidtrace",
-            "name": "droidtrace-static-sca",
-            "version": generator_version,
-        },
-        {
-            "type": "snapshotInformation",
-            "snapshotId": serial_number,
-            "timestamp": __import__("datetime").datetime.utcnow().isoformat() + "Z",
-            "snapshotComplete": True,
-        },
-    ]
-
-    # --- Version summary in metadata ---
-    # Report how many components had unknown versions
-    unknown_versions = sum(1 for c in all_components if c.get("version") is None)
-    sbom["metadata"][0]["annotations"] = {
-        "unknown-component-count": unknown_versions,
-        "tier-a-count": len(tier_a.get("components", [])),
-        "tier-b-count": len(tier_b.get("components", [])),
-    }
-
-    return sbom
 
 
 def generate_sbom_from_sca(
-    tier_a: dict[str, Any], tier_b: dict[str, Any], generator_version: str = "droidtrace-sca/1.0"
+    tier_a: dict[str, Any],
+    tier_b: dict[str, Any],
+    generator_version: str = "droidtrace-sca/1.0",
+    *,
+    generated_at: datetime | None = None,
 ) -> dict[str, Any]:
-    """High-level generator: produce a CycloneDX 1.4 SBOM from SCA results.
-
-    Returns a dict that can be serialized to JSON and validated against the
-    CycloneDX 1.4 schema.  The SBOM annotates unknown versions as ``null``
-    and documents the identification tier and confidence through the metadata
-    section — no guessed versions are ever presented.
-    """
-    sbom = _serialize_sbom(tier_a, tier_b, generator_version)
-    return sbom
+    """High-level generator used by the SCA runner and tests."""
+    return _serialize_sbom(tier_a, tier_b, generator_version, generated_at=generated_at)
 
 
-# Provide a convenience for the SCA adapter integration
 def sbom_to_json(sbom: dict[str, Any], indent: int = 2) -> str:
     """Serialize a CycloneDX SBOM dict to a JSON string."""
     return json.dumps(sbom, indent=indent, sort_keys=False)

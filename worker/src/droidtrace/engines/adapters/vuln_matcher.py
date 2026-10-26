@@ -173,6 +173,17 @@ def _version_satisfies(version: str, range_str: str | None) -> bool:
     return _compare_versions(version, rang, "==")
 
 
+def _is_comparable_version(version: str) -> bool:
+    """Whether *version* is a numeric version this matcher can compare.
+
+    ``unknown`` is a real state in the SCA report, not a version. Comparing
+    it numerically raised ``ValueError`` and failed the whole scan.
+    """
+    if not version:
+        return False
+    return version.lstrip("v").split(".", 1)[0].isdigit()
+
+
 def _compare_versions(v1: str, v2: str, op: str) -> bool:
     """Compare two version strings using the given operator."""
 
@@ -255,6 +266,18 @@ class VulnerabilityMatcher:
             if adv_name and adv_name != pkg_name.lower():
                 # Package name mismatch — skip
                 continue
+
+            # An unknown version cannot satisfy a recorded range, and it must
+            # never be compared as if it were a number. The advisory stays a
+            # candidate that names the package; the version stays unknown.
+            if not _is_comparable_version(pkg_version):
+                return {
+                    "state": "version_unknown",
+                    "advisory_id": advisory_id,
+                    "_snapshot_id": advisory_id,
+                    "_snapshot_timestamp": advisory.get("modified"),
+                    "_snapshot_source": None,
+                }
 
             # Version range check
             version_range = advisory.get("range")

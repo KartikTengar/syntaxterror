@@ -119,7 +119,11 @@ class Settings(BaseSettings):
     #: engine run records the version that was actually requested rather
     #: than a guess made by the client.
     ANALYSIS_ENGINE_CATALOGUE: str = (
-        "harness=1.0.0,androguard=3.3.5,apkid=2.1.3,quark=26.10.1,yara=3.11.0"
+        "harness=1.0.0,androguard=3.3.5,apkid=2.1.3,quark=26.10.1,yara=3.11.0,"
+        "certificates=1.0.0,sca=1.0.0,zip_inventory=1.0.0,"
+        "nested_artifacts=1.0.0,entropy_analysis=1.0.0,"
+        "packer_signals=1.0.0,elf_jni=1.0.0,droidtrace-static=1.0.0,"
+        "dynamic-trace=1.0.0"
     )
 
     #: The roles of each API key, as ``name=role[,role…]`` entries.
@@ -319,7 +323,8 @@ class Settings(BaseSettings):
     # `unsupported_capability` rather than pretending to have analysed anything.
     ANALYSIS_ENGINES: str = (
         "harness,androguard,apkid,quark,yara,certificates,sca,evasion,"
-        "droidtrace-static,dynamic-trace"
+        "droidtrace-static,dynamic-trace,zip_inventory,nested_artifacts,"
+        "entropy_analysis,packer_signals,elf_jni"
     )
 
     # Shared secret for the internal worker interface. The interface is

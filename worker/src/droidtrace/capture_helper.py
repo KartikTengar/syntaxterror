@@ -180,14 +180,28 @@ def capture_bounded_logcat(
     timeout_seconds: int | None = None,
     max_lines: int = 10_000,
     filter_expression: str | None = None,
+    package_name: str | None = None,
 ) -> dict[str, Any]:
     """Perform a bounded logcat collection from an ADB device.
 
     Returns a dict with the collected log output, metadata, and outcome.
-    The observation window is bounded by timeout or max_lines.
+    The observation window is bounded by timeout or max_lines.  When
+    ``package_name`` is supplied the Android PID is resolved first and used
+    to scope the collection to that process; without it, logcat is filtered
+    only by ``filter_expression`` (if any).
     """
-    # Build the adb logcat command
-    cmd = ["adb", "-s", device_id, "logcat", "-v", "time", "--pid", "-"]
+    # Build the adb logcat command.  The previous implementation passed the
+    # literal string "-" as a PID, which logcat rejects on every device.
+    cmd = ["adb", "-s", device_id, "logcat", "-v", "time"]
+    if package_name:
+        pid_result = subprocess.run(
+            ["adb", "-s", device_id, "shell", "pidof", package_name],
+            capture_output=True,
+            text=True,
+        )
+        pid = pid_result.stdout.strip().split()[0] if pid_result.stdout.strip() else None
+        if pid:
+            cmd.extend(["--pid", pid])
     if filter_expression:
         cmd.extend(["-s", filter_expression])
 
@@ -226,14 +240,19 @@ def capture_bounded_logcat(
 def capture_screenshot(device_id: str, filename: str | None = None) -> dict[str, Any]:
     """Capture a screenshot from an ADB device.
 
-    Returns a dict with the screenshot file path and metadata.
+    Returns a dict with the screenshot file path and metadata.  ``filename``
+    is the host-side path; the device-side file always uses its basename, so
+    an absolute host path is kept on the host instead of being pasted under
+    ``/sdcard``.
     """
     if filename is None:
         filename = f"screenshot_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.png"
+    host_path = Path(filename)
+    device_name = host_path.name
 
     # Pull screenshot from device
     pull_result = subprocess.run(
-        ["adb", "-s", device_id, "shell", "screencap", "-p", f"/sdcard/{filename}"],
+        ["adb", "-s", device_id, "shell", "screencap", "-p", f"/sdcard/{device_name}"],
         capture_output=True,
         text=True,
     )
@@ -248,7 +267,7 @@ def capture_screenshot(device_id: str, filename: str | None = None) -> dict[str,
 
     # Pull the file to the host
     pull_result = subprocess.run(
-        ["adb", "-s", device_id, "pull", f"/sdcard/{filename}", filename],
+        ["adb", "-s", device_id, "pull", f"/sdcard/{device_name}", str(host_path)],
         capture_output=True,
         text=True,
     )
@@ -263,21 +282,18 @@ def capture_screenshot(device_id: str, filename: str | None = None) -> dict[str,
 
     # Compute SHA-256 of the screenshot
     try:
-        with open(filename, "rb") as f:
+        with open(host_path, "rb") as f:
             sha256 = hashlib.sha256(f.read()).hexdigest()
-        size_bytes = os.path.getsize(filename)
+        size_bytes = os.path.getsize(host_path)
     except OSError:
         sha256 = None
         size_bytes = None
 
-    # Clean up the local copy
-    try:
-        os.unlink(filename)
-    except OSError:
-        pass
-
+    # The screenshot is evidence: keep the host-side copy and return its path.
+    # The caller owns cleanup; deleting it here made the returned path always
+    # None and silently discarded the artefact.
     return {
-        "screenshot_path": filename if os.path.exists(filename) else None,
+        "screenshot_path": str(host_path) if host_path.exists() else None,
         "screenshot_sha256": sha256,
         "screenshot_size_bytes": size_bytes,
         "captured_at": datetime.now(UTC).isoformat(),
@@ -301,10 +317,20 @@ def verify_frida_compatibility(
 
     Returns a dict with compatibility status and any limitations.
     """
-    # Check Frida client availability
-    client_available, client_version = check_tool_availability("frida", frida_client_version)
-    # Check Frida server availability
-    server_available, server_version = check_tool_availability("frida-server", frida_server_version)
+    # Check Frida client availability.  When the caller already obtained the
+    # version from the running tool (for example via ``adb shell
+    # frida-server --version``), trust that observation instead of requiring a
+    # host-side ``frida-server`` executable: frida-server runs on the device.
+    client_version: str | None
+    server_version: str | None
+    if frida_client_version:
+        client_available, client_version = True, frida_client_version
+    else:
+        client_available, client_version = check_tool_availability("frida", frida_client_version)
+    if frida_server_version:
+        server_available, server_version = True, frida_server_version
+    else:
+        server_available, server_version = check_tool_availability("frida-server")
 
     # Check device compatibility
     device_check = check_device_selection(device_id)

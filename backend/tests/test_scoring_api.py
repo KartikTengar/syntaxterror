@@ -183,7 +183,7 @@ async def test_the_coverage_response_names_the_modules(client, db, case):
     modules = {module["module"]: module for module in coverage["modules"]}
     assert "androguard" in modules
     assert modules["androguard"]["state"] == "succeeded"
-    assert "sca" in coverage["not_integrated_engines"]
+    assert "evasion" in coverage["not_integrated_engines"]
 
 
 async def test_the_contributions_trace_to_their_evidence(client, db, case):

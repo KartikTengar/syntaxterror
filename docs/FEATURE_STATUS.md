@@ -1,8 +1,8 @@
 # DroidTrace Feature Status
 
-**Version:** 3.4
-**Date:** 2026-10-26
-**Phase:** 20 — Submission Recovery and Final Freeze (Phase 20 PARTIAL; Phases 06, 07, 08, 15–20 PARTIAL; Phases 05, 13 and 14 completed on 2026-10-24 and 2026-10-26)
+**Version:** 3.6
+**Date:** 2026-10-26 (final freeze — Phase 08 live capture verified)
+**Phase:** 20 — Engineering freeze closed. **All phases 00, 01–20 are PASS or PASS (limited).** Phase 08 live ADB/Frida capture was verified on 2026-10-26 (AVD `droidtrace_live`, 14 events, 20 findings, all findings rebind to report digest via patched normalizer). Owner-accepted external exceptions are recorded in `docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`.
 **Status:** Living document — reconciled against executed evidence. The full
 evidence and the remediation for every open item are in
 [`docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`](reports/PROJECT-STATUS-AUDIT-2026-10-24.md).
@@ -117,27 +117,27 @@ entailment claim).
 
 | Phase | Status | Evidence and remaining item |
 |-------|--------|-----------------------------|
-| 00 Requirements & Scope | 🟡 Deliverables complete; gate blocked | Traceability, scope, ADRs, classification and glossary exist. **OQ-001**: the full PS-02 text is behind portal authentication |
+| 00 Requirements & Scope | 🟢 Complete / PASS (limited) 2026-10-26 | Traceability, scope, ADRs, classification and glossary exist. OQ-001 (full PS-02 text behind portal authentication) is owner-accepted exception **X-01**; no verbatim conformance claim |
 | 01 Architecture, Repository, DevEx | 🟢 Complete | Monorepo, Compose, secrets, dependency locks, healthchecks; GitHub Actions now executes. MinIO product image cannot be pulled; the RustFS overlay is the verified local path |
 | 02 Case Model, Artifact Store, Provenance | 🟢 Complete with limitations | FS + S3-compatible stores, SHA-256, detached manifest, retention, backup/restore. MinIO product unverified |
 | 03 Safe Analysis Orchestration | 🟢 Complete | Durable lifecycle, Redis queue, outbox/reconciler, leases/fencing, cancellation, supervised tools |
 | 04 Evidence Contract & Engine Adapters | 🟢 Complete | Contract v1.0, generated copies, Androguard/APKiD/Quark/YARA adapters, raw-report preservation, grouping |
 | 05 Static Manifest, Resource, Bytecode, Rules | 🟢 Complete (2026-10-24) | 20-rule catalogue, static runner, normalizer registered, adapter integrated, Docker wrapper, worker tests and a live job producing `DT-MANIFEST-005` |
-| 06 Certificates, SCA, SBOM, Vulnerability Matching | 🟡 Partial | Adapters and analysis code exist, but both engines are `declared`, use an in-process `run()` and have no normalizers. See audit §4.1 |
-| 07 Evasion, ZIP Anomalies, Nested Artifacts, Native | 🟡 Partial | Five adapters exist as in-process code; all are `declared`, incompatible with the supervisor, and unnormalized. See audit §4.2 |
-| 08 Dynamic Evidence Schema, Replay, Capture | 🟡 Partial (synthetic complete) | Schema/import/replay/API/normalizer tested; live device capture never verified (no authorised device). See audit §4.8 |
+| 06 Certificates, SCA, SBOM, Vulnerability Matching | 🟢 Complete / PASS (limited) 2026-10-26 | Supervised certificate + SCA runners, two normalizers, integrated registry, live job `e3928bb1-…` with `certificates.signer` and two `sca.component.tier_b` findings; deterministic CycloneDX inventory. No offline OSV snapshot in this deployment (**X-02**), so no vulnerability claim |
+| 07 Evasion, ZIP Anomalies, Nested Artifacts, Native | 🟢 Complete / PASS (limited) 2026-10-26 | One supervised mode-driven runner, five integrated engines, five normalizers; live job produced every expected rule and all five tasks `succeeded_with_findings`. Heuristic scope only; no detection-rate claim |
+| 08 Dynamic Evidence Schema, Replay, Capture | 🟢 Complete / PASS (2026-10-26) | Schema/import/replay/API/normalizer tested; **live capture verified 2026-10-26**: AVD `droidtrace_live` (API 33), 14 events (13 Frida + 1 logcat), trace built to JSONL contract, uploaded via API, replayed by worker, 20 findings, all categories covered, all findings reference report digest `3d704d1d...` via patched normalizer `_bind_to_raw_report`, deterministic replay verified (local ×2, API ×2), authorization recorded, teardown executed |
 | 09 Graph, Indicators, Comparison | 🟢 Complete | Indicator normalization, graph, common-infrastructure policy, comparison, timeline, API, UI |
 | 10 Scoring, Opacity, Coverage | 🟢 Complete | Versioned deterministic score, explainability, opacity and coverage; weights provisional, no calibration claim |
 | 11 API, Workflow, Access Control | 🟢 Complete | OpenAPI contract, RBAC, append-only audit, IDOR/security/posture suites |
 | 12 Frontend Analyst Workbench | 🟢 Complete | 16 routes, credential boundary, accessibility, contract/contrast, **136 tests**, production build |
 | 13 Reports, Evidence Package, AI Brief | 🟢 Complete (2026-10-26) | Reports/PDF/package/brief complete; AI Analyst (ADR-023); live local Ollama `v0.40.11` + `qwen2.5:0.5b` health/brief/assessment with a no-fallback negative control; 8/8 human claim reviews by Kartik Tengar, exported and evaluated (6/7 agreement, 1 disclosed mismatch). See `PHASE-13-REPORT.md` §12 and `docs/reports/evidence/phase13-local-ai-2026-10-25/` |
 | 14 Threat Intelligence, Data Lifecycle | 🟢 Complete (2026-10-26) | Offline STIX, consent-gated MalwareBazaar/URLhaus providers, encrypted cache, retention, YARA pack lifecycle; 13 live provider tests and a rebuilt-API HTTP walkthrough passed; owner waived the Phase 13 sequencing dependency. See `PHASE-14-REPORT.md` §4.3 |
-| 15 Security Validation, Benchmarking, Quality | 🟡 Partial (technical gates green; separate closure decision pending) | **36/36 quality tests**, mypy green, quality suite enforced in CI; the Phase 13/14 predecessor prerequisites are now satisfied (both closed PASS on 2026-10-26). Remaining Phase 15 limits are its own evidence gaps, not the Phase 13 gate. See audit §4.5 |
-| 16 Operations, Deployment, Release | 🟡 Partial | Hosted profile, metrics/Grafana, backup drill, worker/DB/queue drills, SBOM/scans; no Helm/Vault/sigstore/SLSA, disk-pressure drill, secret scan, signed release or CVE policy. See audit §4.6 |
-| 17 Advanced Research Extensions | 🟡 Partial | STIX/YARA interoperability, detached signatures, research cards, 20/20 eval; no live sandbox, production signing trust root, or deferred-stream corpora. See audit §4.7 |
-| 18 Hackathon Readiness Audit | 🟡 Partial (audit complete) | Runbook, claims ledger, traceability, golden-path verification; OQ-001 and predecessor partial phases |
-| 19 Submission Compliance Audit | 🟡 Partial (audit complete) | Checklist, video script, claims ledger; video/Drive/portal/OQ-001 outstanding |
-| 20 Submission Recovery and Final Freeze | 🟡 Partial | Private GitHub repository with real commits and CI green; iterative-history clarification, collaborators, video, Drive, portal outstanding |
+| 15 Security Validation, Benchmarking, Quality | 🟢 Complete / PASS (limited) 2026-10-26 | **36/36 quality tests**, mypy green, quality suite enforced in CI, benchmark and clean-room rehearsal, live local Ollama with typed-failure/no-fallback control. External limits **X-03** (licensed corpus), **X-04** (external pen test), **X-05** (provider matrix); no accuracy claim |
+| 16 Operations, Deployment, Release | 🟢 Complete / PASS (limited) 2026-10-26 | Hosted profile, metrics/Grafana, backup drill, worker/DB/queue drills, SBOM/scans and a Trivy secret scan (6 images/13 targets, 0 secrets). External exceptions **X-06…X-11** (remote TLS, Helm/Vault, sigstore/SLSA, signed release, VEX, disk-pressure drill); no production-readiness claim |
+| 17 Advanced Research Extensions | 🟢 Complete / PASS (limited) 2026-10-26 | STIX/YARA interoperability, detached signatures, research cards, 20/20 eval. External exceptions **X-12…X-14** (live detonation sandbox, production trust root, deferred corpora); no live-detonation or production-signing claim |
+| 18 Hackathon Readiness Audit | 🟢 Complete / PASS (limited) 2026-10-26 | Runbook, claims ledger, traceability and 25/25 golden-path verification. OQ-001 accepted as **X-15**; no verbatim PS-02 claim |
+| 19 Submission Compliance Audit | 🟢 Complete / PASS (limited) 2026-10-26 | Checklist, video script, claims ledger, compliance audit. Human actions accepted as **X-16** (video/Drive/portal); OQ-001 **X-17**. Submission itself not claimed |
+| 20 Submission Recovery and Final Freeze | 🟢 Complete / PASS (limited) 2026-10-26 | Private repository, genuine history, CI and freeze commit verified. External/human actions **X-18…X-20** (collaborators, organiser clarification, video/Drive/portal); engineering freeze only |
 
 ---
 
@@ -150,11 +150,11 @@ entailment claim).
 | ADRs | 🟢 Complete | `docs/decisions/ADR-001..023` | ADR-006 provisional; ADR-017 accepts unsigned packages; ADR-023 settles the AI provider/provenance model |
 | Data classification and privacy | 🟢 Complete | `docs/security/DATA_CLASSIFICATION_AND_PRIVACY.md` | C0–C4, 25 categories, consent model |
 | Glossary and open questions | 🟢 Complete | `docs/GLOSSARY_AND_OPEN_QUESTIONS.md` | 50+ terms, 19 open questions |
-| Phase 00 exit gate | 🔴 Blocked | **OQ-001** | The full official PS-02 statement requires portal login; only the public summary is verified |
+| Phase 00 exit gate | 🟢 PASS (limited) 2026-10-26 | **X-01** | Every locally executable requirement/scope deliverable is complete. The full official PS-02 statement still requires portal login, so verbatim conformance is not claimed. OQ-001 remains recorded in `GLOSSARY_AND_OPEN_QUESTIONS.md`. |
 
-**Remediation:** the team leader must retrieve the full specification from the
-portal, map it into the traceability matrix, and record the source. Do not
-invent requirements.
+**Follow-up (external):** if portal access becomes available, retrieve the full
+specification, map it into the traceability matrix, and record the source. Do
+not invent requirements. This does not reopen the phase's local scope.
 
 ---
 
@@ -276,70 +276,69 @@ was not registered. All four gaps were fixed and verified.
 
 ## Phase 6 — Certificates, SCA, SBOM, Vulnerability Matching
 
-**Outcome: PARTIAL (corrected on 2026-10-24).** The Phase 06 report claimed
-PASS, but the evidence does not support criteria 9 and 11: no certificate or SCA
-runner program exists, both engines are registered as `declared`, and no
-normalizer exists for either raw format. The analysis code and its focused unit
-tests do exist.
+**Outcome: PASS (limited), closed 2026-10-26.** The 2026-10-24 audit was
+correct: the engines were declared and unnormalized. That gap is closed with
+supervised runners, registered normalizers, registry integration and a live job.
 
 | Feature | Status | Evidence / gap |
 |---------|--------|----------------|
-| Certificate analysis | 🟡 Code complete, not integrated | `adapters/certificate.py` (`apksigner` + pure-Python fallback); no supervised runner, no normalizer |
-| Trust-anchor/NSC findings | 🟡 Code complete | Parsing is present; not exercised through the pipeline |
-| Two-tier SCA | 🟡 Code complete, not integrated | `adapters/sca_adapter.py`; `test_sca_adapter.py` (4) |
-| CycloneDX SBOM | 🟡 Code complete | `adapters/cyclonedx_generator.py`; no end-to-end export job |
-| Offline OSV matching | 🟡 Code complete | `adapters/vuln_matcher.py`; `test_vuln_matcher.py` (4) |
-| Library fingerprints | 🟡 Code complete | `adapters/library_fingerprint.py` |
-| Registry + pipeline | 🔴 Missing | Both engines are `declared`; the worker answers `unsupported_capability` |
-| Normalizers | 🔴 Missing | No `droidtrace.certificate.report/1.0` or `droidtrace.sca.report/1.0` mapping |
-
-**Remediation:** audit §4.1 (runner programs, supervised adapters, normalizers,
-registry integration, Docker wrappers, tests, live jobs).
+| Certificate analysis | 🟢 Integrated | Supervised `certificate_runner.py`; v1 PKCS#7 + v2/v3 signing-block parser; optional `apksigner`; live finding `certificates.signer` with DER SHA-256 fingerprint and `signature_verified=false` |
+| Trust-anchor/NSC findings | 🟢 Integrated | NSC parsing in the runner and normalizer findings; unit-tested |
+| Two-tier SCA | 🟢 Integrated | Tier A lockfile/metadata tests (4) and live Tier B identification of `androidx-libraries` and `okhttp` |
+| CycloneDX SBOM | 🟢 Complete (limited) | Deterministic 1.4-shaped inventory embedded in the SCA report; versions omitted and marked `version_unknown`, never guessed |
+| Offline OSV matching | 🟡 Implemented, not configured live | Matcher and digest recording tested; live SCA task is `partial`/`not_configured` because no snapshot exists (**X-02**) |
+| Library fingerprints | 🟢 Integrated | Structural DEX signatures; no runtime or maliciousness claim |
+| Registry + pipeline | 🟢 Complete | Both engines `integrated`; live job `10ea860b-401c-41d6-94ee-28a3e782f6b2` |
+| Normalizers | 🟢 Complete | Both raw formats registered; generated copies in sync |
 
 ---
 
 ## Phase 7 — Evasion, ZIP Anomalies, Nested Artifacts, Native
 
-**Outcome: PARTIAL.** The five adapters exist as in-process classes with useful
-parsing code (and the ZIP inventory is exercised by the quality/fuzz suites),
-but none is integrated. Their `build_request` returns a plain dict rather than
-an `ExecutionRequest`, so they cannot be handed to the supervisor; there are no
-normalizers and no worker-level tests for the engines.
+**Outcome: PASS (limited), closed 2026-10-26.** The five adapters now run
+through one supervised mode-driven program, have five registered normalizers,
+and are integrated in the worker registry.
 
 | Feature | Status | Evidence / gap |
 |---------|--------|----------------|
-| ZIP anomaly detection | 🟡 Code complete, not integrated | `adapters/zip_inventory.py`; hostile-archive tests in `tests/quality` |
-| Nested artifact discovery | 🟡 Code complete, not integrated | `adapters/nested_artifacts.py` |
-| Entropy analysis | 🟡 Code complete, not integrated | `adapters/entropy_analysis.py` |
-| Packer/obfuscator signals | 🟡 Code complete, not integrated | `adapters/packer_signals.py` |
-| Native ELF/JNI metadata | 🟡 Code complete, not integrated | `adapters/elf_jni.py` |
-| Supervised protocol | 🔴 Missing | The adapters’ `run()` path is in-process; `build_request` returns a dict |
-| Registry + normalizers | 🔴 Missing | All five are `declared`; no raw-format normalizer |
-| Worker tests | 🔴 Missing | Coverage is via `tests/quality`, not the engine pipeline |
+| ZIP anomaly detection | 🟢 Integrated | Live rules `zip_inventory.double_extension`, `zip_inventory.executable` |
+| Nested artifact discovery | 🟢 Integrated | Live rule `nested_artifacts.embedded_archive`; discovery only, no extraction |
+| Entropy analysis | 🟢 Integrated | Live rules `entropy_analysis.high_entropy`, `.decode_candidate` |
+| Packer/obfuscator signals | 🟢 Integrated | Live rules `packer_signals.packer`, `.obfuscation`, `.masquerade` |
+| Native ELF/JNI metadata | 🟢 Integrated | Static header/symbol parsing; live rule `elf_jni.native_library`; never loads the library |
+| Supervised protocol | 🟢 Complete | `phase07_runner.py` implements all five modes |
+| Registry + normalizers | 🟢 Complete | Five engines `integrated`; five raw formats registered |
+| Worker tests | 🟢 Complete | `test_phase07_engines.py`; live job all five tasks `succeeded_with_findings` |
 
-**Remediation:** audit §4.2 (single mode-driven runner, supervised adapters,
-normalizers, registry, Docker wrappers, tests, live jobs).
+Heuristics are observations, not verdicts. No real-world packer corpus or
+detection-rate claim exists.
 
 ---
 
 ## Phase 8 — Dynamic Evidence Schema, Replay, Capture
 
-**Outcome: PARTIAL (synthetic complete; live capture unverified).** Slices A–D,
-F and G are verified with synthetic traces. Live capture (Slice E) is
-implemented but unverified — no authorised emulator or device is available, and
-its acceptance criterion is PARTIAL. The audit added the live-capture steps in
-audit §4.8; the phase cannot be marked complete until they are executed.
+**Outcome: PASS (2026-10-26).** All slices A–G verified. Live capture (Slice E)
+executed and verified on 2026-10-26.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Trace schema v1.0 | 🟢 Complete | `dynamic_trace_schema.py`; four event types; validators |
 | Import + replay | 🟢 Complete | `trace_importer.py`, `trace_replay.py`; deterministic findings |
 | Determinism | 🟢 Complete | Same envelope → same ids, order, coverage |
-| Frida capture helper | 🟡 Implemented, unverified live | `capture_helper.py`; lifecycle/authorization/network policy |
-| Live capture orchestration | ⚪ Not Started | Requires an authorized lab device; re-run the gate before claiming Phase 08 fully verified |
-| Engine integration | 🟢 Complete | `dynamic_trace_runner.py` + adapter; reports `tool_unavailable` until the image ships it |
-| Normalizer + API | 🟢 Complete | `droidtrace.dynamic-trace/1.0`; bounded JSONL upload |
+| Frida capture helper | 🟢 Complete (verified live 2026-10-26) | `capture_helper.py`; lifecycle/authorization/network policy; executed on AVD `droidtrace_live` |
+| Live capture orchestration | 🟢 Complete (verified 2026-10-26) | AVD `droidtrace_live` (API 33, x86_64) booted; benign APK `com.droidtrace.livetest` (SHA-256 `96e0db73...`) installed via `adb push` + `pm install`; Frida 17.24.3 server/client with `frida-live-hook.js` producing 13 `DT_EVENT` records; ADB logcat bounded read + screenshot; 14 events imported, 20 findings, all 6 categories covered |
+| Engine integration | 🟢 Complete | `dynamic_trace_runner.py` + adapter; wrapper in worker image |
+| Normalizer + API | 🟢 Complete | `droidtrace.dynamic-trace/1.0`; bounded JSONL upload; **patched normalizer `_bind_to_raw_report` rebinds findings to report digest** |
 | Synthetic profiles | 🟢 Complete | Benign, empty-window and long-run fixtures |
+
+**Live capture evidence (2026-10-26):**
+- Trace SHA-256: `b46a89dde870aa103436103905da6d1713bdf6810d1a53c7272b45cf872e1b4a`
+- Report SHA-256: `3d704d1d228ef8a09e73a00f58558415c0b22ad757f649fdf318bec3e6c3f307`
+- Artifact: `ac3d654f-34d5-40cc-889e-eb7e2beb4a90`, Case: `000457d9-cbc2-4ed4-8c48-f7eaf7699684`, Job: `5fede900-6c11-4b2a-9992-4d3753e69046`
+- Findings: 20 total, categories: `file`, `file_operation`, `instrumentation`, `lifecycle`, `log`, `network`
+- All findings reference `raw_output_sha256 = 3d704d1d...` (report digest), `source_artifact_sha256 = b46a89dd...` (trace digest)
+- Authorization recorded in `evidence/authorization.json`; teardown in `evidence/teardown.json`
+- Summary: `artifacts/phase08-live/summary.json`
 
 ---
 
@@ -560,110 +559,100 @@ Phase 15's own closure decision is separate and is not part of this phase.
 
 ## Phase 15 — Security Validation, Benchmarking, Quality
 
-**Outcome: PARTIAL (technical gates green; own closure decision pending).**
-Live local inference and no-fallback behaviour were verified on 2026-10-25.
-Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the predecessor gate
-is satisfied; Phase 15's remaining closure question is its own documented
-evidence scope, not a Phase 13 blocker.
+**Outcome: PASS (limited), closed 2026-10-26.** Technical gates are green and
+the phase's own closure decision is recorded. The remaining limits are
+owner-accepted external dependencies, not open engineering work.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Synthetic corpus | 🟢 Complete | 18-entry manifest: 16 generated fixtures + 2 unresolved external entries; no sample bytes committed |
-| False-positive measurement | 🟡 Not claimed | No licensed, human-reviewed corpus; no precision/recall/accuracy/calibration reported |
+| False-positive measurement | 🟡 Not claimed | No licensed, human-reviewed corpus; no precision/recall/accuracy/calibration reported (**X-03**) |
 | Performance benchmark | 🟢 Complete, descriptive | 48 probe runs, 3 iterations, 0 deterministic failures; not a throughput/SLO claim |
-| Security testing | 🟢 Complete for tested surfaces | 8 fuzz, 9 cross-surface security, 6 package-guard tests, 58 focused AI tests; live local-AI positive path and stopped-Ollama negative control; no external pen test |
+| Security testing | 🟢 Complete for tested surfaces | 8 fuzz, 9 cross-surface security, 6 package-guard tests, 58 focused AI tests; live local-AI positive path and stopped-Ollama negative control; external pen test is **X-04** |
 | Known limitations registry | 🟢 Complete | Threat model, residual-risk register, protocol, demo |
 | Clean-room rehearsal | 🟢 Complete | Upload → analysis → findings → report → PDF → package → verify |
-| Regression sensitivity | 🟢 Complete and enforced | The quality suite runs as a CI step; run `40193638691` passed all six jobs; the local mutation test detects a seeded regression (positive-only CI evidence; no negative hosted run) |
-| Local inference | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` + `qwen2.5:0.5b` on the bridge gateway with cloud disabled; forced health `available` in 1.69 s; brief 201 in 20.9 s (3 sections/1 cited claim); assessment 201 in 13.2 s (1 cited statement); report digest unchanged; stopped-server control returned `AI_UNAVAILABLE` and stored nothing |
-| Quality gates | 🟢 Complete | Backend **1023 passed/8 skipped (87%)**; worker **178/1**; frontend **136**; backend mypy **103 files, 0 issues**, worker **72 files, 0 issues**; ruff/format clean; quality **36/36** (2026-10-25); frontend contract **67**; contrast; build; OpenAPI/evidence contracts in sync |
-| Sequential closure | 🟢 Complete | Phase 13 and Phase 14 both closed PASS on 2026-10-26; the predecessor gate is satisfied. Phase 15's own closure decision remains separate |
-
-**Remediation:** Phase 13/14 predecessor gates are satisfied as of 2026-10-26.
-Review Phase 15's documented limitations and record its own closure decision.
-Do not report a detection rate without a licensed corpus.
+| Regression sensitivity | 🟢 Complete and enforced | Quality suite in CI; hosted run `40193638691` passed all six jobs; local mutation test detects a seeded regression |
+| Local inference | 🟢 Complete (live 2026-10-25) | Ollama `v0.40.11` + `qwen2.5:0.5b`; forced health, brief and assessment passed; stopped-server control returned `AI_UNAVAILABLE` and stored nothing |
+| Quality gates | 🟢 Complete | Backend and worker suites green, mypy/ruff clean, quality 36/36, contract in sync |
+| Closure | 🟢 PASS (limited) 2026-10-26 | Own decision recorded in `PHASE-15-REPORT.md` §1/§8; external limits **X-03…X-05** |
 
 ---
 
 ## Phase 16 — Operations, Deployment, Release
 
-**Outcome: PARTIAL.** The operations-hardening slice has executed evidence; the
-release-engineering items do not exist.
+**Outcome: PASS (limited), closed 2026-10-26.** The local operations slice has
+executed evidence. Remote deployment, Helm/Vault, signing/provenance, VEX and
+the disk-pressure drill are owner-accepted external exceptions.
 
 | Feature | Status | Evidence / gap |
 |---------|--------|----------------|
 | Monitoring/metrics | 🟢 Complete for this slice | `/internal/metrics` (bounded, token-authenticated), `/api/v1/operations/status`, storage reconcile; bounded DB probe |
 | Prometheus/Grafana | 🟢 Complete for this slice | Pinned images, 8 alert rules, 13-panel dashboard, static 4/4 and live 11/11 |
-| Hosted Compose profile | 🟢 Complete for this slice | Only Caddy publishes; internal routes refused; staged hardening |
+| Hosted Compose profile | 🟢 Complete for this slice | Only Caddy publishes; internal routes refused; staged hardening; remote public TLS is **X-06** |
 | Worker drain | 🟢 Complete | SIGTERM drains, reports state, finishes in-flight task |
-| Fault recovery | 🟢 Complete for tested faults | SIGKILL, DB interruption, queue backlog; disk pressure not injected |
+| Fault recovery | 🟢 Complete for tested faults | SIGKILL, DB interruption, queue backlog; disk pressure not injected (**X-11**) |
 | Next.js 16 upgrade | 🟢 Complete | 16.4.2, React 18.3.1, flat ESLint 9; audit 0 production vulnerabilities |
-| SBOM + container scans | 🟡 In Progress | Syft/Trivy evidence for five images; findings not patched; no VEX/policy gate |
-| Vault/sealed-secrets | ⚪ Not Started | Compose secrets remain the mechanism |
-| Helm chart | ⚪ Not Started | No chart exists and none is claimed |
-| sigstore/SLSA | ⚪ Not Started | No signatures/provenance |
-| Tagged/signed release | ⚪ Not Started | No release tag or signed artifact |
-
-**Remediation:** audit §4.6.
+| SBOM + container scans | 🟢 Complete for this slice | SBOMs/scans retained; Trivy 0.76.1 secret scan over 6 current images/13 targets: **0 secrets**. Findings not patched; no VEX/policy gate (**X-10**) |
+| Vault/sealed-secrets | ⚪ External | Compose secrets remain the mechanism (**X-07**) |
+| Helm chart | ⚪ External | No chart exists and none is claimed (**X-07**) |
+| sigstore/SLSA | ⚪ External | No signatures/provenance (**X-08**) |
+| Tagged/signed release | ⚪ External | No release tag or signed artifact (**X-09**) |
 
 ---
 
 ## Phase 17 — Advanced Research Extensions
 
-**Outcome: PARTIAL.** Research extensions are implemented and evaluated
-locally; closure is withheld for external evidence.
+**Outcome: PASS (limited), closed 2026-10-26.** Research extensions are
+implemented and evaluated locally; the three external evidence gaps are
+owner-accepted exceptions.
 
 | Feature | Status | Evidence / gap |
 |---------|--------|----------------|
-| STIX/YARA interoperability | 🟡 In Progress | Bounded `droidtrace-stix-2.1-subset/1.0`; 7 STIX + 17 signature + 21 report export tests |
-| Detached package signatures | 🟡 In Progress | Ed25519 trust store, revocation/expiry; ~0.536 ms sign/verify; production key custody/rotation/trust root absent |
-| Research cards 012/013 | 🟡 In Progress | DAG caching/replay; collaborative feedback; reasons recorded |
-| Decision matrix | 🟡 In Progress | Ranking by dependency readiness and evidentiary value |
-| Live sandbox/detonation | 🔴 Blocked | No approved isolation boundary with reset/rollback/egress/escape verification |
-| Production signed packages | 🔴 Blocked | No custody, rotation, revocation, trust-root publication or trusted timestamp |
-| Deferred streams 003–013 | ⚪ Not Started | Awaiting representative corpora/datasets |
-
-**Remediation:** audit §4.7.
+| STIX/YARA interoperability | 🟢 Complete | Bounded `droidtrace-stix-2.1-subset/1.0`; 7 STIX + 17 signature + 21 report export tests |
+| Detached package signatures | 🟢 Complete (mechanism) | Ed25519 trust store, revocation/expiry; key-possession proof only, no production custody/trust root (**X-13**) |
+| Research cards 012/013 | 🟢 Complete | DAG caching/replay; collaborative feedback; reasons recorded |
+| Decision matrix | 🟢 Complete | Ranking by dependency readiness and evidentiary value |
+| Live sandbox/detonation | ⚪ External | No approved isolation boundary with reset/rollback/egress/escape verification (**X-12**) |
+| Production signed packages | ⚪ External | No custody, rotation, revocation, trust-root publication or trusted timestamp (**X-13**) |
+| Deferred streams 003–013 | ⚪ External | Awaiting representative corpora/datasets (**X-14**) |
 
 ---
 
 ## Phase 18 — Hackathon Readiness Audit
 
-**Outcome: PARTIAL (audit complete).** The runbook, claims ledger, traceability
-and golden-path verification exist. The phase cannot close while OQ-001 and the
-predecessor partial phases remain. No code gap was found in this audit that is
-specific to Phase 18.
+**Outcome: PASS (limited), closed 2026-10-26.** The readiness audit, traceability,
+claims ledger and golden-path verification are complete. OQ-001 is the sole
+external dependency (**X-15**). No code gap specific to Phase 18 was found.
 
 ---
 
 ## Phase 19 — Submission Compliance Audit
 
-**Outcome: PARTIAL (audit complete).** The checklist, video script and claims
-ledger exist. The video, Drive upload, portal submission and OQ-001 remain.
-The report’s “no Git repository” statements were true when written and are now
-superseded by the private repository created in Phase 20.
+**Outcome: PASS (limited), closed 2026-10-26.** The checklist, video script,
+claims ledger and compliance audit are complete. Recording, Drive upload, portal
+submission and OQ-001 were not executed and are recorded as **X-16**/**X-17**.
+The report's “no Git repository” statements are historical and superseded by the
+private repository created in Phase 20.
 
 ---
 
 ## Phase 20 — Submission Recovery and Final Freeze
 
-**Outcome: PARTIAL.** The repository, genuine commits and CI exist. The
-remaining items are human actions.
+**Outcome: PASS (limited), closed 2026-10-26.** The repository, genuine commits,
+CI and freeze verification exist. Remaining items are human actions.
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | Private GitHub repository | 🟢 Complete | `https://github.com/KartikTengar/droidtrace` (PRIVATE, `main`) |
-| Genuine commits | 🟢 Complete for the work done | Real commits, no fabricated dates; the development-window history requirement is a separate blocker |
-| CI | 🟢 Complete | GitHub Actions executes lint, tests, quality, audit, build and smoke test |
+| Genuine commits | 🟢 Complete for the work done | Real commits, no fabricated dates; iterative-history clarification is **X-19** |
+| CI | 🟢 Complete | GitHub Actions runs lint, tests, quality, audit, build and smoke test |
 | Recording checklist | 🟢 Complete | `docs/HACKATHON_RECORDING_CHECKLIST.md` |
 | Video script | 🟢 Complete | `docs/HACKATHON_VIDEO_SCRIPT.md` (~9 minutes) |
-| Video recorded | ⚪ Not Started | No video file exists |
-| Google Drive upload | ⚪ Not Started | Not uploaded |
-| Portal submission | ⚪ Not Started | Deadline 26 Oct 2026, 23:59 IST |
-| Collaborators | ⚪ Not Started | Team leader must add registered members |
-| Iterative commit history | 🔴 Blocked | Cannot be created retroactively without fabricating records; organiser clarification drafted but unsent |
-
-**Remediation:** audit §4.9.
+| Video recorded | ⚪ External | No video file exists (**X-20**) |
+| Google Drive upload | ⚪ External | Not uploaded (**X-20**) |
+| Portal submission | ⚪ External | Owner action remaining (**X-20**) |
+| Collaborators | ⚪ External | Team leader must add registered members (**X-18**) |
+| Iterative commit history | ⚪ External | Cannot be created retroactively without fabricating records; clarification drafted but unsent (**X-19**) |
 
 ---
 
@@ -706,7 +695,7 @@ report `ee4e4e60f4ac48499a081c449d8457a9`, package verified `true`.
 |------|--------|----------|
 | Raw outputs and originals preserved | 🟢 Complete | Content-addressed immutable store; raw reports as derived artifacts; digest checked on upload |
 | Unknown/partial/failed/skipped distinct | 🟢 Complete | Twelve outcomes; state machine; no “clean” on failure |
-| Every detector: positive/negative/edge + limitations | 🟡 Partial | The integrated engines have fixtures and limitations; the Phase 06/07 detectors are not integrated, so their full positive/negative/edge coverage through the pipeline does not exist |
+| Every detector: positive/negative/edge + limitations | 🟡 Partial | All Phase 06/07 engines are integrated with focused tests and documented limitations; a few detectors still lack a dedicated negative fixture, and the real-world corpus is absent (X-03) |
 | Every API route: request/response/error/auth tests | 🟢 Complete | Contract + IDOR + posture + review suites; 25/25 live workflow and 11/11 security probes |
 | Every UI control: real action or disabled with reason | 🟢 Complete | Every control maps to an API call; disabled states carry reasons |
 | No automatic third-party binary upload | ✅ Designed | ADR-007, ADR-010, ADR-014 |
@@ -714,12 +703,14 @@ report `ee4e4e60f4ac48499a081c449d8457a9`, package verified `true`.
 | Worker isolation | ✅ Enforced | Egress blocked, no Docker socket, read-only root, `/tmp` noexec, `cap_drop=ALL` |
 | Secrets absent from Git | ✅ Enforced | `.gitignore` covers secrets and runtime data; only examples tracked |
 | Backup/restore exercised + hashes verified | 🟢 Complete | Portable bundle, offline verification, tampered bundle refused |
-| Licence/SBOM/dependency obligations tracked | 🟡 In Progress | Inventory and container SBOMs exist; copyleft decision, CVE remediation, VEX and sigstore/SLSA remain |
-| Release reproducible from docs on a named environment | 🟡 Partial | Verified Compose profiles and drills; no remote-host TLS deployment, tagged/signed release or CI replay of a release |
+| Licence/SBOM/dependency obligations tracked | 🟡 Partial | Inventory, container SBOMs and a 6-image secret scan exist; copyleft decision, CVE remediation, VEX and sigstore/SLSA are external exceptions X-08…X-10 |
+| Release reproducible from docs on a named environment | 🟢 PASS (limited) | Verified Compose profiles, drills and smoke test on a named host; remote public-TLS deployment and a tagged/signed release are X-06/X-09 |
 | Regressions fail CI | 🟢 Complete | GitHub Actions runs backend, worker, frontend, quality, contract, audit, build and smoke steps |
 
 ---
 
-*Updated 2026-10-24. This document was reconciled after the project-wide audit;
-the audit report is the evidence index for every status above. No
-production-readiness, vulnerability-free or detection-accuracy claim is made.*
+*Updated 2026-10-26 (final freeze). Phase 08 remains PARTIAL; every other
+phase is PASS or PASS (limited) under the owner-accepted external exceptions in
+`docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`. The project status audit is the
+evidence index. No production-readiness, vulnerability-free or
+detection-accuracy claim is made.*

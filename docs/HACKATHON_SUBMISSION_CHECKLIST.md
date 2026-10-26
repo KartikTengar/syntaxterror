@@ -143,8 +143,9 @@ make them:
 - ❌ “Vulnerability-free”, “100% detection”, “zero false positives” or any
   calibrated malware probability.
 - ❌ “Fully integrated certificate/SCA/evasion engines” — Phases 06 and 07 are
-  PARTIAL: the code exists in-process but is not wired into the supervised
-  pipeline.
+  **PASS (limited)** as of 2026-10-26: supervised runners, normalizers and live
+  jobs exist. SCA vulnerability matching remains unavailable without an OSV
+  snapshot (X-02), so no vulnerability-coverage claim is made.
 - ❌ “Live AI inference verified” as a general claim — one local model
   (`qwen2.5:0.5b` on one host) and one opt-in external NVIDIA configuration
   were verified; this is not a claim about all models/providers, production
@@ -153,8 +154,9 @@ make them:
   verified MalwareBazaar/URLhaus on 2026-10-26; schemas/terms are point-in-time
   and no full-binary transfer occurs.
 - ❌ “Production-grade sandbox/detonation” — not implemented.
-- ❌ “Phases 13 and 15–17 complete” — Phase 13 and Phase 14 closed PASS on
-  2026-10-26; Phase 15–17 remain PARTIAL for the reasons in the audit.
+- ❌ “Phases 13 and 15–17 complete without limits” — Phases 13/14 closed PASS
+  and Phases 15–17 closed **PASS (limited)** on 2026-10-26 under the external
+  exceptions X-03…X-14. Phase 08 remains PARTIAL (no live ADB/Frida capture).
 - ❌ “Daily commit history” — the repository does not contain one.
 - ❌ “MinIO path verified” — the MinIO product image is unpullable; the verified
   store is the RustFS S3-compatible fallback.

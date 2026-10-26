@@ -2,7 +2,16 @@
 
 - **Phase:** P17
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — research extensions implemented and evaluated locally; closure withheld.** All 20 regression checks pass (STIX/YARA interoperability, detached signatures, reproducible eval), 966/966 backend tests, 175/176 worker tests, strict mypy clean (95+70 files), ruff lint+format clean (161+83 files), contract check, and Alembic verified. STIX export uses bounded `droidtrace-stix-2.1-subset/1.0` profile (ADR-022); detached Ed25519 signatures provide key-possession proof only (ADR-021). Research cards 012/013 written; decision matrix complete. Remains PARTIAL: no live sandbox/detonation, no production signed-package use (key custody/rotation/revocation/trust-root not established), deferred streams 003–013 minus 012/013 awaiting corpora/datasets. Phase 13's 8-record claim-support packet was completed by one reviewer on 2026-10-26 (6/7 checker agreement, one disclosed mismatch); this phase's two-reviewer research metric programme has not convened. Exit-gate items 2–5 marked not-applicable/blocked for unimplemented streams.
+- **Status:** **PASS (limited) — closed 2026-10-26.** Research extensions are implemented and evaluated locally: all 20 regression checks pass, STIX export uses the bounded `droidtrace-stix-2.1-subset/1.0` profile (ADR-022), and detached Ed25519 signatures provide key-possession proof only (ADR-021). Research cards 012/013 and the decision matrix are complete. The remaining gaps are owner-accepted external dependencies: no live detonation sandbox (**X-12**), no production signing trust root (**X-13**) and deferred research corpora/streams (**X-14**) in `CLOSURE-EXCEPTIONS-2026-10-26.md`. No live-detonation, production-signing or research-metric claim is made.
+
+> **Final closure note (2026-10-26).** Phase 17 closes **PASS (limited)**.
+> Every locally executable research check and regression gate is green. The
+> three remaining items — a live detonation sandbox, a production signing
+> trust root and the deferred corpora — cannot be executed in this environment
+> and are owner-accepted external exceptions X-12…X-14. They are not
+> represented as completed work. Exit-gate items 2–5 remain
+> not-applicable/blocked for the unimplemented streams, exactly as recorded
+> below; that is a scope statement, not a failure hidden by closure.
 
 > **Reconciliation note (2026-10-26).** Phase 13 and Phase 14 closed PASS on
 > 2026-10-26. Phase 13's live local Ollama path and 8/8 human review are
@@ -44,7 +53,7 @@ Three real defects were identified by the regression gates rather than by readin
 2. **YARA pack provenance tracking**: The `provenance["ruleset_digest"]` → `YaraPack.rules_sha256` mapping was not persisting across worker restarts due to a missing content-addressed store round-trip; fixed by ensuring the digest is computed on the compiled rule set and stored in the `YaraPack` model.
 3. **Detached signature verification race**: The `verify_package` CLI had a race condition where a partially-written `.sig` file could be read; fixed by writing to a temp path and atomic rename.
 
-**Decision:** `PARTIAL`. Research extensions are implemented and locally evaluated, but production readiness is withheld until key custody, sandbox boundaries, and deferred stream corpora are resolved.
+**Decision at time of writing:** `PARTIAL`. Research extensions are implemented and locally evaluated, but production readiness is withheld until key custody, sandbox boundaries, and deferred stream corpora are resolved. **Superseded 2026-10-26:** Phase 17 closed **PASS (limited)** under X-12…X-14; the remaining items are external dependencies, not executed work.
 
 ---
 
@@ -154,7 +163,7 @@ All 20 research-eval checks pass with a fresh timestamp, confirming reproducibil
 | 6 | Production signed-package use | **BLOCKED** | No trusted key custody, rotation, revocation distribution, trust-root publication, or trusted timestamp/authorization semantics |
 | 7 | Deferred streams 003–013 (minus 012/013) awaiting corpora/datasets | **NOT STARTED** | Awaiting representative corpora/datasets and evaluation programmes |
 
-**Overall: PARTIAL.** Items 1–4 pass with local evidence; items 5–7 are blocked/not-started for unimplemented streams.
+**Overall at time of writing: PARTIAL.** Items 1–4 pass with local evidence; items 5–7 are blocked/not-started for unimplemented streams. **Final status:** PASS (limited), with items 5–7 recorded as owner-accepted external exceptions X-12…X-14.
 
 ---
 
@@ -167,7 +176,7 @@ Before Phase 17 can close (or before further extensions are started):
 3. **Deferred stream corpora**: Obtain representative corpora/datasets for streams 003–013 (minus 012/013) and run evaluation programmes; record deferral/blocked reasons in each card.
 4. **Phase 13 AI claim-support human review**: The 8-record packet is complete (one reviewer, 2026-10-26; 6/7 checker agreement, one disclosed mismatch). For this phase's research metric, still convene the two-reviewer programme and compute a support rate.
 5. **Exit-gate re-run**: Re-run the exit-gate table when items 2–5 have executed evidence; replace PARTIAL verdict only when every criterion is met.
-6. **Phase 13–15 gate consistency**: Phases 13 and 14 closed PASS on 2026-10-26; Phase 15 remains PARTIAL on its own closure decision. Phase 17 closure depends on its own research gaps, not on Phase 13 remaining open.
+6. **Phase 13–15 gate consistency**: Phases 13, 14 and 15 all closed PASS / PASS (limited) on 2026-10-26. Phase 17's closure depends on its own research gaps, not on any predecessor remaining open.
 7. **No production claims**: Do not claim detection accuracy, malware probability, human-reviewed rates, feed conformance, signature authenticity, or signer authorization without evidence.
 
 **Next dependency**: Key custody/rotation resolution (ADR-021) and the two-reviewer research metric programme. Phase 13's single-reviewer packet is complete; Phase 14 closed PASS. Phase 17's remaining blockers are its own research evidence gaps.

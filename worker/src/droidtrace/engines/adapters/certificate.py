@@ -1,248 +1,185 @@
 """The certificate adapter (Phase 06).
 
-Runs apksigner verify over an artifact and extracts signing-certificate evidence.
-Falls back to pure-Python APK signature-block parsing when apksigner
-is unavailable — never fabricates fields the parser cannot establish.
+The adapter runs the ``certificate_runner`` program as a supervised
+subprocess. The runner reads the v1 signature files and the APK Signing Block
+with a bounded pure-Python parser and uses ``apksigner`` when the image
+provides it. The adapter itself performs no analysis, so a parser bug cannot
+take the worker down with it.
 
 The raw report format is ``droidtrace.certificate.report/1.0``.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-import subprocess
 from pathlib import Path
-from typing import Any
 
 from droidtrace_evidence.capabilities import (
     AdapterCapabilities,
     InvocationMethod,
     InvocationSpec,
+    OutputLimits,
+    ResourceLimitsSpec,
 )
 
-from droidtrace.engines.base import EngineAdapter, RawOutput
+from droidtrace.engines.base import EngineAdapter, RawOutput, UnsupportedInputError
+from droidtrace.execution.supervisor import ExecutionRequest, ExecutionResult, ResourceLimits
 
-#: The format of the native certificate report.
+#: The format of the raw certificate report.
 REPORT_FORMAT = "droidtrace.certificate.report/1.0"
+
+#: The report file the runner writes in the scratch directory.
+REPORT_FILE_NAME = "certificate-report.json"
+
+#: The magic bytes of a ZIP archive, which is what an APK is.
+ZIP_MAGIC = b"PK\x03\x04"
 
 
 class CertificateAdapter(EngineAdapter):
-    """Runs apksigner verify and extracts signing-certificate evidence."""
+    """Runs the certificate evidence runner over an APK."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self._executable: Path | None = None
+    name = "certificates"
+    adapter_version = "1.0.0"
+
+    def __init__(self, executable: Path, *, version: str = "1.0.0") -> None:
+        self._executable = executable
+        self._version = version
 
     def capabilities(self) -> AdapterCapabilities:
         """What this adapter supports."""
         return AdapterCapabilities(
-            engine="certificate",
-            adapter_version="1.0.0",
+            engine=self.name,
+            adapter_version=self.adapter_version,
             normalizer_version="1.0.0",
+            supported_input_types=("apk",),
+            supported_operations=(
+                "certificate.signing",
+                "certificate.trust_anchors",
+                "certificate.network_security_config",
+            ),
+            unsupported_operations=(
+                "certificate.chain_validation",
+                "certificate.revocation",
+                "apk.installability",
+                "dynamic_analysis",
+            ),
             invocation=InvocationSpec(
                 method=InvocationMethod.SUBPROCESS,
-                executable="/usr/bin/apksigner",
+                executable=str(self._executable),
+                argument_template=("{input}", "--output", REPORT_FILE_NAME),
+                output_file=REPORT_FILE_NAME,
+                environment={},
+                in_process=False,
             ),
-            tool_version_discovery="external-apksigner",
-            raw_output_format="droidtrace.certificate.report/1.0",
+            tool_version_discovery=(
+                "the runner reports the version of its own parser in the report"
+            ),
+            required_configuration={},
+            external_network_required=False,
+            resource_limits=ResourceLimitsSpec(
+                timeout_seconds=300,
+                cpu_seconds=120,
+                memory_mb=1024,
+                max_output_bytes=1024 * 1024,
+            ),
+            output_limits=OutputLimits(
+                max_raw_output_bytes=8 * 1024 * 1024,
+                max_findings=256,
+                max_evidence_items=128,
+            ),
+            raw_output_format=REPORT_FORMAT,
+            raw_output_schema_version="1.0",
+            known_limitations=(
+                "The pure-Python fallback reads the certificates that are present; "
+                "it does not verify the APK signature. Signature verification is a "
+                "separate claim and is only made when a verifier actually ran.",
+                "A certificate in the signing block proves the package carries it; "
+                "it does not prove who produced or approved the package.",
+                "The network security config is read when it is present; a config "
+                "the parser cannot read is reported as a gap, never as absent.",
+            ),
         )
 
-    def _which(self, name: str) -> str | None:
-        import shutil
-
-        return shutil.which(name)
-
-    def _run_apksigner(self, apk_path: Path) -> dict[str, Any] | None:
-        """Run ``apksigner verify --output json`` and return the parsed result."""
-        executable = self._which("apksigner")
-        if not executable:
-            return None
+    def accepts(self, input_path: Path) -> bool:
+        """Android packages are ZIP archives."""
         try:
-            result = subprocess.run(
-                [executable, "verify", "--output", "json", str(apk_path)],
-                capture_output=True,
-                text=True,
-                timeout=30,
+            with input_path.open("rb") as handle:
+                return handle.read(4) == ZIP_MAGIC
+        except OSError:
+            return False
+
+    def build_request(
+        self,
+        *,
+        input_path: Path,
+        scratch: Path,
+        timeout_seconds: float,
+        limits: ResourceLimits,
+        max_output_bytes: int,
+    ) -> ExecutionRequest:
+        """The supervised execution of the certificate runner."""
+        if not self.accepts(input_path):
+            raise UnsupportedInputError(
+                "the artifact is not a ZIP archive, so it is not an Android package"
             )
-            if result.returncode != 0:
-                return None
-            parsed = json.loads(result.stdout)
-            if not isinstance(parsed, dict):
-                # apksigner emits a single JSON object; anything else is output
-                # the fallback parser should not pretend to understand.
-                return None
-            return parsed
-        except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
-            return None
-
-    # ── pure-Python ZIP parsing fallback ───────────────────────────────
-
-    @staticmethod
-    def _parse_central_directory(zip_path: Path) -> dict[str, Any]:
-        """Parse the APK's ZIP central directory to count signers and extract DER fingerprints.
-
-        Returns a dict with signer count, DER fingerprints, and trust-anchor hints.
-        """
-        raw = zip_path.read_bytes()
-        n = len(raw)
-
-        if n < 22:
-            return {"signer_count": 0, "der_fingerprints": [], "trust_anchor_hints": []}
-
-        # Find End of Central Directory Record (signature 0x06054b50)
-        eocd_offset = raw.rfind(b"\x50\x4b\x05\x06", 0, n - 22)
-        if eocd_offset < 0:
-            return {"signer_count": 0, "der_fingerprints": [], "trust_anchor_hints": []}
-
-        eocd_offset += 4  # skip signature
-        # cd_offset = struct.unpack_from("<I", raw, eocd_offset + 16)[0]
-        # cd_size = struct.unpack_from("<I", raw, eocd_offset + 20)[0]
-        # comment_len = struct.unpack_from("<H", raw, eocd_offset + 24)[0]
-
-        # Read the central directory (simplified: just count META-INF signers)
-        meta_rsa = False
-        meta_sf = False
-
-        # Parse central directory entries looking for META-INF/RSA and META-INF/SF
-        pos = eocd_offset
-        while pos < len(raw) - 22:
-            # Basic EOCD termination check
-            if pos + 22 > len(raw):
-                break
-            # Check for end-of-central-directory record signature
-            if raw[pos : pos + 4] != b"\x50\x4b\x05\x06":
-                pos += 1
-                continue
-            # This is the EOCD record; the central directory starts before it
-            break
-
-        # Scan for META-INF signing files in the ZIP
-        import zipfile as _zf
-
-        der_fingerprints: list[str] = []
-        try:
-            with _zf.ZipFile(str(zip_path), "r") as zf:
-                for name in zf.namelist():
-                    upper = name.upper()
-                    if upper.endswith(".RSA") or upper.endswith(".SF"):
-                        try:
-                            data = zf.read(name)
-                            fp = hashlib.sha256(data).hexdigest()[:16]
-                            der_fingerprints.append(fp)
-                        except Exception:
-                            pass
-        except Exception:
-            pass
-
-        signer_count = int(meta_rsa) + int(meta_sf)
-
-        return {
-            "signer_count": signer_count,
-            "der_fingerprints": der_fingerprints,
-            "trust_anchor_hints": [],
-        }
-
-    # ── main verify method ─────────────────────────────────────────────
-
-    def verify(self, apk_path: Path) -> dict[str, Any]:
-        """Run certificate analysis on an APK.
-
-        Returns a dict with signer info, trust-anchor findings, and evidence.
-        """
-        result: dict[str, Any] = {
-            "apk_path": str(apk_path),
-            "signer_count": 0,
-            "signers": [],
-            "der_fingerprints": [],
-            "trust_anchor_hints": [],
-            "nsc_analysis": None,
-            "network_security_config": None,
-            "verification": {"apksigner": False, "python_fallback": False},
-        }
-
-        # --- Step 1: Try apksigner first ---
-        apksigner_result = self._run_apksigner(apk_path)
-        if apksigner_result is not None:
-            result["verification"]["apksigner"] = True
-            # Merge whatever apksigner gives us (it may have more fields)
-            result.update(apksigner_result)
-        else:
-            result["verification"]["python_fallback"] = True
-            # Fall back to pure-Python ZIP parsing
-            zip_data = self._parse_central_directory(apk_path)
-            result.update(zip_data)
-
-        # --- Step 2: Parse Android network_security_config.xml if present ---
-        # Read NSC from the APK ZIP if apksigner wasn't available
-        if apksigner_result is None and apk_path.exists():
-            try:
-                import zipfile as _zf
-
-                with _zf.ZipFile(str(apk_path), "r") as zf:
-                    nsc_content = None
-                    for name in zf.namelist():
-                        lower = name.lower()
-                        if "network_security" in lower or "nsc" in lower:
-                            nsc_content = zf.read(name).decode("utf-8", errors="replace")
-                            break
-                    if nsc_content:
-                        result["network_security_config"] = {
-                            "trust_anchor_sources": [],
-                            "custom_trust_anchors": [],
-                            "debug_only_trust": False,
-                            "cleartext_traffic_permitted": False,
-                        }
-                        # Best-effort parsing for trust-anchor findings
-                        lc = nsc_content.lower()
-                        if "certificates" in lc:
-                            result["network_security_config"]["trust_anchor_sources"].append(
-                                "certificates"
-                            )
-                        if "custom_config" in lc or "trust-anchors" in lc:
-                            result["network_security_config"]["custom_trust_anchors"].append(
-                                "configured"
-                            )
-                        if "debug" in lc:
-                            result["network_security_config"]["debug_only_trust"] = True
-                        if "cleartext" in lc or "debuggable" in lc:
-                            result["network_security_config"]["cleartext_traffic_permitted"] = True
-            except Exception:
-                pass
-
-        # --- Step 3: Derive trust-anchor hints from parsed data ---
-        hints: list[str] = []
-
-        signer_count = result.get("signer_count", 0)
-        if signer_count > 0:
-            hints.append(f"{signer_count} signer(s) detected")
-        if result.get("der_fingerprints"):
-            hints.append(f"{len(result['der_fingerprints'])} DER fingerprint(s) captured")
-        if result.get("network_security_config"):
-            nsc = result["network_security_config"]
-            if nsc.get("custom_trust_anchors"):
-                hints.append("custom trust-anchor configuration present")
-            if nsc.get("debug_only_trust"):
-                hints.append("debug-only trust enabled")
-            if nsc.get("cleartext_traffic_permitted"):
-                hints.append("cleartext traffic permitted")
-
-        result["signers"] = []
-        result["der_fingerprints"] = result.get("der_fingerprints", [])
-        result["trust_anchor_hints"] = hints
-
-        return result
-
-    # ── engine protocol ────────────────────────────────────────────────
-
-    def run(self, input_path: Path, output_dir: Path) -> None:
-        """Execute the adapter on *input_path* and write reports to *output_dir*."""
-        report = self.verify(input_path)
-        raw = RawOutput(
-            format=REPORT_FORMAT,
-            data=json.dumps(report, sort_keys=True).encode("utf-8"),
+        report_path = scratch / REPORT_FILE_NAME
+        return ExecutionRequest(
+            argv=[
+                str(self._executable),
+                str(input_path),
+                "--output",
+                str(report_path),
+            ],
+            cwd=scratch,
+            timeout_seconds=timeout_seconds,
+            limits=limits,
+            max_output_bytes=max_output_bytes,
+            label=self.name,
         )
-        digest = raw.digest()
-        (output_dir / "certificate.json").write_text(raw.data.decode("utf-8"))
-        # Store the digest as provenance
-        (output_dir / "REPORT-DIGEST").write_text(digest)
+
+    def collect_raw_output(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> RawOutput | None:
+        """The report the runner wrote."""
+        report_path = scratch / REPORT_FILE_NAME
+        try:
+            data = report_path.read_bytes()
+        except OSError:
+            return None
+        if not data.strip():
+            return None
+        return RawOutput(
+            data=data,
+            format=REPORT_FORMAT,
+            schema_version="1.0",
+            file_name=REPORT_FILE_NAME,
+        )
+
+    def tool_version(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> str | None:
+        """The parser version the runner reported."""
+        report_path = scratch / REPORT_FILE_NAME
+        try:
+            document = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        version = document.get("engine_version")
+        return str(version) if version else None
+
+    def report_is_complete(self, data: bytes) -> bool:
+        """Whether the runner could read the signing evidence."""
+        try:
+            document = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return False
+        return document.get("complete") is True
+
+
+__all__ = ["CertificateAdapter", "REPORT_FILE_NAME", "REPORT_FORMAT"]

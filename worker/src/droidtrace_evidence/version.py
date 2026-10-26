@@ -54,6 +54,13 @@ RAW_REPORT_FORMATS: dict[str, str] = {
     "dynamic-trace": "droidtrace.dynamic-trace/1.0",
     "yara": "droidtrace.yara/1.0",
     "droidtrace-static": "droidtrace.static.report/1.0",
+    "certificates": "droidtrace.certificate.report/1.0",
+    "sca": "droidtrace.sca.report/1.0",
+    "zip_inventory": "droidtrace.zip_inventory.report/1.0",
+    "nested_artifacts": "droidtrace.nested_artifacts.report/1.0",
+    "entropy_analysis": "droidtrace.entropy_analysis.report/1.0",
+    "packer_signals": "droidtrace.packer_signals.report/1.0",
+    "elf_jni": "droidtrace.elf_jni.report/1.0",
 }
 
 

@@ -43,7 +43,13 @@ RUN mkdir -p /app/engines \
        > /app/engines/droidtrace-yara \
     && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.static_runner "$@"\n' \
        > /app/engines/droidtrace-static \
-    && chmod 0555 /app/engines/droidtrace-harness /app/engines/droidtrace-androguard /app/engines/apkid /app/engines/droidtrace-dynamic-trace /app/engines/droidtrace-yara /app/engines/droidtrace-static
+    && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.certificate_runner "$@"\n' \
+       > /app/engines/droidtrace-certificates \
+    && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.sca_runner "$@"\n' \
+       > /app/engines/droidtrace-sca \
+    && printf '#!/bin/sh\nexec /app/.venv/bin/python -m droidtrace.engines.programs.phase07_runner "$@"\n' \
+       > /app/engines/droidtrace-phase07 \
+    && chmod 0555 /app/engines/droidtrace-harness /app/engines/droidtrace-androguard /app/engines/apkid /app/engines/droidtrace-dynamic-trace /app/engines/droidtrace-yara /app/engines/droidtrace-static /app/engines/droidtrace-certificates /app/engines/droidtrace-sca /app/engines/droidtrace-phase07
 
 # ---------------------------------------------------------------------------
 # Quark Engine runs in its own environment.

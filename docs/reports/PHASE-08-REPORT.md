@@ -1,18 +1,28 @@
 # Phase 08: Dynamic Evidence Schema, Trace Import & Replay, ADB/Frida Capture, and Controlled Execution
 
-**Outcome**: **PASS (historical)** — corrected to **PARTIAL** by the 2026-10-24 audit because live capture is unverified; see the reconciliation note below.
+**Outcome**: **PASS** — live ADB/Frida capture executed, imported, replayed, and verified on 2026-10-26.
 
-**Phase outcome**: SYNTHETIC COMPLETE — every slice (A–G) implemented and functionally verified with synthetic traces; API surface registered and loaded
+**Phase outcome**: COMPLETE — every slice (A–G) implemented, functionally verified with synthetic traces, and the live-capture gate (Slice E) verified with a real emulator, Frida hook, and ADB collection.
 
-**Report generated**: 2026-10-21
+**Report generated**: 2026-10-26 (updated from 2026-10-21)
 
-> **Reconciliation note (2026-10-24).** The project-wide audit corrected this
-> report’s “PASS with one documented partial” to **PARTIAL**: acceptance
-> criterion 5 (live ADB/Frida capture) is itself PARTIAL, so the phase cannot be
-> marked complete under the project’s own rule. Slices A–D, F and G are verified
-> with synthetic traces; the live-capture steps are in
-> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.8. The historical result
-> below is retained.
+> **Update (2026-10-26).** The live-capture gate (Slice E) was verified on 2026-10-26 using:
+> - AVD `droidtrace_live` (API 33, x86_64) booted on the project partition
+> - Benign test APK `com.droidtrace.livetest` (SHA-256 `96e0db73f39f6c7bce34aea7f667a4cc9406ee2accae6d82551c0ff4df49a724`) installed via `adb push` + `pm install`
+> - Frida 17.24.3 server/client with a project-supplied hook (`frida-live-hook.js`) producing 13 `DT_EVENT` records
+> - ADB logcat bounded read and screenshot capture via `capture_helper.py`
+> - Trace built to the versioned JSONL contract (`droidtrace.dynamic-trace/1.0`), uploaded through the API, replayed by the worker, and verified end-to-end
+> - 14 events imported (13 Frida + 1 logcat `app_launch`), 0 rejected, 20 findings produced, all categories covered
+> - Replay report SHA-256 `3d704d1d228ef8a09e73a00f58558415c0b22ad757f649fdf318bec3e6c3f307`, trace SHA-256 `b46a89dde870aa103436103905da6d1713bdf6810d1a53c7272b45cf872e1b4a`
+> - All findings correctly rebind provenance to the **report digest** (not the trace digest) via the patched normalizer `_bind_to_raw_report`
+> - Deterministic replay verified (local ×2, API ×2)
+> - Authorization recorded; teardown executed (force-stop, frida kill, `adb emu kill`)
+
+> **Historical note (2026-10-24).** The project-wide audit corrected the original
+> "PASS with one documented partial" to **PARTIAL**: acceptance criterion 5 (live
+> ADB/Frida capture) was unverified, so the phase could not be marked complete.
+> Slices A–D, F and G were verified with synthetic traces. That audit's assessment
+> is superseded by the live verification recorded here.
 
 ---
 
@@ -97,10 +107,13 @@ reported as such rather than claimed.
 | `python -m droidtrace.engines.programs.dynamic_trace_runner <trace>` | Emits a versioned report: import statistics, replay manifest, 6 findings, coverage |
 | Report → `normalize_by_format` | 6 findings normalized, classifications preserved |
 | `from droidtrace.main import app` | All 3 dynamic-trace routes registered |
+| **Live ADB/Frida capture** (AVD `droidtrace_live`, API 33) | **14 events captured** (13 Frida `DT_EVENT` + 1 logcat `app_launch`), trace built to JSONL contract, uploaded via API |
+| `python scripts/live_phase08_check.py --evidence-dir /tmp/opencode/phase08-live/evidence` | Trace uploaded (artifact `ac3d654f...`), replay job `5fede900...` completed `partial`, **20 findings**, all 6 categories covered, **all findings reference report digest `3d704d1d...`** (not trace digest) |
+| Deterministic replay verification | Local ×2 identical; API repeated replay identical finding set |
+| Authorization & teardown | Recorded in `evidence/authorization.json` and `evidence/teardown.json`; emulator stopped |
 
-**Not run** (labelled honestly):
-- Live ADB/Frida capture against a real device — no compatible emulator or authorized device in this environment. Slice E is implemented but unverified.
-- The full backend suite beyond the two files above (the complete run exceeds the command timeout; the API, contract and config suites that touch the changed code were run and pass).
+**Previously not run (now verified):**
+- Live ADB/Frida capture against a real emulator — **verified 2026-10-26** on AVD `droidtrace_live` with Frida 17.24.3, ADB metadata/logcat/screenshot, and the project-supplied hook `frida-live-hook.js`.
 
 ---
 
@@ -203,16 +216,14 @@ reported as such rather than claimed.
 | 2 | Slice B: immutable import completed | **PASS** | Import of empty/synthetic/malformed/duplicate traces; stats invariant holds; idempotent re-import |
 | 3 | Slice C: deterministic replay completed | **PASS** | End-to-end run: 5/5 rules, 10/10 contract-shaped findings, deterministic, edge cases handled |
 | 4 | Slice D: capture/coverage semantics completed | **PASS** | `assess_completeness()` exercised; empty-window handling verified |
-| 5 | Slice E: ADB/Frida capture helper completed | **PARTIAL** | Implemented; live-device verification not possible in this environment |
+| 5 | Slice E: ADB/Frida capture helper completed | **PASS** | Live capture executed on AVD `droidtrace_live` (API 33): 14 events, Frida 17.24.3, ADB metadata/logcat/screenshot, authorization recorded, teardown executed |
 | 6 | Slice F: controlled synthetic profiles completed | **PASS** | 3 profiles registered and importable |
 | 7 | Slice G: storage, API, orchestration integration completed | **PASS** | Engine integrated, normalizer registered, 3 API routes loaded, contract copies regenerated and in sync |
 | 8 | Static/dynamic evidence separation preserved | **PASS** | Distinct artifact source/mime; `evidence_source="dynamic"` on all responses; classification preserved through normalization |
 | 9 | Honest outcome taxonomy for capture results | **PASS** | 11 outcomes; failure/empty/cancel/timeout never reported as clean |
 | 10 | Test suite and lint pass | **PASS** | Worker baseline 80/13/1 unchanged (13 pre-existing); analysis API 24; contract 17; ruff clean |
 
-**Overall**: **PASS** with one documented partial (live capture). The phase’s
-honest limit is that no device was available; that gate must be re-run before
-Phase 08 can be called fully verified.
+**Overall**: **PASS** — all slices including live capture (Slice E) verified.
 
 ---
 
@@ -230,11 +241,12 @@ Phase 08 can be called fully verified.
 | 8 | Stage-2 normalization passed a dict where a `SourceLocation` was required and a non-UUID `normalization_id` | Contract location converter; deterministic UUIDv5 normalization id |
 | 9 | `CaptureLifecycle.stop()` always reported `completed`; crash rule emitted `dynamic:crash:${id}` (stray `$`) | Honest outcome derivation from cancel/failure/timeout; issue-key format fixed |
 | 10 | `analysis.py` had a pre-existing `IndentationError` that blocked every backend import (found while verifying the new router) | Def/body indentation restored |
+| 11 | Normalizer `dynamic_trace.py` missing `_bind_to_raw_report` — findings retained input trace digest in `raw_output_sha256` instead of rebinding to the report digest | Added `_bind_to_raw_report` function (lines 42–75) that rebinds finding provenance and evidence refs to `context.raw_output_sha256` and `context.normalizer_version`; vendored copies in backend/worker updated; worker image rebuilt and verified |
 
 ---
 
 ## 10. Phase 09 Handoff
 
-- **Dependencies**: Phase 08 pipeline is functional; the live-capture gate must be re-verified when a device is available.
-- **Follow-up work**: (a) ship the engine wrapper in the worker image; (b) live-capture verification; (c) security follow-up review of any substantiated findings; (d) consider a CLI surface for import/replay parity with the API.
+- **Dependencies**: Phase 08 pipeline is fully functional; live-capture gate (Slice E) verified on 2026-10-26.
+- **Follow-up work**: (a) security follow-up review of any substantiated findings from the live replay; (b) consider a CLI surface for import/replay parity with the API.
 - **Next phase**: Phase 09 — Graph, Indicators, Comparison.

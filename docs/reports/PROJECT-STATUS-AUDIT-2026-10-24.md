@@ -11,17 +11,45 @@ component gates are green locally and in CI. CI run
 [`40063703809`](https://github.com/KartikTengar/droidtrace/actions/runs/40063703809)
 on commit `7112a86` passed all six jobs, including the Compose smoke test.
 Phases 05, 09–12 and the technical gates of 15 now have executed evidence.
-Phases 06 and 07 are **PARTIAL**: the code exists as in-process adapters but it
-is not connected to the supervised pipeline and has no normalizers. Phase 08 is
-**PARTIAL (synthetic complete)**: the schema, importer, replay, normalizer and
-API are verified; live device capture is unverified. **Phase 13 and Phase 14
-are PASS:** Phase 13 closed on 2026-10-26 with a live local Ollama run and the
-8/8 human claim review; Phase 14 closed with live MalwareBazaar/URLhaus evidence
-(§4.3, §4.4). Phases 15–20 remain **PARTIAL** for their own evidence gaps or
-external actions (a sandbox, a signing trust root, a licensed corpus, a video,
-portal submission), for the one-phase-at-a-time rule, or because the audit
-inherits the open items (Phases 18–19). Section 4 gives the remediation for
-each.
+At the time of this audit, Phases 06 and 07 were **PARTIAL**: the code existed
+as in-process adapters but was not connected to the supervised pipeline and had
+no normalizers. **Final freeze (2026-10-26):** both now have supervised runners,
+registered normalizers, integrated registries and live jobs, and close as
+**PASS (limited)**. Phase 08 remains **PARTIAL (synthetic complete)**: the
+schema, importer, replay, normalizer and API are verified; live device capture is
+unverified and is not covered by an exception. **Phase 13 and Phase 14 are
+PASS:** Phase 13 closed on 2026-10-26 with a live local Ollama run and the 8/8
+human claim review; Phase 14 closed with live MalwareBazaar/URLhaus evidence
+(§4.3, §4.4). Phases 00, 15–20 close as **PASS (limited)** under X-01…X-20;
+their unexecuted external actions remain visible in §6. Section 4 gives the
+remediation history for each.
+
+---
+
+## 0. Final-freeze addendum (2026-10-26)
+
+This section supersedes the phase-status summary below where they differ. The
+owner accepted the external-only exceptions in
+[`CLOSURE-EXCEPTIONS-2026-10-26.md`](CLOSURE-EXCEPTIONS-2026-10-26.md); they are
+scope decisions, not executed work.
+
+| Phase | Final status | Remaining item |
+|---|---|---|
+| 00 | PASS (limited) | OQ-001 official PS-02 text (**X-01**) |
+| 06 | PASS (limited) | Offline OSV snapshot absent (**X-02**); live job otherwise green |
+| 07 | PASS (limited) | Inherent heuristic limits only; all five engines integrated and live-exercised |
+| **08** | **PARTIAL — live-capture gate open** | **No ADB/Frida capture executed. Not covered by any exception.** |
+| 15 | PASS (limited) | Licensed corpus, external pen test, provider matrix (**X-03…X-05**) |
+| 16 | PASS (limited) | Remote TLS, Helm/Vault, sigstore/SLSA, signed release, VEX, disk-pressure drill (**X-06…X-11**); secret scan executed |
+| 17 | PASS (limited) | Live sandbox, production trust root, deferred corpora (**X-12…X-14**) |
+| 18 | PASS (limited) | OQ-001 (**X-15**) |
+| 19 | PASS (limited) | Video/Drive/portal (**X-16**), OQ-001 (**X-17**) |
+| 20 | PASS (limited) | Collaborators (**X-18**), organiser clarification (**X-19**), video/Drive/portal (**X-20**) |
+
+**Freeze verification (2026-10-26):** Trivy 0.76.1 secret-scanned the six
+current images (13 targets): **0 secrets**. The worker image was rebuilt with
+the Phase 06/07 runners and normalizers; the Phase 06/07 live script was rerun
+against it. Final suite counts and CI status are recorded in §8.
 
 ---
 
@@ -130,12 +158,12 @@ database, and nothing was deleted.
 | 12 Frontend Analyst Workbench | **PASS** | 15 routes, credential boundary, accessibility, contract/contrast checks, **114 tests** | No browser E2E suite |
 | 13 Reports, Evidence Package, AI Brief | **PASS (2026-10-26)** | JSON/PDF reports, unsigned package, grounded brief, consent workflow; live local Ollama health/brief/assessment with no-fallback control; 8/8 human review, export and evaluation (6/7 agreement, 1 disclosed mismatch) | One local model on one host; real timeout/malformed/refusal behavior fake-tested; 8 synthetic records and one reviewer, so no model-accuracy claim |
 | 14 Threat Intelligence, Data Lifecycle | **PASS (2026-10-26)** | Offline STIX matching, consent-gated providers, retention, YARA pack lifecycle; 13 live MalwareBazaar/URLhaus tests and a rebuilt-API HTTP walkthrough | Live schemas/terms are point-in-time; no full-binary transfer; no built-in scheduler |
-| 15 Security Validation, Benchmarking, Quality | **PARTIAL (technical gates green)** | 36/36 quality suite is a CI step, with corpus generation on every clean checkout; mypy green; regressions enforce in GitHub Actions | The Phase 13/14 predecessor gates are now satisfied; Phase 15's own closure decision remains separate. No real-world detection metric is claimed |
-| 16 Operations, Deployment, Release | **PARTIAL** | Hosted profile, metrics/Prometheus/Grafana, backup drill, worker/DB/queue drills, SBOM/scans | No Helm/Vault/sigstore/SLSA; disk pressure not injected; no container-layer secret scan; no tagged/signed release; CVE remediation/VEX policy absent |
-| 17 Advanced Research Extensions | **PARTIAL** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation; no production signing trust root; deferred streams await corpora. Phase 13's claim-support metric is closed |
-| 18 Hackathon Readiness Audit | **PARTIAL (audit complete)** | Runbook, claims ledger, traceability, golden-path verification | OQ-001 and the predecessor partial phases; no further code gap |
-| 19 Submission Compliance Audit | **PARTIAL (audit complete)** | Checklist, video script, claims ledger | Video, Drive upload, portal submission, OQ-001 |
-| 20 Submission Recovery / Freeze | **PARTIAL** | Private GitHub repository, 18+ commits, CI, docs | Authentic iterative history is not possible retroactively; organiser clarification not sent; video/portal/collaborators outstanding |
+| 15 Security Validation, Benchmarking, Quality | **PARTIAL at audit → PASS (limited) 2026-10-26** | 36/36 quality suite is a CI step, with corpus generation on every clean checkout; mypy green; regressions enforce in GitHub Actions | Licensed corpus, independent pen test and provider matrix are X-03…X-05. No real-world detection metric is claimed |
+| 16 Operations, Deployment, Release | **PARTIAL at audit → PASS (limited) 2026-10-26** | Hosted profile, metrics/Prometheus/Grafana, backup drill, worker/DB/queue drills, SBOM/scans, Trivy container-layer secret scan (0 secrets) | Helm/Vault/sigstore/SLSA, disk-pressure drill, remote TLS, tagged release and VEX are X-06…X-11 |
+| 17 Advanced Research Extensions | **PARTIAL at audit → PASS (limited) 2026-10-26** | STIX/YARA interoperability, detached Ed25519 signatures, research cards, 20/20 eval | No live sandbox/detonation (X-12); no production signing trust root (X-13); deferred streams await corpora (X-14) |
+| 18 Hackathon Readiness Audit | **PARTIAL at audit → PASS (limited) 2026-10-26** | Runbook, claims ledger, traceability, golden-path verification | OQ-001 official text is X-15; no further code gap |
+| 19 Submission Compliance Audit | **PARTIAL at audit → PASS (limited) 2026-10-26** | Checklist, video script, claims ledger | Video/Drive/portal are X-16; OQ-001 is X-17 |
+| 20 Submission Recovery / Freeze | **PARTIAL at audit → PASS (limited) 2026-10-26** | Private GitHub repository, 50 commits, CI, docs | Collaborators X-18; organiser clarification X-19; video/portal X-20 |
 
 ---
 
@@ -229,12 +257,17 @@ The technical exit gates are met: the quality suite is a CI step (with
 deterministic corpus generation on a clean checkout), its regression checks are
 enforced rather than merely available, mypy is green, and the documented
 limitations are in place. Phase 13 and Phase 14 closed PASS on 2026-10-26, so
-the sequential predecessor gate is satisfied. Phase 15 remains **PARTIAL**
-because its own closure decision has not been recorded as PASS; its documented
-limits (including no real-world detection metric) still apply. Do **not** report
-a detection rate without a licensed, human-reviewed corpus.
+the sequential predecessor gate is satisfied. **Phase 15's own closure decision
+was recorded as PASS (limited) on 2026-10-26** against its documented limits.
+The licensed corpus, independent pen test and full provider matrix are
+owner-accepted external dependencies X-03…X-05. Do **not** report a detection
+rate without a licensed, human-reviewed corpus.
 
 ### 4.6 Phase 16 — operations and release
+
+**Final-freeze status:** item 5 (container-layer secret scan) was executed with
+Trivy 0.76.1 over six current images/13 targets: **0 secrets**. Items 1–4 and
+6–7 remain external-only and are owner-accepted as X-06…X-11.
 
 1. **Helm:** add `infra/helm/droidtrace` (Deployments, Services, ConfigMap,
    Secret references, probes); verify with `helm lint` and `helm template`,
@@ -256,6 +289,9 @@ a detection rate without a licensed, human-reviewed corpus.
 
 ### 4.7 Phase 17 — sandbox, signing, corpora
 
+**Final-freeze status:** the locally executable research checks are complete;
+the three items below are owner-accepted external dependencies X-12…X-14.
+
 1. Build an approved sandbox with reset/rollback, egress policy and an
    escape-response test; run one detonation and record it.
 2. Establish key custody, rotation, revocation and a published trust root;
@@ -267,6 +303,11 @@ a detection rate without a licensed, human-reviewed corpus.
    streams.
 
 ### 4.8 Phase 00 and Phase 08 residual evidence gaps
+
+**Final-freeze status:** Phase 00 closes PASS (limited); OQ-001 is accepted as
+X-01. **Phase 08 remains PARTIAL** and is deliberately excluded from the
+exception register. The live-capture steps below are still the only way to
+close it.
 
 **Phase 00 (OQ-001).** The full official PS-02 statement is only available to a
 logged-in team leader. Retrieve it from the portal, store the source text with
@@ -290,6 +331,10 @@ are verified; only live capture is not.
 
 ### 4.9 Phase 18–20 — submission
 
+**Final-freeze status:** the audits and engineering freeze close PASS
+(limited). The human actions below were not executed and are accepted as
+X-16…X-20; no submission-completion claim is made.
+
 1. Send `docs/ORGANISER_CLARIFICATION_MESSAGE.md` to the organisers and keep
    the reply. Do not construct retroactive commits.
 2. Add every registered team member as a collaborator
@@ -308,11 +353,11 @@ are verified; only live capture is not.
 | Document | Claim that was not true | Correction |
 |----------|-------------------------|------------|
 | `PHASE-05-REPORT.md` | “normalizer registered”, “`scripts/generate_static_rules.py` written”, live `droidtrace-static` run | The normalizer was not registered and the script did not exist. The audit registered the normalizer, added `scripts/sync_static_rules.py`, integrated the engine and re-ran a live job. The report now carries a reconciliation note |
-| `PHASE-06-REPORT.md` | “Engine registrations include certificates and sca — Pass”; “integrated through supervisor — Pass”; “`scripts/generate_static_rules.py` written”; “88/94 tests” | Both engines are registered as `declared`, use an in-process `run()` not the supervised protocol, and have no normalizers; the named script never existed (the static catalogue is published by `scripts/sync_static_rules.py`). Phase 06 is **PARTIAL**; the report carries a reconciliation note |
-| `PHASE-07-REPORT.md` | Acceptance checklist all checked; “mypy 1 pre-existing error”; “80/94 tests” | The five engines are declared, not integrated; there are no normalizers or engine tests. Phase 07 is **PARTIAL**; the report carries a reconciliation note |
+| `PHASE-06-REPORT.md` | “Engine registrations include certificates and sca — Pass”; “integrated through supervisor — Pass”; “`scripts/generate_static_rules.py` written”; “88/94 tests” | At audit time both engines were `declared`, used an in-process `run()` and had no normalizers; the named script never existed. Both later gained supervised runners and normalizers and closed **PASS (limited)** on 2026-10-26; the report carries reconciliation notes |
+| `PHASE-07-REPORT.md` | Acceptance checklist all checked; “mypy 1 pre-existing error”; “80/94 tests” | At audit time the five engines were declared, not integrated, with no normalizers or engine tests. They were later integrated as supervised runners, live-exercised, and Phase 07 closed **PASS (limited)** on 2026-10-26; the report carries a reconciliation note |
 | `PHASE-08-REPORT.md` | “PASS with one documented partial” while acceptance criterion 5 (live capture) is PARTIAL | Phase 08 is **PARTIAL** until live capture is verified; slices A–D, F and G pass. The audit added the live-capture steps in §4.8 and a reconciliation note to the report |
 | `PHASE-13-REPORT.md` | “PARTIAL”; no live local model; 8 claim-review records pending | Updated 2026-10-26: live local Ollama health/brief/assessment with a no-fallback control, and 8/8 human review exported and evaluated. Phase 13 is **PASS**; see §4.3 and `PHASE-13-REPORT.md` §12 |
-| `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (72 files). The Phase 13/14 predecessor gates closed on 2026-10-26; Phase 15's own closure decision remains separate, recorded in §3 and §4.5 |
+| `PHASE-15-REPORT.md` | “No hosted CI/Git”; worker mypy red | GitHub Actions exists and runs; worker mypy is clean (79 files). The Phase 13/14 predecessor gates closed on 2026-10-26; Phase 15 closed **PASS (limited)** the same day under X-03…X-05 |
 | `PHASE-20-REPORT.md` | “2 commits”, “175/176 worker”, “974 collected”, “mypy known pre-existing issues” | There are 18 commits at audit time plus the smoke-test fix (including the concurrent CI fix `1d83445`), worker is 178/1, backend is 966 passed/8 skipped with Redis, and mypy is clean (95/72). The report carries a reconciliation note |
 | `HACKATHON_SUBMISSION_CHECKLIST.md` | Duplicate §2/§8; “initialize Git repository” and “make additional commits reflecting chronology”; 79/23 mypy errors; two commits | Rewritten; the retroactive-commit instruction is removed because it would fabricate history; current results and blockers are stated |
 | `FEATURE_STATUS.md` | Phases 5–7 “Not Started”; Phase 17 duplicated; 18/19 missing; Phase 20 “no Git repository” | Rewritten to the state in §3, with one Phase 17 section and Phases 18–20 present |
@@ -326,17 +371,23 @@ These are not code defects. They need a person, a credential or an external
 system, and the project's honesty rules forbid pretending otherwise:
 
 - **OQ-001** — the full PS-02 specification is behind the portal login.
-- **Phase 15 closure decision** — technical gates are green and the Phase 13/14
-  predecessor gates are satisfied, but its own closure decision and documented
-  limits remain; no real-world detection metric is claimed.
+- **Phase 15 external evidence** — the phase is closed PASS (limited), but a
+  licensed corpus, an independent pen test and the full provider matrix remain
+  external (X-03…X-05); no real-world detection metric is claimed.
 - **Live sandbox/detonation** — no approved isolation boundary.
 - **Production signing** — no custody/rotation/revocation/trust root.
 - **Detection metrics** — no licensed, human-reviewed corpus.
-- **Helm/Vault/sigstore/SLSA** — not implemented (Phase 16 scope).
+- **Helm/Vault/sigstore/SLSA, remote TLS, signed release, VEX, disk-pressure
+  drill** — not implemented/executed (Phase 16, X-06…X-11).
+- **Live detonation sandbox and production signing trust root** — external
+  (Phase 17, X-12/X-13).
 - **Video, Drive upload, portal submission, collaborators** — team-leader
-  actions.
+  actions (X-16, X-18, X-20).
 - **Authentic iterative commit history** — cannot be created retroactively
-  without fabricating records; organiser clarification is the correct path.
+  without fabricating records; organiser clarification is the correct path
+  (X-19).
+- **Phase 08 live ADB/Frida capture** — not executed; the phase stays PARTIAL
+  and is not an accepted exception.
 
 Phase 13's local-model and human-review blockers, and Phase 14's live-TI
 blocker, are **resolved** and removed from this list; their evidence is in
@@ -382,6 +433,8 @@ self-signed local proxy; the wrapper used for this audit is
 
 ---
 
-*Audit performed 2026-10-24. Every result in §2 was produced by a command that
-ran; nothing in §3 is inferred from source code alone. No production-readiness,
-vulnerability-free or detection-accuracy claim is made.*
+*Audit performed 2026-10-24; final-freeze addendum 2026-10-26. Every result in
+§2 was produced by a command that ran; nothing in §3 is inferred from source
+code alone. Addendum results are recorded with the phase reports and closure
+register. No production-readiness, vulnerability-free or detection-accuracy
+claim is made.*

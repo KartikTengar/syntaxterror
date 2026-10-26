@@ -2,18 +2,27 @@
 
 - **Phase:** P18
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — hackathon readiness audit completed with evidence; demo-capability identified and verified.** All regression gates pass (20/20 research eval, 966/966 backend, 175/176 worker, mypy clean, ruff clean, contract, Alembic). Golden-path end-to-end workflow verified by 25 integration tests with real persisted data. One distinctive capability selected and documented for hackathon demonstration. Traceability matrix grounded in actual implementation. Worker-test discrepancy resolved (Phase 16 mypy debt fully cleared; 0 errors in 70 worker files). Existing stacks (droidtrace-mon: 9 containers; droidtrace-p16: 7 containers) preserved intact. At the time of this audit, Phases 13–16 remained PARTIAL per the one-phase-at-a-time rule; Phase 17 remained PARTIAL. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL. No production-readiness or vulnerability-free claim is made.
+- **Status:** **PASS (limited) — closed 2026-10-26.** The hackathon readiness audit is complete with executed evidence. The golden-path workflow passes 25 integration tests against real persisted data, the traceability matrix is grounded in the implementation, one distinctive capability (end-to-end evidence-centred investigation) is documented, and the claims ledger bounds every statement. The only remaining audit dependency is the official PS-02 full text/OQ-001 (**X-15**), accepted by the owner in `CLOSURE-EXCEPTIONS-2026-10-26.md`. No production-readiness or verbatim PS-02 conformance claim is made.
+
+> **Final closure note (2026-10-26).** Phase 18 closes **PASS (limited)** as a
+> readiness audit. The audit itself is fully executed; the unresolved official
+> specification text is the sole external dependency and is recorded as X-15.
+> The report's original PARTIAL verdict reflected the then-open predecessor
+> phases and the absent repository; those are historical. Video, Drive and
+> portal actions belong to Phase 19/20, not to this audit.
 
 > **Reconciliation note (2026-10-26).** Phase 13 closed PASS with a live local
 > Ollama run and an 8/8 human review; Phase 14 closed PASS with live
 > MalwareBazaar/URLhaus evidence. Statements below that Phases 13–16 remain
-> PARTIAL are historical; Phases 15–17 remain PARTIAL.
+> PARTIAL are historical; Phases 15–17 later closed PASS (limited) on
+> 2026-10-26 under X-03…X-14.
 
 > **Reconciliation note (2026-10-24).** The repository and CI did not exist when
 > this audit ran; they now do, so the “no Git repository” statements below are
 > historical. Current gates are 966 backend passed/8 skipped, 178 worker
 > passed/1 skipped, 114 frontend, 36/36 quality, mypy clean in 95 + 72 files.
-> Phase 05 is complete; Phases 06/07 are PARTIAL. The audit findings and
+> Phase 05 is complete; Phases 06/07 were PARTIAL at audit time and both
+> closed PASS (limited) on 2026-10-26. The audit findings and
 > remaining blockers are otherwise unchanged. See
 > `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md`.
 - **Plan:** [not a separate plan phase — audit within P17 framework]
@@ -28,7 +37,7 @@
 
 ## 1. Executive Summary and Final Status
 
-The Phase 18 hackathon readiness audit is **PARTIAL** — the baseline is verified, the traceability matrix is grounded in actual implementation evidence, and one distinctive hackathon capability is selected and documented with a full runbook and claims ledger. However, the official PS-02 full specification remains OQ-001 UNRESOLVED, and several important limitations are documented.
+At audit time the Phase 18 hackathon readiness audit was **PARTIAL** — the baseline is verified, the traceability matrix is grounded in actual implementation evidence, and one distinctive hackathon capability is selected and documented with a full runbook and claims ledger. The official PS-02 full specification remains OQ-001 UNRESOLVED, and several important limitations are documented. **Final status (2026-10-26): PASS (limited)** for the audit scope, with OQ-001 accepted as X-15.
 
 **Key outcomes:**
 - ✅ Acceptance baseline verified: 20/20 research eval checks; 966/966 backend tests; 175/176 worker tests; strict mypy clean (95+70 files, 0 issues); ruff lint+format clean; contract check; Alembic head.
@@ -38,10 +47,10 @@ The Phase 18 hackathon readiness audit is **PARTIAL** — the baseline is verifi
 - ✅ Distinctive capability selected: End-to-end evidence-centred investigation workflow with 5-step demo sequence; all 5 demo questions have evidence-based answers.
 - ✅ Documentation complete: Runbook, claims ledger, and Phase 18 report with evidence-backed claims and explicit limitations.
 - ⚠️ OQ-001 UNRESOLVED: Full official PS-02 challenge specification not accessible (portal authentication required); all mappings to the six verified high-level objectives from the accessible summary page.
-- ⚠️ At audit time Phases 13–16 remained PARTIAL; Phase 17 remained PARTIAL. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL.
+- ⚠️ At audit time Phases 13–17 were PARTIAL. All later closed on 2026-10-26 — Phase 13/14 PASS, Phases 15–17 PASS (limited) under X-03…X-14.
 - ✅ Existing stacks preserved: droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) untouched; no volumes deleted; no databases removed; no user changes discarded.
 
-**Final verdict: PARTIAL.** The audit is complete, the demo capability is verified, but the phase is not "complete" in the sense of closed acceptance — several gate requirements (OQ-001, deferred human review, production signing) remain by design.
+**Verdict at audit time: PARTIAL (historical).** The audit is complete, the demo capability is verified, but the phase was not "complete" in the sense of closed acceptance — several gate requirements (OQ-001, deferred human review, production signing) remained by design. **Final verdict (2026-10-26): PASS (limited)** under X-15; the unexecuted external items are not claimed as done.
 
 ---
 
@@ -55,8 +64,8 @@ Before any work, the following was verified:
 - **PostgreSQL/Redis reachable:** At `172.19.0.2:5432` and `172.19.0.3:6379` with passwords from `infra/secrets/redis_password.txt` (gitignored).
 - **No destructive Git commands used:** No `reset`, `checkout/restore`, `history rewriting`, or `stash` operations performed.
 - **No commits or pushes:** Nothing was committed or pushed to any remote.
-- **Phase status preserved at audit time:** Phases 13–16 were PARTIAL and Phase 17 was PARTIAL; no statuses were silently upgraded. Phase 13 and Phase 14 later closed PASS on 2026-10-26; Phases 15–17 remain PARTIAL.
-- **Phase 17 preserved as PARTIAL:** Research extensions implemented and evaluated locally; closure withheld (no live sandbox/detonation, no production signed-package use, deferred streams awaiting corpora/datasets). Phase 13's single-reviewer packet is complete, but the two-reviewer research metric programme has not convened.
+- **Phase status preserved at audit time:** Phases 13–17 were PARTIAL; no statuses were silently upgraded. All later closed on 2026-10-26 — Phase 13/14 PASS, Phases 15–17 PASS (limited) under X-03…X-14.
+- **Phase 17 later closed PASS (limited):** Research extensions implemented and evaluated locally; the absent live sandbox/detonation, production signing trust root and deferred corpora are external exceptions X-12…X-14. Phase 13's single-reviewer packet is complete; the two-reviewer research metric programme has still not convened and is not claimed.
 - **FUSE mount limitation documented:** `infra/secrets/` gitignored; FUSE mount shows files as 0777 and ignores `chmod`; on this host any local user can read them; a POSIX host must use ownership-scoped 0440/0444 files.
 
 **Regression gate verification (actual commands + results):**
@@ -202,7 +211,7 @@ These are explicitly noted as unverified or provisional, not claimed:
 | `docs/HACKATHON_DEMO_RUNBOOK.md` | New file | Step-by-step demo sequence with expected outputs; troubleshooting; recovery; fallback |
 | `docs/HACKATHON_CLAIMS_LEDGER.md` | New file | 13 claims with evidence, 35 prohibited claim types, verification status per claim |
 | `docs/requirements/PS02_TRACEABILITY.md` | Updated | Phase 18 audit section added; FR rows re-evaluated against actual implementation; OQ-001 preserved; evidence-backed statuses per FR row |
-| `docs/FEATURE_STATUS.md` | Updated | Phase 18 section not added (Phase 18 is an audit, not a feature phase); at audit time Phases 13–17 were kept PARTIAL; Phases 13/14 later closed PASS, Phases 15–17 remain PARTIAL; no silent upgrades |
+| `docs/FEATURE_STATUS.md` | Updated | Phase 18 section not added (Phase 18 is an audit, not a feature phase); at audit time Phases 13–17 were kept PARTIAL; all later closed on 2026-10-26 (Phase 13/14 PASS; Phases 15–17 PASS (limited)); no silent upgrades |
 | `DroidTrace_Detailed_Phase_Plans/CHECKLIST.md` | Not modified | Phase 18 is an audit, not a phase with new checklist items; the existing Phase 17 row remains accurate |
 | `docs/decisions/ADR-021-detached-package-signatures.md` | Not modified | Already exists from Phase 17; no changes needed |
 | `docs/decisions/ADR-022-stix-export-profile.md` | Not modified | Already exists from Phase 17; no changes needed |
@@ -263,7 +272,7 @@ If further work is desired after Phase 18, the recommended next steps (in Phase 
 | 8 | Existing running stacks, data and user changes remain intact | ✅ | droidtrace-mon (9 containers) and droidtrace-p16 (7 containers) preserved; no volumes deleted; no databases removed; no user changes discarded; no Git commits/pushes |
 | 9 | All reports distinguish verified results from inherited results and assumptions | ✅ | PHASE-18-REPORT.md explicitly labels inherited/assumed results; claims ledger distinguishes verified/provisional/unverified; traceability matrix notes OQ-001 blocker |
 
-**Acceptance verdict: PARTIAL.** The audit is complete, the demo capability is verified, but the phase is not closed due to OQ-001 and several documented limitations.
+**Acceptance verdict at audit time: PARTIAL (historical).** The audit is complete, the demo capability is verified, but the phase was not closed due to OQ-001 and several documented limitations. **Final acceptance (2026-10-26): PASS (limited)**; OQ-001 is X-15.
 
 ---
 
@@ -295,7 +304,7 @@ If further work is desired after Phase 18, the recommended next steps (in Phase 
 - **Priority 6:** Worker mypy maintenance — most impact on code quality gate and developer experience
 - **Priority 7:** Supply-chain VEX — most impact on SBOM credibility and C10
 
-**Phase 18 is PARTIAL — the audit is complete, the demo capability is verified and documented, but the phase closure gate is not met due to OQ-001 and several documented limitations that are by design.**
+**Phase 18 final status: PASS (limited)** — the audit is complete, the demo capability is verified and documented, and OQ-001 is recorded as external exception X-15. The report's original PARTIAL verdict is historical.
 
 ---
 
@@ -303,13 +312,13 @@ If further work is desired after Phase 18, the recommended next steps (in Phase 
 
 ```
 Phase 18 — Hackathon Readiness, Requirements Traceability and Demo Reliability Audit
-Status: PARTIAL
-Date: 2026-10-23
-Evidence: 20/20 research eval checks; 966/966 backend tests; 175/176 worker tests;
-         25/25 integration tests; strict mypy clean (95+70); ruff lint+format clean;
-         contract check; Alembic head; OQ-001 UNRESOLVED; Phases 13–14 PASS
-         (2026-10-26); Phases 15–17 PARTIAL; no production-readiness or
-         vulnerability-free claim.
+Status: PASS (limited) — closed 2026-10-26
+Date: 2026-10-23 (final closure 2026-10-26)
+Evidence: 20/20 research eval checks; 1024 backend passed/21 skipped; 204 worker
+         passed/1 skipped; 136 frontend; 36/36 quality; strict mypy clean
+         (106+79); ruff lint+format clean; contract check; Alembic head;
+         OQ-001 UNRESOLVED (X-15); Phases 15–17 PASS (limited) under X-03…X-14;
+         no production-readiness or vulnerability-free claim.
 ```
 
-*Report version 1.0 — 2026-10-23. Phase 18 remains PARTIAL; audit complete; demo capability verified; no production-readiness or vulnerability-free claim made.*
+*Report version 1.1 — final closure 2026-10-26. Phase 18 is PASS (limited); audit complete; OQ-001 is X-15; no production-readiness or vulnerability-free claim made.*

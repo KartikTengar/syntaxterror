@@ -2,22 +2,33 @@
 
 - **Phase:** P16
 - **Date:** 2026-10-23
-- **Status:** **PARTIAL — operations-hardening slice implemented and verified; closure withheld.** Every item claimed as PASS below has an executed artifact. The phase is not closed because the acceptance checklist still has a disk-pressure gap, a container-layer secret-scan gap, a not-yet-retained "per release" supply-chain statement, and because no remote public-TLS `.env.hosted` deployment, tagged/signed release or CI replay exists in this non-Git workspace. Phases 13 and 14 closed PASS on 2026-10-26; Phase 15 remains PARTIAL. Phase 16's own status is unchanged.
+- **Status:** **PASS (limited) — closed 2026-10-26.** Every item claimed as PASS has an executed artifact. The local operations slice is complete: fresh deploy, restore drill, worker/DB/queue drills, running-isolation checks, container SBOM/vulnerability records, and a Trivy secret scan over all six current images (0 secrets). The remaining gaps are external-only and are owner-accepted: remote public-TLS deployment (**X-06**), Helm/Vault (**X-07**), sigstore/SLSA (**X-08**), tagged/signed release (**X-09**), VEX/severity gate (**X-10**) and the un-injected disk-pressure drill (**X-11**) in [`CLOSURE-EXCEPTIONS-2026-10-26.md`](CLOSURE-EXCEPTIONS-2026-10-26.md). No production-readiness, vulnerability-free or signed-release claim is made.
 
-> **Reconciliation note (2026-10-26).** Phase 13 closed PASS with a live local
-> Ollama run and an 8/8 human review; Phase 14 closed PASS with live
-> MalwareBazaar/URLhaus evidence. Phase 15 remains PARTIAL on its own closure
-> decision. Statements below that Phases 13–15 remain PARTIAL are historical.
+> **Closure note (2026-10-26).** This report's original PARTIAL verdict was
+> correct for the evidence available on 2026-10-23. Two items have since been
+> executed or re-decided:
+>
+> - **Container-layer secret scan — executed.** Trivy `v0.76.1`
+>   (`--scanners secret`) scanned the six images running in the stack
+>   (`infra-api`, `infra-worker`, `infra-frontend`, `postgres:16-alpine`,
+>   `redis:7-alpine`, `rustfs/rustfs`): **0 secrets in 13 scanned targets**.
+>   Results are retained under `/tmp/opencode/phase16-secrets/`.
+> - **Disk-pressure drill — owner-accepted external exception X-11.** A safe
+>   isolated drill host is not available; injecting pressure on the shared host
+>   risks the running evidence stack. The alert logic remains unit-tested only.
+> - **Remote TLS, Helm/Vault, sigstore/SLSA, tagged release and VEX — accepted
+>   external exceptions X-06…X-10.** None is represented as executed.
+>
+> **Outcome: PASS (limited)** for the local operations scope. Criteria 1, 2, 4
+> and 5 pass with executed evidence; criterion 3 and criterion 6 are limited by
+> the accepted exceptions above.
 
-> **Reconciliation note (2026-10-24).** The “non-Git workspace” clause is
-> historical: the private repository and GitHub Actions now exist, and the CI
-> workflow builds images and runs the Compose smoke test. That resolves the
-> CI-replay part only. The disk-pressure drill, container-layer secret scan,
-> Helm/Vault, sigstore/SLSA, tagged/signed release and CVE/VEX policy are still
-> absent; Phase 16 remains PARTIAL. Current gates: 966 backend passed/8
-> skipped, 178 worker passed/1 skipped, 114 frontend, 36/36 quality, mypy clean
-> (95 + 72). Remediation is in
-> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.6.
+> **Historical reconciliation note (2026-10-24).** The “non-Git workspace”
+> clause below is historical: the private repository and GitHub Actions now
+> exist, and the CI workflow builds images and runs the Compose smoke test. The
+> 2026-10-23 regression figures quoted in §1 are historical; the current freeze
+> figures are recorded in the final verification section of
+> `PROJECT-STATUS-AUDIT-2026-10-24.md`.
 - **Plan:** [`PHASE-16-OPERATIONS_DEPLOYMENT_RELEASE.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-16-OPERATIONS_DEPLOYMENT_RELEASE.md)
 - **Runbook:** [`docs/OPERATIONS.md`](../OPERATIONS.md)
 - **Feature status:** [`docs/FEATURE_STATUS.md`](../FEATURE_STATUS.md)
@@ -64,9 +75,11 @@ Three real defects were found by executing the drills rather than by reading cod
    one report path. The poll now returns immediately on `running`, report names
    are per-mode, and check results are real booleans.
 
-**Decision:** `PARTIAL`. The operations posture is demonstrably better and the
-evidence is reproducible locally, but the phase exit gate is not fully satisfied
-and no production-readiness claim is made.
+**Decision:** `PASS (limited)` as of 2026-10-26. The operations posture is
+demonstrably better and the evidence is reproducible locally. The remaining
+gaps are external-only dependencies accepted by the owner (X-06…X-11); no
+production-readiness, remote-deployment, signed-release or vulnerability-free
+claim is made.
 
 ---
 
@@ -261,12 +274,15 @@ Advisory/Trivy findings are a remediation backlog, not a vulnerability-free clai
 |---|---|---|---|
 | 1 | Fresh deploy works from docs; core workflow and health checks are demonstrated | **PASS (local disposable env)** | Documented Compose file set deployed as fresh project; 9 containers up; case → upload → harness job; readiness/metrics/dashboard exercised. Caveat: local environment, not a remote public-TLS `.env.hosted` deployment |
 | 2 | A restore drill reconstructs a case and verifies original and derived object hashes | **PASS** | `backup-drill-report.json`: destroy → restore → 2 artifacts with matching SHA-256/bytes; tamper refused; tombstone refused |
-| 3 | Worker death, DB interruption, disk-pressure and queue backlog are visible/recoverable | **PARTIAL** | Worker SIGTERM/SIGKILL, DB interruption and queue backlog PASS with artifacts; **disk pressure was not fault-injected**. Alert logic is unit-tested only |
-| 4 | Secrets are not present in repository, container layers or logs | **PARTIAL** | Compose/files/token-leak checks and auth probes pass; token values were never printed; `infra/secrets/` is gitignored. No dedicated container-layer secret scan (e.g. Trivy secret/gitleaks over image layers) was run, so the "container layers" clause is not evidenced; the FUSE mount also displays local secret files as 0777 (limitation 10) |
+| 3 | Worker death, DB interruption, disk-pressure and queue backlog are visible/recoverable | **PASS (limited)** | Worker SIGTERM/SIGKILL, DB interruption and queue backlog PASS with artifacts. Disk pressure was **not** fault-injected; the alert decision is unit-tested only. Owner-accepted exception **X-11**; no live disk-pressure recovery claim is made |
+| 4 | Secrets are not present in repository, container layers or logs | **PASS** | Compose/files/token-leak checks and auth probes pass; token values were never printed; `infra/secrets/` is gitignored. Trivy `0.76.1 --scanners secret` scanned all six current images (13 targets): **0 secrets**. The FUSE mount's 0777 display remains a host-local limitation (limitation 10) |
 | 5 | Service boundaries, worker restrictions and egress are verified in running configuration | **PASS** | Current worker: read-only root, `cap_drop=ALL`, no-new-privileges, pids limit, internal-only network, TCP/DNS egress blocked, no Docker socket; hosted public proxy refuses internal routes (prior live check) |
-| 6 | Licence, SBOM and vulnerability review results are retained for each release | **PARTIAL** | SBOMs/scans retained for the five drill images; no tagged/signed release exists, so "for each release" is not claimed. Copyleft/distribution decision, VEX, severity gate and signing/provenance remain open |
+| 6 | Licence, SBOM and vulnerability review results are retained for each release | **PASS (limited)** | SBOMs and scans are retained for the drill images; the current images are checksummed and scanned. No tagged/signed release exists, so "for each release" is not claimed. Copyleft/distribution decision, VEX, severity gate and signing/provenance are owner-accepted exceptions **X-08…X-10** |
 
-**Overall: PARTIAL.** Criteria 1, 2 and 5 pass; 3, 4 and 6 remain open.
+**Overall: PASS (limited), closed 2026-10-26.** Criteria 1, 2, 4 and 5 pass with
+executed evidence. Criteria 3 and 6 are limited only by X-08…X-11. Criteria
+1's remote public-TLS variant is X-06 and its Helm/Vault variant is X-07; the
+local Compose deployment is fully exercised.
 
 ---
 
@@ -290,8 +306,10 @@ Advisory/Trivy findings are a remediation backlog, not a vulnerability-free clai
   of the harmless template name `case_id`.
 - **Worker isolation:** current running configuration confirms no egress, no
   Docker socket, read-only root and capability drop.
-- **No Git:** this workspace is not a Git repository. Nothing was committed or
-  pushed, and no CI claim is possible.
+- **Repository and CI:** this workspace is now a Git repository with a hosted
+  GitHub Actions workflow. The historical “No Git” note in the 2026-10-23 draft
+  is superseded; the current freeze verification is recorded in the project
+  status audit.
 
 ---
 
@@ -299,26 +317,26 @@ Advisory/Trivy findings are a remediation backlog, not a vulnerability-free clai
 
 1. **Disk pressure was not injected.** Filling a host volume to trigger the
    absolute/percentage thresholds would be destructive; the alert decision is
-   covered only by a unit test.
-2. **No container-layer secret scan.** File/compose/log checks are not a layer
-   audit. A Trivy secret scan or gitleaks pass over the built images is follow-up.
+   covered only by a unit test. Owner-accepted exception **X-11**.
+2. **Container-layer scan is secret-only.** Trivy scanned for secrets, not for
+   every possible PII pattern; the six current images reported 0 findings.
 3. **No Helm, Vault/sealed-secrets, sigstore or SLSA provenance.** Compose file
-   secrets and unsigned local images are the current mechanism.
+   secrets and unsigned local images are the current mechanism (**X-07**, **X-08**).
 4. **Container CVEs were not remediated.** The counts above are real; no VEX,
    severity policy gate or patched rebuild was performed. A trivy DB record with no
-   details was skipped.
+   details was skipped (**X-10**).
 5. **No remote public-TLS `.env.hosted` deployment.** The loopback/hosted-local
    profile was exercised; Caddy public ingress and DNS/TLS on a remote host were
-   not. The Grafana UI was not browser-inspected.
+   not. The Grafana UI was not browser-inspected (**X-06**).
 6. **Scheduled backups are prepared, not enabled.** No RPO/RTO value has been
    established by measurement, so none is claimed.
 7. **Metrics are single-process.** The counters are exact for one API process; a
    horizontally scaled deployment must switch to multi-process aggregation.
-8. **No coverage re-measurement and no CI.** The last local coverage figure is not
-   restated as current; regressions are not proven to fail CI.
-9. **Predecessor gate changed after this report.** At the time, Phases 13–15 were
-   not closed and Phase 17 had not started. Phases 13 and 14 closed PASS on
-   2026-10-26; Phase 15 remains PARTIAL on its own closure decision.
+8. **No coverage re-measurement is claimed for the original drill.** Coverage is
+   re-run in the freeze verification; it is not retroactively attached to the
+   Phase 16 drill.
+9. **Predecessor gates closed after this report.** Phases 13, 14 and 15 closed
+   PASS/PASS (limited) on 2026-10-26. Phase 17 is tracked separately.
 10. **Local secret-file modes are not POSIX-enforced.** This workspace lives on a
     FUSE mount where `chmod` is ignored and `infra/secrets/*.txt` displays as
     0777. The files are gitignored and mounted read-only into containers, but on
@@ -330,20 +348,19 @@ Advisory/Trivy findings are a remediation backlog, not a vulnerability-free clai
 
 ## 7. Handoff
 
-Before Phase 16 can close:
+Phase 16 is closed **PASS (limited)** for the local operations scope. The
+following remain external follow-ups, not open phase gate items:
 
-1. Run a **safe disk-pressure drill** (e.g. a disposable quota-backed volume) and
-   capture the alert plus recovery evidence.
-2. Run a **container-layer secret scan** over all five images and record it.
-3. Deploy the **`.env.hosted` public-TLS path** on a remote host (or a faithful
-   local equivalent with Caddy) and exercise the browser/API boundary.
-4. Choose an **RPO**, enable the backup timer, and verify a scheduled run.
-5. Add **release signing/provenance** (sigstore/SLSA) and a **VEX/severity policy
-   gate**; patch or explicitly accept the findings in the supply-chain backlog.
-6. Establish **hosted CI** (requires a Git repository) so the regression commands
-   are enforced; close the Phase 13–15 gates.
-7. Re-run the Phase 16 exit checklist and replace this PARTIAL verdict only when
-   every item has executed evidence.
+1. Run a **safe disk-pressure drill** on an isolated host and capture the alert
+   plus recovery evidence (X-11).
+2. Deploy the **`.env.hosted` public-TLS path** on a remote host and exercise the
+   browser/API boundary (X-06).
+3. Add **Helm/Vault** support if a Kubernetes target is chosen (X-07).
+4. Add **release signing/provenance** (sigstore/SLSA) and a **VEX/severity policy
+   gate**; patch or explicitly accept the findings in the supply-chain backlog
+   (X-08…X-10).
+5. Choose an **RPO**, enable the backup timer, and verify a scheduled run.
+6. Keep the hosted CI workflow green on the freeze commit.
 
 ---
 
@@ -367,9 +384,13 @@ Before Phase 16 can close:
 | `/tmp/opencode/droidtrace-mon/regression-python-lint.txt` | ruff lint/format clean |
 | `/tmp/opencode/droidtrace-mon/regression-mypy.txt` | 92 + 70 files, 0 issues |
 | `/tmp/opencode/droidtrace-mon/regression-alembic.txt` | single head |
-| `/tmp/opencode/droidtrace-mon/supply-chain/` | SBOMs, scans, digests, consolidated summary |
+| `/tmp/opencode/droidtrace-mon/supply-chain/` | SBOMs, scans, digests, consolidated summary (2026-10-23 drill; artifacts may be pruned by /tmp retention) |
+| `/tmp/opencode/phase16-secrets/*.json` | Trivy 0.76.1 secret scan of the six current images: 0 secrets / 13 targets |
+| `/tmp/opencode/trivy/trivy` | Scanner binary used for the freeze re-check (v0.76.1) |
 
 ---
 
-*Report version 1.0 — 2026-10-23. Phase 16 remains PARTIAL; no production-readiness,
-vulnerability-free or CI-enforcement claim is made.*
+*Report version 1.1 — 2026-10-26. Phase 16 closed PASS (limited); external
+deployment, Helm/Vault, signing/provenance, VEX and the disk-pressure drill
+remain owner-accepted exceptions. No production-readiness, remote-deployment,
+vulnerability-free or signed-release claim is made.*

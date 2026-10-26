@@ -35,7 +35,7 @@ def test_the_registry_only_contains_known_engines() -> None:
 
 
 def test_the_real_engines_are_integrated_and_the_others_are_declared() -> None:
-    """Phase 04 integrates the real engines; Phase 08 the dynamic-trace engine.
+    """Phases 04 through 08 integrate the real engines.
 
     An integrated engine is still not necessarily *available*: the executable
     may be missing from the worker image, and such an engine reports
@@ -44,13 +44,20 @@ def test_the_real_engines_are_integrated_and_the_others_are_declared() -> None:
     assert registry.integrated_engines() == [
         "androguard",
         "apkid",
+        "certificates",
         "droidtrace-static",
         "dynamic-trace",
+        "elf_jni",
+        "entropy_analysis",
         "harness",
+        "nested_artifacts",
+        "packer_signals",
         "quark",
+        "sca",
         "yara",
+        "zip_inventory",
     ]
-    for name in ("certificates", "sca", "evasion"):
+    for name in ("evasion",):
         spec = registry.resolve(name)
         assert spec is not None
         assert spec.integration == "declared"
@@ -59,7 +66,7 @@ def test_the_real_engines_are_integrated_and_the_others_are_declared() -> None:
 
 
 def test_a_declared_engine_has_no_executable() -> None:
-    spec = registry.resolve("certificates")
+    spec = registry.resolve("evasion")
     assert spec is not None
     assert spec.resolve_executable() is None
 
@@ -67,7 +74,7 @@ def test_a_declared_engine_has_no_executable() -> None:
 def test_a_missing_executable_is_reported_as_unavailable() -> None:
     availability = registry.availability()
     assert availability["androguard"] is False
-    assert availability["certificates"] is False
+    assert availability["evasion"] is False
 
 
 def test_the_registry_can_be_replaced_for_a_test(tmp_path: Path) -> None:
@@ -264,7 +271,7 @@ async def test_a_declared_engine_is_reported_as_unsupported(tmp_path: Path, monk
     api = orchestrator.WorkerApi(client, "worker-test")
     ctx = _ctx(client)
 
-    outcome = await orchestrator.execute_task(api, ctx, _claim("certificates"))
+    outcome = await orchestrator.execute_task(api, ctx, _claim("evasion"))
 
     assert outcome.outcome == orchestrator.OUTCOME_UNSUPPORTED_CAPABILITY
     assert outcome.findings_summary == []

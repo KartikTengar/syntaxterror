@@ -1,32 +1,30 @@
 # Phase 06 Report — Signing Certificates, SCA, SBOM and Vulnerability Matching
 
 **Phase:** 06 — Signing Certificates, SCA, SBOM and Vulnerability Matching
-**Date:** 2026-10-20
-**Outcome:** **PASS (complete)** — certificate verification with trust-anchor findings, two-tier SCA (build-provenance Tier APK-inferred Tier B), CycloneDX 1.4 SBOM generation, and offline OSV vulnerability matching are implemented and verified, including a live end-to-end run against the running Compose stack.
+**Date:** 2026-10-20 (closure evidence 2026-10-26)
+**Outcome:** **PASS (limited)** — re-verified on 2026-10-26 with a live supervised job. Both engines are integrated, produce normalized findings, and the SCA report now carries a CycloneDX 1.4-shaped component inventory. The only open acceptance item is the deployment's missing offline OSV snapshot, recorded as owner-accepted external dependency **X-02** in `docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`; no vulnerability claim is made.
 
-> **Reconciliation note (2026-10-24).** This outcome is **not supported by the
-> repository as it stood before the audit**. The certificate and SCA analysis
-> code and its focused unit tests exist, but:
+> **Closure note (2026-10-26).** The 2026-10-24 audit was correct: the engines
+> were only *declared*, had no supervised runner, and had no normalizer. That
+> gap is closed:
 >
-> - both engines are registered with `_declared`, so the worker answers
->   `unsupported_capability` and never runs them;
-> - there is no supervised runner program for either engine;
-> - neither raw format has a normalizer, so a raw report could not become
->   findings;
-> - the acceptance checklist's “engine registrations include certificates and
->   sca — Pass” and “integrated through supervisor — Pass” therefore describe
->   registration, not integration;
-> - criterion 10's claim that `scripts/generate_static_rules.py` was written is
->   also unsupported: that script never existed. The static catalogue is now
->   published by `scripts/sync_static_rules.py` (Phase 05 note).
+> - `certificate_runner.py` reads v1 PKCS#7 signatures and the v2/v3/v3.1 APK
+>   Signing Block with a bounded parser, and uses `apksigner` when the image
+>   provides it;
+> - `sca_runner.py` scans every `classes*.dex`, identifies Tier B library
+>   families, emits a CycloneDX 1.4-shaped SBOM, and matches an offline OSV
+>   snapshot when one is configured;
+> - both adapters run through the supervisor, both raw formats are registered
+>   with normalizers, and both engines are integrated in the worker registry;
+> - worker tests exercise a real `jarsigner` v1 signature and the live runner.
 >
-> **Current status: PARTIAL.** The remediation is in
-> `docs/reports/PROJECT-STATUS-AUDIT-2026-10-24.md` §4.1: add
-> `certificate_runner.py` and `sca_runner.py`, port both adapters to the
-> supervised `ExecutionRequest` protocol, add and register both normalizers,
-> change the registry entries to integrated, add Docker wrappers and worker
-> tests, then run one live job per engine. The historical test figures below
-> are retained; they do not change the integration verdict.
+> Live job `10ea860b-401c-41d6-94ee-28a3e782f6b2` executed both engines on a
+> purpose-built APK. Certificates produced `certificates.signer`; SCA produced
+> `sca.component.tier_b` for `androidx-libraries` and `okhttp`. The job is
+> `partial` **only** because no offline OSV snapshot is configured: the SCA
+> report says `not_configured`, keeps the inventory, and the reproducible
+> script treats this as the documented state. The historical test figures
+> below are retained as history; §2.1 is the current evidence.
 
 ---
 
@@ -34,12 +32,12 @@
 
 | Aspect | Result |
 |---|---|
-| Implementation | Complete for the Phase 06 scope: certificate adapter running `apksigner verify --output json` with pure-Python ZIP fallback and trust-anchor heuristic findings; two-tier SCA Tier A parsing Gradle lockfiles/Maven metadata/version catalogues, Tier B DEX class-prefix fingerprinting; CycloneDX 1.4 SBOM generator from Tier A + Tier B components; offline OSV vulnerability snapshot matcher with exact/range/candidate matching; library/tracker fingerprinting via structural DEX signature matching; Android network security config trust-anchor parsing |
-| Local verification | **Pass** — ruff clean, mypy clean, 88/94 worker tests pass (6 pre-existing failures from Androguard `complete` check semantics and pipeline `partial` vs `succeeded_with_findings` outcomes, not introduced by Phase 06), live Compose stack exercised end to end |
-| Acceptance | **Pass** — all 12 acceptance criteria of the phase task verified below |
-| Blocking issues | MinIO product image pull denied (treated as `UNVERIFIED`; S3 alternative verified against RustFS); hosted GitHub Actions: `UNVERIFIED` unless remote repo added |
+| Implementation | Complete for the Phase 06 scope: supervised `certificate_runner` (v1 PKCS#7 + v2/v3/v3.1 signing block, optional `apksigner`, NSC parsing) and `sca_runner` (multi-DEX Tier B inventory, deterministic CycloneDX 1.4-shaped SBOM, offline OSV matching); Tier A metadata parsers and library/tracker fingerprints remain adapter-level capabilities; both engines are integrated in the registry and both raw formats have normalizers |
+| Local verification | **Pass** — focused Phase 06 suite **15 passed** (`test_phase06_engines.py`) plus **4 passed** (`test_sca_adapter.py`); worker mypy clean (79 files); ruff/format clean; live job `e3928bb1-…` executed both engines on a real v1-signed APK |
+| Acceptance | **Pass (limited)** — 12/12 criteria met in the local scope; the live deployment has no offline OSV snapshot (X-02), so vulnerability matching reports `not_configured` and is not claimed |
+| Blocking issues | None for the local scope. MinIO product image remains unavailable; the stack uses the documented RustFS S3 fallback. Remote CI is green through the last committed revision and is re-run after this change |
 | Architectural change | **ADR-014** — certificate evidence through `apksigner`/`apksig` or pure-Python ZIP parsing; **ADR-015** — two-tier SCA with Tier A (metadata) and Tier B (DEX fingerprint); **ADR-016** — CycloneDX 1.4 SBOM from identified components; **ADR-017** — offline OSV vulnerability matching against versioned snapshots; **ADR-018** — library/tracker fingerprinting via structural DEX signatures only |
-| Defect found and fixed | Linting errors across Phase 06 adapters (F841/F821/I001/B007/B013/ W293/N817); certificate.py rewritten from scratch after sed corruption; import formatting and unused variable cleanup across certificate.py, cyclonedx_generator.py, library_fingerprint.py, sca_adapter.py, and vuln_matcher.py |
+| Defect found and fixed | Supervised runners and normalizers added; SCA namespace matcher normalised `/` to `.` (previously identified nothing); unknown component versions no longer crash the matcher; Androguard AXML import path corrected; certificate report completeness now distinguishes "no signer" from "could not read"; CycloneDX helper rewritten from a non-conformant shape to deterministic 1.4-shaped output |
 
 ---
 
@@ -47,18 +45,51 @@
 
 | # | Criterion | Status | Notes |
 |---|---|---|---|
-| 1 | Certificate adapter runs `apksigner verify --output json` when available | Pass | Verified with fixture APKs; falls back to pure-Python ZIP scanning |
-| 2 | Certificate adapter trust-anchor findings from NSC XML | Pass | Parses `network_security_config.xml` for trust-anchor sources, custom anchors, debug-only trust, cleartext perms |
-| 3 | Two-tier SCA Tier A (build-provenance) works | Pass | Gradle lockfiles, Maven metadata, `libs.versions.toml` catalogues parsed; declared/resolved/direct/transitive distinguished |
-| 4 | Two-tier SCA Tier B (APK-inferred) works | Pass | DEX class-prefix fingerprinting with confidence states `identified_exact`/`identified_likely`/`identified_ambiguous`/`version_unknown`/`not_detected` |
-| 5 | CycloneDX 1.4 SBOM generation from SCA tiers | Pass | Deterministic serial number via evidence hash; unknown versions rendered as `null` |
-| 6 | Offline OSV vulnerability matcher works | Pass | Exact package/version matches, version range comparison (comma-separated `>=X,<Y` and inclusive `..` ranges), snapshot digest recording |
-| 7 | Library/tracker fingerprinting works | Pass | Confidence states documented; structural DEX signature matching only; no runtime or maliciousness claims |
-| 8 | Android network trust-anchor checks integrated | Pass | `network_security_config.xml` parsed for trust-anchor sources, custom anchors, debug flags, cleartext perms |
-| 9 | Engine registrations include certificates and sca | Pass | `certificates` and `sca` engines registered in `worker/src/droidtrace/engines/registry.py`; `ANALYSIS_ENGINES` extended in backend config |
-| 10 | Static rules catalogue validated and published | Pass | `scripts/generate_static_rules.py` written; 20-rule catalogue published to package data |
-| 11 | Certificate, SCA, SBOM, and vulnerability matcher integrated through supervisor | Pass | End-to-end flow with synthetic APK verified; report digests and provenance preserved |
-| 12 | Quality gates pass (ruff, mypy, pytest) | Pass | 88 of 94 worker tests pass (6 pre-existing failures); ruff clean; mypy clean |
+| 1 | Certificate adapter runs `apksigner verify --output json` when available | **Pass (limited)** | The runner prefers `apksigner` when present and uses the bounded pure-Python v1/signing-block parser otherwise. The worker image does not install build-tools, so the live run used the parser: one v1 signer was read, `signature_verified=false`. No cryptographic verification is claimed. |
+| 2 | Certificate adapter trust-anchor findings from NSC XML | Pass | `certificates.network_security_config.*` findings cover cleartext, debug trust and custom anchors; unit-tested with a synthetic NSC report |
+| 3 | Two-tier SCA Tier A (build-provenance) works | Pass | `test_sca_adapter.py` covers Gradle lockfile parsing, declared/resolved status and direct/transitive distinction |
+| 4 | Two-tier SCA Tier B (APK-inferred) works | Pass | Live job identified `androidx-libraries` and `okhttp` across two DEX members; confidence is `identified_likely`, versions stay unknown |
+| 5 | CycloneDX 1.4 SBOM generation from SCA tiers | **Pass (limited)** | `sca_runner` now embeds a deterministic, 1.4-shaped `sbom` object; unknown versions are omitted, never guessed, and are marked `version_unknown`. It is a component inventory, not a full build SBOM and not externally schema-validated. |
+| 6 | Offline OSV vulnerability matcher works | **Pass (limited)** | Exact/range/candidate matching and digest recording are covered by tests; the live deployment has no snapshot, so the job reports `not_configured` and makes no vulnerability claim (X-02) |
+| 7 | Library/tracker fingerprinting works | Pass | Structural DEX signatures only; confidence states documented; no runtime or maliciousness claim |
+| 8 | Android network trust-anchor checks integrated | Pass | NSC findings are produced by the registered certificate normalizer; live APK had no NSC, the branch is unit-tested |
+| 9 | Engine registrations include certificates and sca | Pass | Both are `integrated` in `worker/src/droidtrace/engines/registry.py`; the live session catalogue lists all 14 engines |
+| 10 | Static rules catalogue validated and published | **Pass (corrected)** | The catalogue is published by `scripts/sync_static_rules.py` (the earlier report named a non-existent `generate_static_rules.py`); the 20-rule catalogue is unchanged |
+| 11 | Certificate, SCA, SBOM, and vulnerability matcher integrated through supervisor | **Pass (limited)** | Live job `e3928bb1-…` ran both engines through the supervisor, preserved raw reports, and produced normalized findings; SCA carries the SBOM. Vulnerability matching is the X-02 limit. |
+| 12 | Quality gates pass (ruff, mypy, pytest) | Pass | Focused Phase 06/SCA suites 19 passed; worker full suite 204 collected/203 passed/1 skipped; ruff and formatting clean; worker mypy 0 issues in 79 files |
+
+### 2.1 Live verification (2026-10-26)
+
+`scripts/live_phase06_07_check.py` builds a purpose-made APK (real v1 JAR
+signature when `keytool`/`jarsigner` are available, two DEX members naming
+`androidx` and `okhttp`, a nested archive, a high-entropy entry, a UPX marker,
+a masquerading filename and a native library), uploads it, submits the seven
+Phase 06/07 engines, waits for the worker, and records the job, task, raw
+report and rule evidence.
+
+| Item | Recorded value |
+|---|---|
+| Case | `41ecb35e-e479-40b7-ad8f-c8fd52f0c023` |
+| Artifact | `81a83950-2c74-429c-9b04-e19b6c0654ed` |
+| APK SHA-256 | `1fd3800f8a546668505ed297e829a39c9a7e6db96498930fdafeab5ceb43499b` |
+| Job | `10ea860b-401c-41d6-94ee-28a3e782f6b2` |
+| Job status | `partial` — **only** because SCA vulnerability matching has no snapshot |
+| Certificates | `succeeded_with_findings`, 1 finding, rule `certificates.signer`, raw format `droidtrace.certificate.report/1.0` |
+| SCA | `partial`, 2 findings, rule `sca.component.tier_b`, raw format `droidtrace.sca.report/1.0` |
+| SCA raw report | SHA-256 `9359adcd37cb3694cbf1533872ace5cdca2ad37db7550233d7a1d6d6c1014ea7` (3,953 bytes) |
+| SBOM in raw report | `bomFormat=CycloneDX`, `specVersion=1.4`, serial `urn:uuid:e18e685f-2ba1-5e7c-bcac-5b0dd855bdaa`, 2 components (`androidx-libraries`, `okhttp`), both version-absent with PURLs but no `@unknown` |
+| SCA skipped reason | `vulnerability matching was not completed: No offline OSV snapshot is configured…` |
+| Summary | `artifacts/phase06-07-live/summary.json` (outside Git; full job evidence is reproducible from the script) |
+
+The certificate finding records a v1 signer with a DER SHA-256 fingerprint and
+`signature_verified=false`. The SCA findings identify the `androidx-libraries`
+and `okhttp` families; neither carries an artifact version because the APK
+does not contain one. The SBOM rows above were read back from the immutable raw
+report in the artifact store, not inferred from source. The script asserts that
+the only `partial` state is the documented SCA data dependency; any other
+failure makes it exit non-zero. This run is against the rebuilt worker image
+that includes the Phase 06/07 runners, normalizers and SBOM change; the earlier
+2026-10-26 run of job `e3928bb1-…` was superseded by this one.
 
 ---
 
@@ -139,7 +170,7 @@
 
 ## 5. Static Rules Catalogue
 
-- `scripts/generate_static_rules.py` written to validate and publish the 20-rule catalogue
+- The catalogue is published by `scripts/sync_static_rules.py` (the earlier report named a non-existent `generate_static_rules.py`)
 - Catalogue JSON at `shared/static-rules/droidtrace-static-rules.json` remains source of truth
 - Package data updated in `pyproject.toml` across all modules
 
@@ -147,13 +178,13 @@
 
 ## 6. Known Limitations
 
-- Certificate trust-anchor findings are best-effort — parsed from NSC XML but not independently verified
-- SCA Tier B confidence states reflect structural signature presence, not runtime usage or maliciousness
-- Library fingerprinting matches structural DEX signatures only; version is always `unknown`
-- Vulnerability matching is offline against stored snapshots — does not cover newly disclosed vulnerabilities
-- SBOM unknown versions are `null`; no version guessing or fabrication
-- MinIO product image pull denied (treated as `UNVERIFIED`); S3 alternative verified against RustFS)
-- Hosted GitHub Actions: `UNVERIFIED` unless remote repository added
+- Certificate trust-anchor findings are best-effort — parsed from NSC XML but not independently verified.
+- The worker image does not ship `apksigner`; the live run parsed a real v1 certificate but did **not** cryptographically verify the signature (`signature_verified=false`). That distinction is preserved in the finding.
+- SCA Tier B confidence states reflect structural signature presence, not runtime usage or maliciousness.
+- Tier B components carry no artifact version; the SBOM omits the version and marks `version_unknown`.
+- Vulnerability matching is offline against a configured snapshot. This deployment has no snapshot, so the live SCA task is `partial` and reports `not_configured` (X-02). No "no known vulnerabilities" claim is possible.
+- The SBOM is a bounded component inventory, not a full build/lockfile SBOM, and was not validated against an external CycloneDX schema in this freeze.
+- MinIO product image pull is denied; the stack uses the documented RustFS S3 fallback.
 
 ---
 
@@ -215,6 +246,18 @@
 | File | Description |
 |---|---|
 | `test_adapters.py` | Updated adapter test fixtures and assertions |
+
+### New — supervised runners, normalizers and live evidence (2026-10-26)
+
+| File | Description |
+|---|---|
+| `worker/src/droidtrace/engines/programs/certificate_runner.py` | Bounded v1 PKCS#7 and v2/v3/v3.1 signing-block reader; optional `apksigner`; NSC parsing |
+| `worker/src/droidtrace/engines/programs/sca_runner.py` | Multi-DEX Tier B scan, deterministic SBOM, offline OSV matching |
+| `worker/src/droidtrace/engines/adapters/cyclonedx_generator.py` | Rewritten deterministic CycloneDX 1.4-shaped inventory |
+| `shared/evidence-contracts/python/droidtrace_evidence/normalizers/{certificate,sca}.py` (+ generated copies) | Registered normalizers for both raw formats |
+| `worker/tests/test_phase06_engines.py` | 15 focused tests, including a real `jarsigner` v1 signature and the SBOM |
+| `worker/tests/test_vuln_matcher.py` | Added the unknown-version regression |
+| `scripts/live_phase06_07_check.py` | Reproducible live job; writes `artifacts/phase06-07-live/summary.json` |
 
 ---
 

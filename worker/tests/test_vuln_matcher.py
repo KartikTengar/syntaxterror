@@ -75,6 +75,22 @@ def test_the_matcher_reports_an_exact_advisory_hit() -> None:
     assert no_hit["state"] == "no_matching_advisory"
 
 
+def test_an_unknown_component_version_is_not_compared_as_a_number() -> None:
+    """The SCA report says ``unknown``; that is a state, not a version."""
+    matcher = VulnerabilityMatcher(
+        {
+            "ADV-2": {
+                "ecosystem": "maven",
+                "name": "androidx-libraries",
+                "range": "..1.0.0",
+            }
+        }
+    )
+    result = matcher.match("maven", "androidx-libraries", "unknown")
+    assert result["state"] == "version_unknown"
+    assert result["advisory_id"] == "ADV-2"
+
+
 def test_the_matcher_without_a_snapshot_says_so() -> None:
     result = VulnerabilityMatcher().match("pip", "requests", "2.1")
     assert result["state"] == "source_unavailable"

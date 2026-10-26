@@ -25,12 +25,20 @@ from droidtrace_evidence.capabilities import (
     InvocationSpec,
 )
 
+from droidtrace.engines.adapters.phase07_support import (
+    accepts_zip,
+    build_phase07_request,
+    collect_phase07_report,
+    phase07_report_is_complete,
+    phase07_tool_version,
+)
 from droidtrace.engines.base import (
     EngineAdapter,
     InvalidOutputError,
     RawOutput,
     UnsupportedInputError,
 )
+from droidtrace.execution.supervisor import ExecutionRequest, ExecutionResult, ResourceLimits
 
 # ──────────────────────────────────────────────────────────────────────
 # Entropy thresholds
@@ -174,6 +182,10 @@ class EntropyAnalysisAdapter(EngineAdapter):
     #: Report file name written into the scratch directory.
     REPORT_FILE_NAME = "entropy-analysis-report.json"
 
+    def __init__(self, executable: Path | None = None, *, version: str = "1.0.0") -> None:
+        self._executable = executable or Path("/app/engines/droidtrace-phase07")
+        self._version = version
+
     def capabilities(self) -> AdapterCapabilities:
         """What this adapter supports."""
         return AdapterCapabilities(
@@ -194,24 +206,30 @@ class EntropyAnalysisAdapter(EngineAdapter):
             ),
             invocation=InvocationSpec(
                 method=InvocationMethod.SUBPROCESS,
-                executable="",
-                argument_template=("{input}",),
+                executable=str(self._executable),
+                argument_template=(
+                    "--mode",
+                    self.name,
+                    "{input}",
+                    "--output",
+                    self.REPORT_FILE_NAME,
+                ),
+                output_file=self.REPORT_FILE_NAME,
             ),
-            tool_version_discovery=("the adapter reports the version of the tool it ran"),
-            raw_output_format="droidtrace.entropy_analysis.report/1.0",
+            tool_version_discovery="the runner records its version in the report",
+            raw_output_format=self.REPORT_FORMAT,
+            raw_output_schema_version="1.0",
+            known_limitations=(
+                "Entropy and decode-candidate detection are heuristics; high entropy "
+                "has legitimate causes and is not a verdict.",
+                "A decode candidate is a candidate only; decoded text is not treated "
+                "as executable content or as evidence of intent.",
+            ),
         )
 
     def accepts(self, input_path: Path) -> bool:
-        """Return True if *input_path* points to a ZIP archive we can process."""
-        p = input_path
-        if not p.is_file():
-            return False
-        suffix = p.suffix.lower()
-        if suffix in (".zip", ".apk"):
-            return True
-        if p.suffixes:
-            return p.suffixes[-1].lower() == ".zip"
-        return False
+        """APKs and ZIPs are both ZIP archives, whatever the request named them."""
+        return accepts_zip(input_path)
 
     def _parse_zip_entries(self, zip_path: Path) -> list[dict[str, Any]]:
         """Parse ZIP entries and compute entropy/signals for each."""
@@ -259,71 +277,57 @@ class EntropyAnalysisAdapter(EngineAdapter):
 
     def build_request(
         self,
+        *,
         input_path: Path,
         scratch: Path,
-        timeout_seconds: int,
-        limits: Any,
+        timeout_seconds: float,
+        limits: ResourceLimits,
         max_output_bytes: int,
-    ) -> dict[str, Any]:
-        """Build the execution request dict for the supervisor."""
-        return {
-            "input_path": str(input_path),
-            "scratch_dir": str(scratch),
-            "timeout_seconds": timeout_seconds,
-            "max_output_bytes": max_output_bytes,
-            "adapter": self.name,
-        }
-
-    def collect_raw_output(self, result: Any, scratch: Path) -> RawOutput:
-        """Collect and parse the raw entropy analysis report from the supervisor.
-
-        Falls back to in-process analysis if no valid supervisor report is found.
-        """
-        report_path = scratch / self.REPORT_FILE_NAME
-        if report_path.is_file():
-            try:
-                data = report_path.read_bytes()
-                report = json.loads(data)
-                if (
-                    isinstance(report, dict)
-                    and "entries" in report
-                    and isinstance(report["entries"], list)
-                ):
-                    return RawOutput(
-                        data=data,
-                        format=self.REPORT_FORMAT,
-                        file_name=self.REPORT_FILE_NAME,
-                    )
-            except (json.JSONDecodeError, OSError):
-                pass  # fall through to in-process
-
-        # Fall back to in-process analysis
-        inp = getattr(self, "_last_input_path", None)
-        if inp and Path(inp).is_file():
-            entries = self._parse_zip_entries(Path(inp))
-        else:
-            entries = []
-
-        report = {"entries": entries}
-
-        report_data = json.dumps(report, sort_keys=True).encode()
-        return RawOutput(
-            data=report_data,
-            format=self.REPORT_FORMAT,
-            file_name=self.REPORT_FILE_NAME,
+    ) -> ExecutionRequest:
+        """Build the supervised request for the entropy runner."""
+        return build_phase07_request(
+            executable=self._executable,
+            mode=self.name,
+            report_file_name=self.REPORT_FILE_NAME,
+            input_path=input_path,
+            scratch=scratch,
+            timeout_seconds=timeout_seconds,
+            limits=limits,
+            max_output_bytes=max_output_bytes,
         )
 
-    def report_is_complete(self, raw: RawOutput) -> bool:
-        """A complete report has an 'entries' list."""
-        if not isinstance(raw.data, bytes):
-            return False
-        try:
-            report = json.loads(raw.data)
-        except json.JSONDecodeError:
-            return False
-        return (
-            isinstance(report, dict) and "entries" in report and isinstance(report["entries"], list)
+    def collect_raw_output(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> RawOutput | None:
+        """The report the runner wrote. There is no in-process fallback."""
+        return collect_phase07_report(
+            result=result,
+            scratch=scratch,
+            report_file_name=self.REPORT_FILE_NAME,
+            report_format=self.REPORT_FORMAT,
         )
+
+    def tool_version(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> str | None:
+        """The runner version reported by the runner."""
+        return phase07_tool_version(scratch=scratch, report_file_name=self.REPORT_FILE_NAME)
+
+    def report_is_complete(self, data: bytes) -> bool:
+        """A complete report declares its entries list."""
+        return phase07_report_is_complete(data, result_key="entries")
+
+    def run_report(self, input_path: Path) -> list[dict[str, Any]]:
+        """The entropy payload (runner helper)."""
+        if not input_path.is_file():
+            raise UnsupportedInputError(f"Input not found: {input_path}")
+        return self._parse_zip_entries(input_path)
 
     def run(self, input_path: Path, output_dir: Path) -> dict[str, Any]:
         """Execute the entropy analysis and string-decoding.

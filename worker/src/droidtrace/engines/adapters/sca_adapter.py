@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -34,7 +35,7 @@ from droidtrace_evidence.capabilities import (
 )
 
 from droidtrace.engines.base import EngineAdapter, RawOutput, UnsupportedInputError
-from droidtrace.execution.supervisor import ExecutionResult
+from droidtrace.execution.supervisor import ExecutionRequest, ExecutionResult, ResourceLimits
 
 #: The format of the native SCA report.
 REPORT_FORMAT = "droidtrace.sca.report/1.0"
@@ -342,128 +343,160 @@ def _build_sbom_tier_a(components: list[dict[str, Any]]) -> dict[str, Any]:
 KNOWN_LIBRARY_FINGERPRINTS: dict[tuple[str, str, str], str] = {}
 
 
-def _identify_from_dex_signatures(
-    dex_path: Path,
-) -> list[dict[str, Any]]:
-    """Identify third-party libraries from DEX file signatures (Tier B).
+#: Known third-party namespace families, longest prefix first so that
+#: ``com.google.android.gms`` is not swallowed by ``com.google.android``.
+#:
+#: ``group`` and ``name`` identify the *family* the class namespace belongs
+#: to. It is deliberately not presented as a resolved Maven coordinate: the
+#: APK does not carry the artifact version, and inventing one would be worse
+#: than reporting the family with ``version_state=version_unknown``.
+_KNOWN_LIBRARY_FAMILIES: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "com.google.android.gms",
+        "com.google.android.gms",
+        "play-services",
+        "play_services",
+        "identified_likely",
+    ),
+    ("com.squareup.okhttp", "com.squareup.okhttp3", "okhttp", "okhttp", "identified_likely"),
+    (
+        "com.squareup.retrofit",
+        "com.squareup.retrofit2",
+        "retrofit",
+        "retrofit",
+        "identified_likely",
+    ),
+    ("com.squareup.picasso", "com.squareup.picasso", "picasso", "picasso", "identified_likely"),
+    (
+        "com.google.android",
+        "com.google.android",
+        "google-android-libraries",
+        "google_libs",
+        "identified_ambiguous",
+    ),
+    (
+        "com.facebook.fbui",
+        "com.facebook.fbui",
+        "facebook-ui",
+        "facebook_ui",
+        "identified_ambiguous",
+    ),
+    (
+        "com.exoduspackage",
+        "com.exoduspackage",
+        "exodus-tracker",
+        "exodus_tracker",
+        "identified_ambiguous",
+    ),
+    ("androidx.", "androidx", "androidx-libraries", "androidx", "identified_likely"),
+)
 
-    Sources of evidence:
-    - Class names that match known library patterns (e.g., Google Play Services,
-      AndroidX, support libraries).
-    - Package namespace prefixes that are reliably associated with known SDKs.
-    - META-INF file signatures where present.
-    - Kotlin metadata markers in DEX code items.
 
-    Returns a list of identification dicts with confidence states as documented
-    in the Phase 06 plan.
+def _class_names(dex_bytes: bytes) -> list[str]:
+    """Read the class descriptors from a DEX byte string.
+
+    The DEX string pool is encoded as modified UTF-8, so the descriptors are
+    readable without decoding the whole instruction stream. This is a
+    signature scan, not a DEX parser: it never executes or decompiles code.
     """
+    try:
+        text = dex_bytes.decode("utf-8", errors="replace")
+    except Exception:  # noqa: BLE001 - a decode failure is an empty scan, not a crash
+        return []
+    # A DEX type descriptor separates packages with '/', while the known
+    # library families are written as dotted Java names.
+    return [
+        match.replace("/", ".").rstrip(";> ")
+        for match in re.findall(r"L([A-Za-z_][A-Za-z0-9_/.>;-]*)", text)
+    ]
+
+
+def _identify_from_dex_bytes(dex_bytes: bytes) -> list[dict[str, Any]]:
+    """Identify third-party library families from one DEX byte string (Tier B)."""
+    families: dict[str, dict[str, Any]] = {}
+    examples: dict[str, list[str]] = {}
+    for clean in _class_names(dex_bytes):
+        if clean.startswith(("java.", "javax.", "android.system", "android.", "com.android.")):
+            continue
+        match: tuple[str, str, str, str] | None = None
+        for prefix, group, name, label, confidence in _KNOWN_LIBRARY_FAMILIES:
+            if clean.startswith(prefix):
+                match = (group, name, label, confidence)
+                break
+        if match is None:
+            continue
+        group, name, label, confidence = match
+        key = f"{group}:{name}"
+        families.setdefault(
+            key,
+            {
+                "group": group,
+                "name": name,
+                "version": None,
+                "version_state": "version_unknown",
+                "library_name": name,
+                "confidence": confidence,
+                "identification_method": "dex_signature",
+                "evidence": f"DEX class names matching the {label} namespace",
+                "framework_prefix": label,
+            },
+        )
+        bucket = examples.setdefault(key, [])
+        if len(bucket) < 5 and clean not in bucket:
+            bucket.append(clean)
     result: list[dict[str, Any]] = []
+    for key, identification in sorted(families.items()):
+        identification["example_classes"] = examples.get(key, [])
+        result.append(identification)
+    return result
+
+
+def _identify_from_dex_signatures(dex_path: Path) -> list[dict[str, Any]]:
+    """Identify third-party library families from a standalone DEX file."""
     try:
         raw = dex_path.read_bytes()
     except OSError:
-        return result
+        return []
+    return _identify_from_dex_bytes(raw)
 
-    # Decode readable strings from the DEX file for pattern matching
+
+def _identify_from_apk(apk_path: Path) -> tuple[list[dict[str, Any]], list[str], int]:
+    """Identify library families from every ``classes*.dex`` member of an APK.
+
+    Returns the identifications, the members that could not be read and the
+    number of DEX members scanned. An APK with no DEX member is a complete
+    scan with no identification, not a scan that failed.
+    """
+    import zipfile
+
+    merged: dict[str, dict[str, Any]] = {}
+    problems: list[str] = []
+    dex_count = 0
     try:
-        text = raw.decode("utf-8", errors="replace")
-    except Exception:
-        text = ""
-
-    # Find class-like strings in the DEX file
-    # DEX strings include fully-qualified class names like:
-    # Lcom/google/android/gms/base/GoogleSignIn.class
-    class_pattern = re.findall(r"L([A-Za-z_][A-Za-z0-9_/.>;-]*)", text)
-
-    # Known library namespace prefixes (based on actual Android SDK packages)
-    known_prefixes = [
-        ("com.android", "system"),
-        ("com.google.android.gms", "play_services"),
-        ("com.google.android", "google_libs"),
-        ("androidx.", "androidx"),
-        ("android.", "android_frame"),
-        ("com.squareup.okhttp", "okhttp"),
-        ("com.squareup.retrofit", "retrofit"),
-        ("com.squareup.picasso", "picasso"),
-        ("com.facebook.fbui", "facebook_ui"),
-        ("com.exoduspackage", "exodus_tracker"),
-    ]
-
-    library_findings: dict[str, dict[str, Any]] = {}
-
-    for cls_name in class_pattern:
-        # Remove trailing semicolons, angles, and method descriptors
-        clean = cls_name.rstrip(";> ")
-
-        # Skipjava.lang. and android.system. system packages
-        if clean.startswith("java.") or clean.startswith("android.system"):
-            continue
-
-        # Check against known library prefixes
-        matched_category = None
-        for prefix, category in known_prefixes:
-            if clean.startswith(prefix) or (prefix.rstrip(".") and prefix.rstrip(".") in clean):
-                matched_category = category
-                break
-
-        if matched_category is None:
-            # Unknown library — skip (not a recognized SDK/tracker)
-            continue
-
-        # Determine confidence state based on the matched prefix
-        if matched_category == "play_services":
-            # Google Play Services: very likely present in modern apps
-            confidence = "identified_likely"
-            version_state = "version_unknown"
-        elif matched_category == "android_frame":
-            # Android framework APIs: system, not third-party
-            confidence = "not_detected"
-            version_state = None
-            library_name = clean
-        elif matched_category == "exodus_tracker":
-            # Exodus-style tracker: present but version may be unknown
-            confidence = "identified_ambiguous"
-            version_state = "version_unknown"
-            library_name = clean
-        elif matched_category in ("okhttp", "retrofit", "picasso"):
-            # Known SDKs with likely presence
-            confidence = "identified_likely"
-            version_state = "version_unknown"
-            library_name = clean
-        else:
-            # Unknown within known families → ambiguous
-            confidence = "identified_ambiguous"
-            version_state = "version_unknown"
-            library_name = clean
-
-        # Avoid duplicate entries for the same library name
-        if library_name in library_findings:
-            # Upgrade confidence if the new one is more specific
-            # (simple heuristic: keep the first entry)
-            continue
-
-        library_findings[library_name] = {
-            "library_signature": library_name,
-            "confidence": confidence,
-            "version_state": version_state,
-            "identification_method": "dex_signature",
-            "evidence": f"DEX class name matching {matched_category} prefix",
-            "framework_prefix": matched_category,
-        }
-
-    # Convert findings to result list
-    for lib_name, info in library_findings.items():
-        result.append(
-            {
-                "library_name": lib_name,
-                "confidence": info["confidence"],
-                "version_state": info["version_state"],
-                "identification_method": info["identification_method"],
-                "evidence": info["evidence"],
-                "framework_prefix": info["framework_prefix"],
-            }
-        )
-
-    return result
+        with zipfile.ZipFile(str(apk_path), "r") as archive:
+            for info in archive.infolist():
+                name = info.filename
+                if not (name.startswith("classes") and name.endswith(".dex")):
+                    continue
+                dex_count += 1
+                try:
+                    payload = archive.read(name)
+                except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
+                    problems.append(f"the DEX member {name} could not be read: {exc}")
+                    continue
+                for identification in _identify_from_dex_bytes(payload):
+                    key = f"{identification['group']}:{identification['name']}"
+                    if key not in merged:
+                        merged[key] = identification
+                        continue
+                    existing = merged[key]
+                    for example in identification.get("example_classes", []):
+                        bucket = existing.setdefault("example_classes", [])
+                        if len(bucket) < 5 and example not in bucket:
+                            bucket.append(example)
+    except (OSError, zipfile.BadZipFile) as exc:
+        problems.append(f"the APK could not be read as a ZIP archive: {exc}")
+    return [merged[key] for key in sorted(merged)], problems, dex_count
 
 
 def _build_sbom_tier_b(identifications: list[dict[str, Any]]) -> dict[str, Any]:
@@ -642,12 +675,20 @@ class ScaAdapter(EngineAdapter):
             components = _parse_version_catalog(catalog_path)
             raw_data = {"tier_a_components": components}
         elif input_type == "apk":
-            # Tier B: APK-inferred library identification
+            # Tier B: APK-inferred library identification. The APK carries the
+            # DEX members; reading the APK itself as a DEX file would identify
+            # nothing, so the archive is opened and each classes*.dex is read.
             artifact_path = Path(metadata.get("artifact_path", ""))
-            identifications = _identify_from_dex_signatures(artifact_path)
-            raw_data = {"tier_b_identifications": identifications}
+            identifications, problems, dex_count = _identify_from_apk(artifact_path)
+            raw_data = {
+                "complete": True,
+                "tier_a_components": [],
+                "tier_b_identifications": identifications,
+                "dex_members_scanned": dex_count,
+                "skipped_reasons": problems,
+            }
         else:
-            raw_data = {"error": f"unsupported input type: {input_type}"}
+            raw_data = {"error": f"unsupported input type: {input_type}", "complete": False}
 
         raw_json = json.dumps(raw_data, ensure_ascii=False, indent=2)
         return RawOutput(
@@ -670,16 +711,189 @@ class ScaAdapter(EngineAdapter):
         return []
 
     def report_is_complete(self, raw: RawOutput) -> bool:
-        """Return True if the raw report contains sufficient data."""
+        """Return True when the report structure is complete.
+
+        An empty component list is a complete scan that identified nothing;
+        an error marker is not. The two are kept apart on purpose.
+        """
         try:
             obj = json.loads(raw.content.decode("utf-8"))
-            return bool(obj.get("tier_a_components") or obj.get("tier_b_identifications"))
         except (json.JSONDecodeError, UnicodeDecodeError):
             return False
+        if obj.get("complete") is False or "error" in obj:
+            return False
+        return isinstance(obj.get("tier_a_components"), list) or isinstance(
+            obj.get("tier_b_identifications"), list
+        )
 
     def report_digest(self, raw: RawOutput) -> str:
         """Return the SHA-256 digest of the raw report content."""
         return hashlib.sha256(raw.content).hexdigest()
+
+
+class ScaEngineAdapter(EngineAdapter):
+    """The supervised SCA engine adapter (Phase 06 integration).
+
+    The worker sends the APK to the ``sca_runner`` program. The runner opens
+    the archive, identifies third-party library families from every
+    ``classes*.dex`` member, and optionally matches the identified components
+    against an offline OSV snapshot. The adapter performs no parsing itself.
+
+    The in-process :class:`ScaAdapter` remains the library API for the Tier A
+    build-metadata parsers, which are exercised directly by tests. A worker
+    job always receives an artifact, so the supervised path is the APK path.
+    """
+
+    name = "sca"
+    adapter_version = "1.0.0"
+
+    #: The report file the runner writes in the scratch directory.
+    REPORT_FILE_NAME = "sca-report.json"
+
+    def __init__(self, executable: Path, *, version: str = "1.0.0") -> None:
+        self._executable = executable
+        self._version = version
+
+    def capabilities(self) -> AdapterCapabilities:
+        """What this adapter supports."""
+        return AdapterCapabilities(
+            engine=self.name,
+            adapter_version=self.adapter_version,
+            normalizer_version="1.0.0",
+            supported_input_types=("apk",),
+            supported_operations=(
+                "sca.tier_b_apk_inferred",
+                "sca.vulnerability_match",
+                "sca.sbom_components",
+            ),
+            unsupported_operations=(
+                "sca.tier_a_build_provenance",
+                "behavioural_analysis",
+                "decompilation",
+                "runtime_analysis",
+            ),
+            invocation=InvocationSpec(
+                method=InvocationMethod.SUBPROCESS,
+                executable=str(self._executable),
+                argument_template=("{input}", "--output", self.REPORT_FILE_NAME),
+                output_file=self.REPORT_FILE_NAME,
+                environment={},
+                in_process=False,
+            ),
+            tool_version_discovery="the runner reports its own version in the report",
+            required_configuration={},
+            external_network_required=False,
+            resource_limits=ResourceLimitsSpec(
+                timeout_seconds=300,
+                cpu_seconds=120,
+                memory_mb=2048,
+                max_output_bytes=1024 * 1024,
+            ),
+            output_limits=OutputLimits(
+                max_raw_output_bytes=8 * 1024 * 1024,
+                max_findings=1000,
+                max_evidence_items=128,
+            ),
+            raw_output_format=REPORT_FORMAT,
+            raw_output_schema_version="1.0",
+            known_limitations=(
+                "Tier B identifies library families from DEX namespace signatures. "
+                "It does not resolve artifact versions, and a structural signature "
+                "does not prove reachability or runtime use.",
+                "A worker job receives the APK, not the build's Gradle/Maven "
+                "metadata, so Tier A build-provenance analysis is not available on "
+                "this path. It remains a library API for supplied metadata.",
+                "Vulnerability matching runs only when an offline OSV snapshot is "
+                "configured; without one the report says the source was unavailable "
+                "rather than presenting a clean result.",
+            ),
+        )
+
+    def accepts(self, input_path: Path) -> bool:
+        """Android packages are ZIP archives."""
+        try:
+            with input_path.open("rb") as handle:
+                return handle.read(4) == b"PK\x03\x04"
+        except OSError:
+            return False
+
+    def build_request(
+        self,
+        *,
+        input_path: Path,
+        scratch: Path,
+        timeout_seconds: float,
+        limits: ResourceLimits,
+        max_output_bytes: int,
+    ) -> ExecutionRequest:
+        """The supervised execution of the SCA runner."""
+        if not self.accepts(input_path):
+            raise UnsupportedInputError(
+                "the artifact is not a ZIP archive, so it is not an Android package"
+            )
+        report_path = scratch / self.REPORT_FILE_NAME
+        environment: dict[str, str] = {}
+        snapshot = os.environ.get("DROIDTRACE_OSV_SNAPSHOT", "")
+        if snapshot:
+            environment["DROIDTRACE_OSV_SNAPSHOT"] = snapshot
+        return ExecutionRequest(
+            argv=[
+                str(self._executable),
+                str(input_path),
+                "--output",
+                str(report_path),
+            ],
+            cwd=scratch,
+            timeout_seconds=timeout_seconds,
+            limits=limits,
+            max_output_bytes=max_output_bytes,
+            env=environment,
+            label=self.name,
+        )
+
+    def collect_raw_output(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> RawOutput | None:
+        """The report the runner wrote."""
+        report_path = scratch / self.REPORT_FILE_NAME
+        try:
+            data = report_path.read_bytes()
+        except OSError:
+            return None
+        if not data.strip():
+            return None
+        return RawOutput(
+            data=data,
+            format=REPORT_FORMAT,
+            schema_version="1.0",
+            file_name=self.REPORT_FILE_NAME,
+        )
+
+    def tool_version(
+        self,
+        result: ExecutionResult,
+        *,
+        scratch: Path,
+    ) -> str | None:
+        """The runner version reported in the report."""
+        report_path = scratch / self.REPORT_FILE_NAME
+        try:
+            document = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        version = document.get("engine_version")
+        return str(version) if version else None
+
+    def report_is_complete(self, data: bytes) -> bool:
+        """Whether the runner completed the component scan."""
+        try:
+            document = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return False
+        return document.get("complete") is True
 
 
 # Provide a convenience for the engine registry

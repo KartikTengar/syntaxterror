@@ -1,7 +1,7 @@
 # DroidTrace Residual Risk Register
 
-- **Version:** 1.1
-- **Date:** 2026-10-23 (reconciled 2026-10-26)
+- **Version:** 1.2
+- **Date:** 2026-10-23 (final-freeze reconciliation 2026-10-26)
 - **Phase:** 15
 - **Owner of the register:** Security lead
 - **Review cadence:** At every phase gate and before any external release
@@ -26,7 +26,7 @@ Severity is the residual risk after existing controls, not the raw threat.
 | R-04 | **No real-world labelled corpus, so no precision, recall, accuracy or calibration claim is possible.** The corpus is synthetic and labels are synthetic expectations, not human-reviewed ground truth. | High (evaluation) | Security lead | Accepted | Keep `accuracy_claimed=false` and `real_malware_claimed=false`. Acquire a licensed, human-reviewed corpus before any detection metric. | `tests/quality/corpus-manifest.json`; benchmark protocol |
 | R-05 | **External corpus gaps remain.** MASTG and DroidBench entries are unresolved; no bytes, licence review or split assignment exist. They contribute to no denominator. | Medium | Security lead | Blocked | Obtain written licence/access approval, immutable hashes, safety handling and a held-out split; update the manifest and re-run the benchmark. | F-900, F-901 unresolved |
 | R-06 | **Live provider and external AI evidence is point-in-time only.** Phase 14 live MalwareBazaar/URLhaus and Phase 13 local Ollama plus one opt-in NVIDIA run passed, but provider schema/terms/rate limits, other models and long-run behaviour remain unverified. | Medium | Integration lead | Mitigated (point-in-time) | Re-run the consented live smoke tests after provider, model or network-policy changes; record request/response metadata without secrets. | Phase 13 §12; Phase 14 §4.3; ADR-023 |
-| R-07 | **`droidtrace-static` is declared but not integrated in the live worker registry.** The static engine and adapter exist and are exercised directly by the benchmark/harness, but the clean-room live flow used only `harness`, `androguard` and `apkid`. | High (capability) | Worker lead | Open | Register and validate the static engine in the worker catalogue, then re-run the clean-room demo and update coverage/traceability evidence. Do not describe the live demo as exercising every static rule. | Clean-room task list; `ANALYSIS_ENGINE_CATALOGUE` |
+| R-07 | **`droidtrace-static` integration was initially missing from the live catalogue.** The engine, adapter and normalizer now exist, and the engine was registered and run live (finding `DT-MANIFEST-005`). Earlier clean-room runs used only `harness`, `androguard` and `apkid`; those historical runs must not be described as exercising every static rule. | Medium (capability) | Worker lead | Mitigated | Keep the static engine in the live catalogue and in the image smoke test; re-run the clean-room demo after adapter changes. | `ANALYSIS_ENGINE_CATALOGUE`; live static run; Phase 20 reconciliation |
 | R-08 | **Evidence packages are unsigned.** SHA-256 proves integrity relative to a recorded digest, not who produced or approved the package. A party that can replace both the package and its expected digest can forge a "verified" result. | High (authenticity) | Security lead | Accepted | Keep the unsigned notice on every surface. Introduce a scoped signing key/trust anchor, rotation and verification policy before claiming authenticity (ADR-017). | `signed=false`, `signature_verified=false`; clean-room package |
 | R-09 | **Fuzzing is structure-aware and deterministic, not coverage-guided.** There is no libFuzzer/AFL run, no sanitizer build and no corpus-minimisation loop. | Medium | Quality lead | Open | Add a continuously run, crash-deduplicating fuzz job with sanitizer builds when the build environment supports it. Keep the current tests as regressions. | `tests/quality/test_phase15_fuzz.py`; 8 tests |
 | R-10 | **STIX/YARA coverage is intentionally partial.** STIX supports a strict subset of patterns; YARA rule semantics are compiled and validated only in the worker; snapshot signatures are not verified. | Medium | Intel lead | Accepted | Document unsupported patterns; add signature verification only with a defined trust model; keep skipped counts visible. | `intel_stix.py`; Phase 14 report |
@@ -39,7 +39,7 @@ Severity is the residual risk after existing controls, not the raw threat.
 | R-17 | **Indicator canonicalisation cannot guarantee semantic equivalence.** URL/domain/hash normalization is deterministic for documented forms, but alternative encodings, IDN edge cases and provider-specific canonicalisation can differ. | Low | Intel lead | Accepted | Report canonical form and attributes; do not treat a normalized indicator as a malware verdict. | Normalizer tests |
 | R-18 | **Corpus metadata contains a minor inconsistency.** `probe_versions` lists `nested.discovery` even though the benchmark has no active nested-discovery probe; the current evidence was generated with that manifest. | Low | Quality lead | Open | Remove or implement the probe in the next corpus revision, then regenerate the manifest, benchmark and clean-room evidence as one versioned change. | `corpus.py`; benchmark `PROBES` |
 | R-19 | **No external penetration test or independent security review.** This review is internal and test-assisted. | Medium | Security lead | Blocked | Commission an independent review before a production/hosted release, scoped to uploads, worker isolation, auth, exports and external-call consent. | This document; no external reviewer |
-| R-20 | **Phase 15's own closure decision remains open.** Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the project's predecessor gate is satisfied. Phase 15's technical gates are green, but its own closure decision and documented limits remain. | Medium (programme) | Project owner | Open | Review Phase 15's documented limitations and record its own closure decision. Do not present the absence of a decision as a Phase 13 blocker. | Phase 13/14/15 reports |
+| R-20 | **Phase 15 closed PASS (limited) on 2026-10-26.** Phase 13 and Phase 14 both closed PASS the same day, so the predecessor gate is satisfied. Phase 15's own closure decision is recorded against its documented limits; the unexecuted evidence (licensed corpus, external pen test, full provider matrix) remains an external limitation, not a hidden pass. | Low (programme) | Project owner | Accepted | Keep X-03…X-05 visible; do not report a detection metric until a licensed corpus exists. | `PHASE-15-REPORT.md` §1/§8; `CLOSURE-EXCEPTIONS-2026-10-26.md` |
 
 ## Risk acceptance summary
 
@@ -54,4 +54,10 @@ controls, but it cannot yet demonstrate:
 - browser E2E, sustained load/soak and coverage-guided fuzzing.
 
 Those gaps are not hidden behind a "clean" result. They are recorded here and
-in the Phase 15 report's known-limitations section.
+in the Phase 15 report's known-limitations section. The final-freeze owner
+exceptions (X-01…X-20) are recorded in
+[`../reports/CLOSURE-EXCEPTIONS-2026-10-26.md`](../reports/CLOSURE-EXCEPTIONS-2026-10-26.md).
+
+**One phase gate is deliberately not covered by an exception:** Phase 08's live
+ADB/Frida capture. It remains PARTIAL unless the capture is actually executed;
+no residual-risk acceptance converts it to green.

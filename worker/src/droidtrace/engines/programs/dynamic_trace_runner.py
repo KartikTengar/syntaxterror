@@ -26,6 +26,8 @@ import json
 import sys
 from pathlib import Path
 
+from droidtrace_evidence.version import NORMALIZER_VERSION
+
 from droidtrace.dynamic_trace_schema import TraceEnvelope
 from droidtrace.trace_importer import import_trace_file
 from droidtrace.trace_replay import ReplayConfiguration, replay_trace_envelope
@@ -79,7 +81,7 @@ def run(path: Path) -> dict[str, object]:
         envelope,
         ReplayConfiguration(
             schema_version="1.0",
-            normalizer_version="1.0",
+            normalizer_version=NORMALIZER_VERSION,
             rule_order=DEFAULT_RULE_ORDER,
         ),
     )

@@ -27,16 +27,7 @@ from droidtrace_evidence.version import NORMALIZER_VERSION
 #: never inspected" without the backend keeping a second copy of the
 #: worker's list. The worker's registry is checked against this list by a
 #: worker test, so the two cannot drift apart silently.
-PLANNED_ENGINES: tuple[str, ...] = (
-    "certificates",
-    "elf_jni",
-    "entropy_analysis",
-    "evasion",
-    "nested_artifacts",
-    "packer_signals",
-    "sca",
-    "zip_inventory",
-)
+PLANNED_ENGINES: tuple[str, ...] = ("evasion",)
 
 
 class InvocationMethod(str, Enum):

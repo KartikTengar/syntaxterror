@@ -2,7 +2,7 @@
 
 - **Phase:** P15
 - **Date:** 2026-10-23 (technical evidence refreshed 2026-10-25; predecessor gate reconciled 2026-10-26)
-- **Status:** **PARTIAL (technical gates green; own closure decision pending)** — the hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean in 103 files and worker mypy in 72 files. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the sequential predecessor gate is satisfied. Phase 15 remains PARTIAL because its own closure decision has not been recorded and the documented limits in §6 remain. Current local results: backend **1023 passed/8 skipped, 87% coverage**, worker **178 passed/1 skipped**, frontend **136 passed**, quality **36 passed**, mypy **103 + 72 files clean**.
+- **Status:** **PASS (limited)** — closed on 2026-10-26. The hosted-CI and worker-type-check blockers recorded when this report was written are resolved. GitHub Actions run `40193638691` on `main` at `e0f7571` passed all six jobs, including the Phase 15 quality suite and the coverage gate; backend mypy is clean and worker mypy is clean. A live local Ollama model was exercised through the existing health, brief and assessment routes, with a negative control proving typed failure and no remote fallback. Phase 13 and Phase 14 both closed PASS on 2026-10-26, so the sequential predecessor gate is satisfied. Phase 15's own closure decision is recorded in §1 and §8: the remaining limits (licensed real-world corpus, independent external pen test, full external provider matrix) are owner-accepted external dependencies **X-03…X-05** in [`CLOSURE-EXCEPTIONS-2026-10-26.md`](CLOSURE-EXCEPTIONS-2026-10-26.md). No accuracy, precision, recall or production-readiness claim is made.
 - **Plan:** [`DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md`](../../DroidTrace_Detailed_Phase_Plans/PHASES/PHASE-15-SECURITY_VALIDATION_BENCHMARK_QUALITY.md)
 - **Threat model:** [`docs/security/THREAT_MODEL.md`](../security/THREAT_MODEL.md)
 - **Residual risks:** [`docs/security/RESIDUAL_RISK_REGISTER.md`](../security/RESIDUAL_RISK_REGISTER.md)
@@ -62,22 +62,23 @@ The predecessor gate is now satisfied:
    accuracy). Phase 14 closed with live MalwareBazaar/URLhaus evidence. The
    repository's sequential predecessor rule no longer blocks Phase 15.
 
-Phase 15 remains **PARTIAL** for its own reasons, not because of Phase 13:
+Phase 15's own closure decision:
 
-1. **Its own closure decision has not been recorded as PASS.** The technical
-   gates are green for the tested surfaces, but the limitations in §6 remain
-   (synthetic corpus, no real-world detection metric, no coverage-guided
-   fuzzing, no soak test, no external penetration test, no browser E2E for the
-   Phase 15 clean-room flow, and a point-in-time rather than continuous
-   live-provider/live-model evidence base).
-2. **Closing the predecessor gate does not close this phase.** The phase needs
-   an explicit decision against its own documented limits. This report does not
-   make that decision.
+1. **The technical gates are green for the tested surfaces.** The complete
+   backend, worker, frontend and quality suites pass; hosted CI passed all six
+   jobs; mypy is clean; the live local model positive and negative controls
+   executed; the clean-room workflow reproduced.
+2. **The remaining limitations are external or explicitly out of scope.**
+   The licensed real-world corpus, the independent external penetration test
+   and the full external provider matrix cannot be obtained in this environment.
+   The owner accepted them as **X-03**, **X-04** and **X-05** on 2026-10-26.
+   Synthetic fixtures, the internal security review and the executed local model
+   remain the evidence base; they do not support a detection metric.
 
-**Decision:** `PARTIAL` pending Phase 15's own closure decision. The Phase 15
-implementation and technical gates are green for the tested surfaces, and no
-unsupported detection rate is claimed. The remaining Phase 15 caveats are
-recorded in §6.
+**Decision:** `PASS (limited)` as of 2026-10-26. This closes Phase 15's own gate
+without converting an external dependency into completed work. No accuracy,
+precision, recall, calibration or production-readiness claim is made, and the
+caveats in §6 remain current.
 
 ---
 
@@ -544,8 +545,9 @@ directory for reproducibility.
 17. **Phase 13 and Phase 14 are closed PASS (2026-10-26).** Phase 13 closed
     with a live local Ollama path and an 8/8 human review; Phase 14 closed with
     live MalwareBazaar/URLhaus evidence. Phase 15's predecessor gate is
-    satisfied. Phase 15 remains PARTIAL on its own closure decision and the
-    limitations in this section.
+    satisfied. Phase 15 closed **PASS (limited)** on 2026-10-26 against the
+    limitations in this section; the licensed corpus, independent pen test and
+    provider matrix remain owner-accepted external dependencies X-03…X-05.
 
 ---
 
@@ -655,42 +657,38 @@ No model weights, APK bytes or secrets are committed.
 | Phase exit gate: regressions fail CI | **Pass for the configured workflow** | The workflow runs the quality suite and fails on a test failure; the positive hosted run and local mutation test support enforcement. A negative hosted run is not evidenced. |
 | Phase exit gate: performance/resource assumptions measured on a named environment | **Pass, descriptive only** | `local-linux-x86_64`, 8 CPUs, kernel/package versions recorded; local model latency recorded descriptively (health ~1.7 s, brief 20.9 s, assessment 13.2 s); no throughput claim |
 
-**Overall:** **PARTIAL pending Phase 15's own closure decision.** The Phase 15
-implementation and technical gates are green for the tested surfaces, including
-live local inference and a no-fallback negative control. Phase 13 and Phase 14
-both closed PASS on 2026-10-26, so the sequential predecessor gate is satisfied.
-The phase is not marked PASS here because its own limits in §6 remain and no
-closure decision has been recorded; that is a separate decision from Phase 13.
+**Overall:** **PASS (limited), closed 2026-10-26.** The Phase 15 implementation
+and technical gates are green for the tested surfaces, including live local
+inference and a no-fallback negative control. Phase 13 and Phase 14 both closed
+PASS on 2026-10-26, so the sequential predecessor gate is satisfied. The
+remaining limits in §6 are owner-accepted external dependencies X-03…X-05;
+none of them is represented as executed. No accuracy or production-readiness
+claim is made.
 
 ---
 
 ## 9. Handoff
 
-Next work in dependency order:
+Phase 15 is closed. The next work in dependency order:
 
-1. **Record Phase 15's own closure decision against the §6 limits.** Do not mark
-   it PASS merely because Phase 13/14 closed. If the remaining limits are
-   acceptable for this phase, record that decision explicitly; otherwise scope
-   the missing evidence (real-world corpus, browser E2E, soak/fuzz) before
-   closing.
-2. **Confirm Phase 14's live-provider evidence remains current.** It closed PASS
-   on 2026-10-26 with MalwareBazaar/URLhaus; re-run the live suite after any
-   provider, schema or network-policy change.
-3. **Commit the current diff and run the hosted workflow on it.** The recorded
-   CI run predates these changes. Ideally add a throwaway negative run (a known
-   failing test on a scratch branch) to evidence that CI catches a regression;
-   do not merge it.
-4. **Register and validate `droidtrace-static` in the live worker catalogue**,
-   then re-run the clean-room demo and update the live evidence.
-5. **Acquire a licensed, human-reviewed corpus** before reporting any detection
+1. **Acquire a licensed, human-reviewed corpus** before reporting any detection
    metric. Keep the synthetic suite as a deterministic regression harness.
+   (External dependency X-03; remains open after closure.)
+2. **Commission an independent external penetration test** if an assurance
+   statement is required. (X-04.)
+3. **Expand the external provider matrix** only when credentials, terms and rate
+   limits are available; do not generalise the current single-provider evidence.
+   (X-05.)
+4. **Commit the current diff and run the hosted workflow on it.** The recorded
+   CI run predates these changes; the final freeze run is recorded in the
+   project status audit.
+5. **Register and validate `droidtrace-static` in the live worker catalogue**,
+   then re-run the clean-room demo and update the live evidence.
 6. **Add package signing** only with a scoped trust anchor; until then keep the
    unsigned notice on every surface.
-7. **Add coverage-guided fuzzing, an external security review, a rebuilt
-   Compose/browser E2E run and a pinned-hardware concurrency benchmark** before
-   making production-readiness claims.
+7. **Add coverage-guided fuzzing, a soak test and a pinned-hardware concurrency
+   benchmark** before making production-readiness claims.
 
 The local model remains outside the repository under
 `/run/media/ma1nduck/College & Tools1/.droidtrace-ollama`; it is not a build
-dependency and must not be committed. No Phase 16 work should be marked
-complete by treating this partial status as a pass.
+dependency and must not be committed.

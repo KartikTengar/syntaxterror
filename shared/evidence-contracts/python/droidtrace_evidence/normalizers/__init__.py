@@ -17,9 +17,12 @@ from collections.abc import Callable
 from droidtrace_evidence.normalizers import (
     androguard,
     apkid,
+    certificate,
     dynamic_trace,
     generic,
+    phase07,
     quark,
+    sca,
     static,
     yara,
 )
@@ -47,6 +50,13 @@ NORMALIZERS_BY_VERSION: dict[str, dict[str, Normalizer]] = {
         "droidtrace.dynamic-trace/1.0": dynamic_trace.normalize,
         "droidtrace.yara/1.0": yara.normalize,
         "droidtrace.static.report/1.0": static.normalize,
+        "droidtrace.certificate.report/1.0": certificate.normalize,
+        "droidtrace.sca.report/1.0": sca.normalize,
+        "droidtrace.zip_inventory.report/1.0": phase07.normalize_zip_inventory,
+        "droidtrace.nested_artifacts.report/1.0": phase07.normalize_nested_artifacts,
+        "droidtrace.entropy_analysis.report/1.0": phase07.normalize_entropy_analysis,
+        "droidtrace.packer_signals.report/1.0": phase07.normalize_packer_signals,
+        "droidtrace.elf_jni.report/1.0": phase07.normalize_elf_jni,
     },
     "1.1.0": {
         "droidtrace.androguard.report/1.0": androguard.normalize_v1_1_0,
@@ -56,6 +66,13 @@ NORMALIZERS_BY_VERSION: dict[str, dict[str, Normalizer]] = {
         "droidtrace.dynamic-trace/1.0": dynamic_trace.normalize_v1_1_0,
         "droidtrace.yara/1.0": yara.normalize,
         "droidtrace.static.report/1.0": static.normalize,
+        "droidtrace.certificate.report/1.0": certificate.normalize,
+        "droidtrace.sca.report/1.0": sca.normalize,
+        "droidtrace.zip_inventory.report/1.0": phase07.normalize_zip_inventory,
+        "droidtrace.nested_artifacts.report/1.0": phase07.normalize_nested_artifacts,
+        "droidtrace.entropy_analysis.report/1.0": phase07.normalize_entropy_analysis,
+        "droidtrace.packer_signals.report/1.0": phase07.normalize_packer_signals,
+        "droidtrace.elf_jni.report/1.0": phase07.normalize_elf_jni,
     },
 }
 
@@ -67,6 +84,13 @@ NORMALIZERS: dict[str, Normalizer] = {
     "dynamic-trace": dynamic_trace.normalize,
     "yara": yara.normalize,
     "droidtrace-static": static.normalize,
+    "certificates": certificate.normalize,
+    "sca": sca.normalize,
+    "zip_inventory": phase07.normalize_zip_inventory,
+    "nested_artifacts": phase07.normalize_nested_artifacts,
+    "entropy_analysis": phase07.normalize_entropy_analysis,
+    "packer_signals": phase07.normalize_packer_signals,
+    "elf_jni": phase07.normalize_elf_jni,
 }
 
 

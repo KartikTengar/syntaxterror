@@ -5,12 +5,16 @@
 **Auditor:** Principal Engineer, Reverse-Engineering Researcher, Forensic-Data Architect  
 **Evidence Standard:** Every claim is grounded in actual test output, not roadmap ambition. Supporting source paths, test references and limitations are recorded for each claim.
 
-> **2026-10-26 reconciliation.** Phase 13 closed PASS with a live local Ollama
-> run and an 8/8 human review (6/7 checker agreement, one disclosed mismatch);
-> Phase 14 closed PASS with live MalwareBazaar/URLhaus evidence. Statements
-> below that those phases remain PARTIAL, or that the AI packet is pending, are
-> historical. Phases 15 and 16 remain PARTIAL. The 8-record review is a small
-> single-reviewer check, not a model-accuracy or support-rate metric.
+> **2026-10-26 final-freeze reconciliation.** Phase 13 closed PASS with a live
+> local Ollama run and an 8/8 human review (6/7 checker agreement, one disclosed
+> mismatch); Phase 14 closed PASS with live MalwareBazaar/URLhaus evidence.
+> Phases 00, 06, 07 and 15–20 closed PASS (limited) under the owner-accepted
+> external exceptions in `docs/reports/CLOSURE-EXCEPTIONS-2026-10-26.md`.
+> **Phase 08 remains PARTIAL**: no live ADB/Frida capture was executed, so the
+> dynamic-capture limitation in Claim C01/C02 is still current. The 8-record
+> review is a small single-reviewer check, not a model-accuracy or support-rate
+> metric. Closure does not upgrade any claim: every limitation below remains in
+> force.
 
 ---
 
@@ -48,7 +52,7 @@
   - 20/20 Phase 17 research eval checks pass (`/tmp/opencode/droidtrace-p17/phase17-research-eval.json`)
   - Full pipeline: create case → upload APK → dispatch analysis → worker execution → persisted findings → investigation graph → report generation → portable package → offline verification
 - **Scope:** Full workflow: create case → upload APK → dispatch analysis job → worker execution → persisted findings → graph → report → portable package → offline verification.
-- **Limitation:** Live capture (Phase 08) unverified (no controlled device); production signing not enabled (key custody absent per ADR-021); the AI brief 8-record human review is complete (one reviewer, 6/7 checker agreement, one disclosed mismatch) but is not a model-accuracy or support-rate metric.
+- **Limitation:** Live capture (Phase 08) remains unverified — the phase is PARTIAL and no ADB/Frida capture was executed; production signing is not enabled (key custody absent per ADR-021/X-13); the AI brief 8-record human review is complete (one reviewer, 6/7 checker agreement, one disclosed mismatch) but is not a model-accuracy or support-rate metric.
 - **Prohibited claims to avoid:** Industry-leading detection accuracy; Validated malware probability; Human-reviewed AI support rate.
 
 ---
@@ -62,7 +66,7 @@
   - `backend/src/droidtrace/services/graph_service.py`: case-scoped API; every edge resolves to its finding, engine run, artifact and evidence item
   - `backend/src/droidtrace/services/comparison_service.py`: twelve categories; identified by (case, pair, schema version, configuration digest, source-state digest); 27 tests
 - **Scope:** Graph view with node/edge provenance; side-by-side APK comparison; edge legend explaining what relationships do NOT establish.
-- **Limitation:** Dynamic capture unverified (Phase 08 ADB/Frida helper no controlled device); no browser end-to-end suite; no screen-reader pass (`docs/frontend/ACCESSIBILITY.md` §3 lists unverified checks).
+- **Limitation:** Dynamic capture remains unverified (Phase 08 ADB/Frida helper has no executed capture; the phase is PARTIAL); no browser end-to-end suite; no screen-reader pass (`docs/frontend/ACCESSIBILITY.md` §3 lists unverified checks).
 - **Prohibited claims to avoid:** Full reverse-engineering pipeline; Causal order inference from unordered findings.
 
 ---
@@ -272,7 +276,7 @@ The following claim types must **never** appear in slides, project description, 
 | All STIX/YARA claims maintain observation/indicator distinction | ✅ |
 | All signature claims distinguish digest integrity from authenticity | ✅ |
 | Worker/myPy/ruff gates pass (verification environment consistent) | ✅ |
-| Phases 13 and 14 closed PASS on 2026-10-26; Phases 15–16 remain PARTIAL (not silently upgraded) | ✅ |
+| Phases 13/14 closed PASS and Phases 15–16 closed PASS (limited) on 2026-10-26 under X-03…X-11; Phase 08 remains PARTIAL (not silently upgraded) | ✅ |
 | OQ-001 (full PS-02 spec inaccessible) documented honestly | ✅ |
 
 **Ledger version:** 1.0 — 2026-10-23  
