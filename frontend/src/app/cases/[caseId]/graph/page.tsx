@@ -22,12 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageBody, SectionHeading } from "@/components/forensic/page-header";
 import { StatePanel, Callout } from "@/components/forensic/state-panel";
 import { Pagination } from "@/components/forensic/pagination";
@@ -249,7 +244,9 @@ function GraphView({ caseId }: { caseId: string }) {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Every relationship</SelectItem>
+                          <SelectItem value="all">
+                            Every relationship
+                          </SelectItem>
                           {edgeTypes.map((type) => (
                             <SelectItem key={type} value={type}>
                               {type}
@@ -263,8 +260,8 @@ function GraphView({ caseId }: { caseId: string }) {
                   <div className="rounded border border-border bg-surface-raised">
                     <TableComponent>
                       <caption className="sr-only">
-                        The relationships of the graph, with the method that matched
-                        them.
+                        The relationships of the graph, with the method that
+                        matched them.
                       </caption>
                       <TableHeader>
                         <TableRow>
@@ -301,7 +298,8 @@ function GraphView({ caseId }: { caseId: string }) {
                                     {edge.edge_type}
                                   </span>
                                   <span className="dt-mono block text-2xs text-muted-foreground">
-                                    {edge.source_node_key} → {edge.target_node_key}
+                                    {edge.source_node_key} →{" "}
+                                    {edge.target_node_key}
                                   </span>
                                 </button>
                               </TableCell>

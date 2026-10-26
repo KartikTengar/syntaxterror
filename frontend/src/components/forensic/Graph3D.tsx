@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import { Canvas, useFrame, extend } from "@react-three/fiber";
-import {
-  OrbitControls,
-  Html,
-  Line,
-} from "@react-three/drei";
+import { OrbitControls, Html, Line } from "@react-three/drei";
 import * as THREE from "three";
-import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide as d3ForceCollide } from "d3-force";
+import {
+  forceSimulation,
+  forceLink,
+  forceManyBody,
+  forceCenter,
+  forceCollide as d3ForceCollide,
+} from "d3-force";
 import { useGraph } from "@/lib/api/hooks";
 import type { EvidenceLocation } from "@/lib/api/types";
 
@@ -175,7 +177,12 @@ function GraphNode({
   });
 
   return (
-    <group position={position} onClick={onClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+    <group
+      position={position}
+      onClick={onClick}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+    >
       <mesh ref={meshRef} castShadow receiveShadow>
         <sphereGeometry args={[size, 32, 32]} />
         <meshStandardMaterial
@@ -230,7 +237,9 @@ function GraphEdges({
 
         const source = new THREE.Vector3(sourcePos.x, sourcePos.y, sourcePos.z);
         const target = new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z);
-        const mid = new THREE.Vector3().addVectors(source, target).multiplyScalar(0.5);
+        const mid = new THREE.Vector3()
+          .addVectors(source, target)
+          .multiplyScalar(0.5);
 
         return (
           <GraphEdge
@@ -262,10 +271,16 @@ function GraphEdge({
 }) {
   const [hovered, setHovered] = React.useState(false);
 
-  const points = React.useMemo(() => [source, target], [source.x, source.y, source.z, target.x, target.y, target.z]);
+  const points = React.useMemo(
+    () => [source, target],
+    [source.x, source.y, source.z, target.x, target.y, target.z],
+  );
 
   return (
-    <group onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+    <group
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+    >
       <Line
         points={points}
         color={hovered ? "#fff" : color}
@@ -306,7 +321,9 @@ function ForceGraphLayout({
   height: number;
   depth: number;
 }) {
-  const [positions, setPositions] = React.useState<Map<string, NodePosition>>(new Map());
+  const [positions, setPositions] = React.useState<Map<string, NodePosition>>(
+    new Map(),
+  );
   const [initialized, setInitialized] = React.useState(false);
 
   React.useEffect(() => {
@@ -343,11 +360,14 @@ function ForceGraphLayout({
     }
 
     const simulation = forceSimulation<SimulationNodeDatum>(simulationNodes)
-      .force("link", forceLink<SimulationNodeDatum, LinkDatum>()
-        .id((d) => d.id)
-        .distance(3)
-        .strength(0.3)
-        .links(simulationLinks as LinkDatum[]))
+      .force(
+        "link",
+        forceLink<SimulationNodeDatum, LinkDatum>()
+          .id((d) => d.id)
+          .distance(3)
+          .strength(0.3)
+          .links(simulationLinks as LinkDatum[]),
+      )
       .force("charge", forceManyBody().strength(-50).distanceMax(50))
       .force("center", forceCenter(0, 0))
       .force("collision", d3ForceCollide().radius(1.5).strength(0.5))
@@ -390,9 +410,14 @@ function ForceGraphLayout({
   return { positions, initialized };
 }
 
-export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps) {
+export function Graph3D({
+  caseId,
+  className = "h-[600px] w-full",
+}: Graph3DProps) {
   const { data: graphData, isPending, error } = useGraph(caseId);
-  const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(
+    null,
+  );
   const [viewMode, setViewMode] = React.useState<"3d" | "2d">("3d");
 
   const nodes = (graphData?.nodes.items as GraphNodeData[]) || [];
@@ -408,7 +433,14 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
 
   if (isPending) {
     return (
-      <div className={className} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
+        className={className}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div className="text-center space-y-2">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
           <p className="text-muted-foreground">Loading 3D graph…</p>
@@ -419,7 +451,14 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
 
   if (error) {
     return (
-      <div className={className} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
+        className={className}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div className="text-center text-destructive">
           <p>Failed to load graph data</p>
         </div>
@@ -429,10 +468,19 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
 
   if (!initialized || nodes.length === 0) {
     return (
-      <div className={className} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
+        className={className}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div className="text-center text-muted-foreground">
           <p>No graph data to visualize</p>
-          <p className="text-sm mt-1">Build a graph from the analysis findings first</p>
+          <p className="text-sm mt-1">
+            Build a graph from the analysis findings first
+          </p>
         </div>
       </div>
     );
@@ -442,9 +490,13 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
     <div className={className} style={{ position: "relative" }}>
       <div className="absolute top-2 left-2 right-2 z-10 flex items-center justify-between p-2">
         <div className="flex items-center gap-2 bg-black/50 backdrop-blur rounded-lg px-3 py-1">
-          <span className="text-xs text-muted-foreground">{nodes.length} nodes</span>
+          <span className="text-xs text-muted-foreground">
+            {nodes.length} nodes
+          </span>
           <span className="text-xs text-muted-foreground">·</span>
-          <span className="text-xs text-muted-foreground">{edges.length} edges</span>
+          <span className="text-xs text-muted-foreground">
+            {edges.length} edges
+          </span>
         </div>
         <div className="flex items-center gap-1 bg-black/50 backdrop-blur rounded-lg px-2 py-1">
           <button
@@ -472,10 +524,19 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
         >
           <fog attach="fog" args={["#0a0a0a", 10, 50]} />
           <ambientLight intensity={0.6} />
-          <directionalLight position={[10, 20, 10]} intensity={1.5} castShadow />
+          <directionalLight
+            position={[10, 20, 10]}
+            intensity={1.5}
+            castShadow
+          />
           <directionalLight position={[-10, 10, -10]} intensity={0.5} />
 
-          <GridHelper size={40} divisions={20} colorCenterLine="#374151" colorGrid="#1f2937" />
+          <GridHelper
+            size={40}
+            divisions={20}
+            colorCenterLine="#374151"
+            colorGrid="#1f2937"
+          />
 
           <GraphEdges edges={edges} nodes={nodes} positions={positions} />
           <GraphNodes
@@ -509,7 +570,11 @@ export function Graph3D({ caseId, className = "h-[600px] w-full" }: Graph3DProps
       {selectedNodeId && (
         <NodeDetailPanel
           node={nodes.find((n) => n.id === selectedNodeId)!}
-          edges={edges.filter((e) => e.source_node_key === selectedNodeId || e.target_node_key === selectedNodeId)}
+          edges={edges.filter(
+            (e) =>
+              e.source_node_key === selectedNodeId ||
+              e.target_node_key === selectedNodeId,
+          )}
           onClose={() => setSelectedNodeId(null)}
         />
       )}
@@ -522,7 +587,12 @@ function GridHelper({
   divisions = 20,
   colorCenterLine = "#374151",
   colorGrid = "#1f2937",
-}: { size?: number; divisions?: number; colorCenterLine?: string; colorGrid?: string }) {
+}: {
+  size?: number;
+  divisions?: number;
+  colorCenterLine?: string;
+  colorGrid?: string;
+}) {
   const step = size / divisions;
   const half = size / 2;
 
@@ -531,8 +601,14 @@ function GridHelper({
   for (let i = 0; i <= divisions; i++) {
     const pos = -half + i * step;
 
-    lines.push(new THREE.Vector3(-half, 0, pos), new THREE.Vector3(half, 0, pos));
-    lines.push(new THREE.Vector3(pos, 0, -half), new THREE.Vector3(pos, 0, half));
+    lines.push(
+      new THREE.Vector3(-half, 0, pos),
+      new THREE.Vector3(half, 0, pos),
+    );
+    lines.push(
+      new THREE.Vector3(pos, 0, -half),
+      new THREE.Vector3(pos, 0, half),
+    );
   }
 
   const geometry = new THREE.BufferGeometry().setFromPoints(lines);
@@ -576,21 +652,33 @@ function ForceGraph2D({
   selectedNodeId: string | null;
   onNodeClick: (id: string) => void;
 }) {
-  const [positions, setPositions] = React.useState<Map<string, { x: number; y: number }>>(new Map());
+  const [positions, setPositions] = React.useState<
+    Map<string, { x: number; y: number }>
+  >(new Map());
   const [initialized, setInitialized] = React.useState(false);
 
   React.useEffect(() => {
     if (nodes.length === 0) return;
 
-    const simulation = forceSimulation(nodes.map((n) => ({
-      id: n.id,
-      x: width / 2 + (Math.random() - 0.5) * 100,
-      y: height / 2 + (Math.random() - 0.5) * 100,
-    })))
-      .force("link", forceLink(edges.map((e) => ({ source: e.source_node_key, target: e.target_node_key })))
-        .id((d: any) => d.id)
-        .distance(80)
-        .strength(0.5))
+    const simulation = forceSimulation(
+      nodes.map((n) => ({
+        id: n.id,
+        x: width / 2 + (Math.random() - 0.5) * 100,
+        y: height / 2 + (Math.random() - 0.5) * 100,
+      })),
+    )
+      .force(
+        "link",
+        forceLink(
+          edges.map((e) => ({
+            source: e.source_node_key,
+            target: e.target_node_key,
+          })),
+        )
+          .id((d: any) => d.id)
+          .distance(80)
+          .strength(0.5),
+      )
       .force("charge", forceManyBody().strength(-300))
       .force("center", forceCenter(width / 2, height / 2))
       .force("collision", d3ForceCollide().radius(30).strength(0.5))
@@ -615,9 +703,20 @@ function ForceGraph2D({
   if (!initialized) return <div className="h-full" style={{ width, height }} />;
 
   return (
-    <svg width={width} height={height} style={{ background: "#0a0a0a", borderRadius: "8px" }}>
+    <svg
+      width={width}
+      height={height}
+      style={{ background: "#0a0a0a", borderRadius: "8px" }}
+    >
       <defs>
-        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <marker
+          id="arrowhead"
+          markerWidth="10"
+          markerHeight="7"
+          refX="9"
+          refY="3.5"
+          orient="auto"
+        >
           <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280" />
         </marker>
       </defs>
@@ -644,7 +743,11 @@ function ForceGraph2D({
         if (!pos) return null;
         const isSelected = selectedNodeId === node.id;
         return (
-          <g key={node.id} onClick={() => onNodeClick(node.id)} style={{ cursor: "pointer" }}>
+          <g
+            key={node.id}
+            onClick={() => onNodeClick(node.id)}
+            style={{ cursor: "pointer" }}
+          >
             <circle
               cx={pos.x}
               cy={pos.y}
@@ -662,7 +765,9 @@ function ForceGraph2D({
               fill="#e5e7eb"
               pointerEvents="none"
             >
-              {node.label.length > 20 ? node.label.slice(0, 20) + "…" : node.label}
+              {node.label.length > 20
+                ? node.label.slice(0, 20) + "…"
+                : node.label}
             </text>
           </g>
         );
@@ -687,22 +792,41 @@ function NodeDetailPanel({
           <h4 className="font-semibold text-sm">{node.label}</h4>
           <p className="text-xs text-muted-foreground dt-mono">{node.id}</p>
         </div>
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">✕</button>
+        <button
+          onClick={onClose}
+          className="text-muted-foreground hover:text-foreground p-1"
+        >
+          ✕
+        </button>
       </div>
       <div className="mt-3 space-y-1 text-xs">
-        <p><span className="font-medium">Type:</span> {node.node_type}</p>
-        {node.indicator_type && <p><span className="font-medium">Indicator:</span> {node.indicator_type}</p>}
-        <p><span className="font-medium">Connections:</span> {edges.length}</p>
+        <p>
+          <span className="font-medium">Type:</span> {node.node_type}
+        </p>
+        {node.indicator_type && (
+          <p>
+            <span className="font-medium">Indicator:</span>{" "}
+            {node.indicator_type}
+          </p>
+        )}
+        <p>
+          <span className="font-medium">Connections:</span> {edges.length}
+        </p>
       </div>
       {edges.length > 0 && (
         <div className="mt-3 max-h-40 overflow-y-auto space-y-1">
           <p className="font-medium text-xs">Connected edges:</p>
           {edges.slice(0, 10).map((edge) => (
             <p key={edge.id} className="text-xs text-muted-foreground dt-mono">
-              {edge.source_node_key === node.id ? "→" : "←"} {edge.edge_type} ({edge.relationship_class})
+              {edge.source_node_key === node.id ? "→" : "←"} {edge.edge_type} (
+              {edge.relationship_class})
             </p>
           ))}
-          {edges.length > 10 && <p className="text-xs text-muted-foreground">… and {edges.length - 10} more</p>}
+          {edges.length > 10 && (
+            <p className="text-xs text-muted-foreground">
+              … and {edges.length - 10} more
+            </p>
+          )}
         </div>
       )}
     </div>

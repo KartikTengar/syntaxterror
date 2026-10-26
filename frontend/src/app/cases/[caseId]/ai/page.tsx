@@ -561,8 +561,7 @@ function AssessmentPanel({ caseId }: { caseId: string }) {
       ) : reports.error ? (
         <StatePanel
           kind={
-            reports.error instanceof ApiError &&
-            reports.error.isUnauthenticated
+            reports.error instanceof ApiError && reports.error.isUnauthenticated
               ? "unauthorized"
               : "error"
           }
@@ -571,8 +570,7 @@ function AssessmentPanel({ caseId }: { caseId: string }) {
             "The saved reports could not be loaded.",
           )}
           action={
-            reports.error instanceof ApiError &&
-            reports.error.isWorthRetrying
+            reports.error instanceof ApiError && reports.error.isWorthRetrying
               ? { label: "Try again", onClick: () => void reports.refetch() }
               : undefined
           }
@@ -582,9 +580,9 @@ function AssessmentPanel({ caseId }: { caseId: string }) {
           kind="empty"
           title="No report has been saved for this case."
           description={
-            "Generate a report from a completed analysis run, then return "
-            + "here to run AI analysis. A report is a saved snapshot of the "
-            + "evidence the model reads."
+            "Generate a report from a completed analysis run, then return " +
+            "here to run AI analysis. A report is a saved snapshot of the " +
+            "evidence the model reads."
           }
           action={{
             label: "Go to reports",
