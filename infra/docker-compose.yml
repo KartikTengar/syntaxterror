@@ -85,6 +85,8 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     container_name: droidtrace-api
+    env_file:
+      - /tmp/test-infra.env
     environment:
       - APP_NAME=DroidTrace API
       - APP_VERSION=0.0.0
@@ -111,6 +113,8 @@ services:
       - LOCAL_ARTIFACT_PATH=/var/lib/droidtrace/artifacts
       - BACKUP_PATH=/var/lib/droidtrace/backups
       - SECRET_KEY_FILE=/run/secrets/secret_key
+      - API_KEYS=${API_KEYS:-}
+      - API_KEY_ROLES=${API_KEY_ROLES:-}
       - ACCESS_TOKEN_EXPIRE_MINUTES=21600
       - ALGORITHM=HS256
       - EXTERNAL_CALLS_ENABLED=${EXTERNAL_CALLS_ENABLED:-false}
@@ -199,10 +203,6 @@ services:
       # the request presents a valid API key. ADR-006 defers full
       # authentication to Phase 11, so the safe default is shipped.
       - DESTRUCTIVE_OPERATIONS_ENABLED=false
-      - API_KEYS=
-      # The roles of the keys above. A key that is not named gets the
-      # "analyst" role; "admin" is granted by naming a key.
-      - API_KEY_ROLES=
       # Analysis job orchestration (Phase 03).
       - WORKER_API_TOKEN_FILE=/run/secrets/worker_api_token
       - ANALYSIS_ENGINES=harness,androguard,apkid,quark,yara,certificates,sca,evasion,droidtrace-static,dynamic-trace,zip_inventory,nested_artifacts,entropy_analysis,packer_signals,elf_jni

@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { GitBranch, Network } from "lucide-react";
+import { GitBranch, Network, Box, Table } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table,
+  Table as TableComponent,
   TableBody,
   TableCell,
   TableHead,
@@ -22,6 +22,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { PageBody, SectionHeading } from "@/components/forensic/page-header";
 import { StatePanel, Callout } from "@/components/forensic/state-panel";
 import { Pagination } from "@/components/forensic/pagination";
@@ -30,6 +36,7 @@ import { EvidenceDigest } from "@/components/forensic/score-contributions";
 import { useEdgeEvidence, useGraph, useBuildGraph } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
+import { Graph3D } from "@/components/forensic/Graph3D";
 
 /**
  * The evidence graph.
@@ -64,6 +71,7 @@ function GraphView({ caseId }: { caseId: string }) {
   const searchParams = useSearchParams();
   const [offset, setOffset] = React.useState(0);
   const [edgeType, setEdgeType] = React.useState("all");
+  const [activeTab, setActiveTab] = React.useState<string>("table");
   const limit = 50;
 
   const graph = useGraph(caseId);
@@ -209,127 +217,146 @@ function GraphView({ caseId }: { caseId: string }) {
           />
         )}
 
-        {graph.data.edges.total > 0 ? (
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-            <section aria-labelledby="graph-edges" className="space-y-2">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <SectionHeading id="graph-edges">
-                  Relationships ({graph.data.edges.total})
-                </SectionHeading>
-                <div className="min-w-[200px] space-y-1">
-                  <label
-                    htmlFor="graph-edge-type"
-                    className="text-xs font-medium"
-                  >
-                    Relationship type
-                  </label>
-                  <Select value={edgeType} onValueChange={setEdgeType}>
-                    <SelectTrigger id="graph-edge-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Every relationship</SelectItem>
-                      {edgeTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="table">
+              <Table className="mr-2 h-4 w-4" />
+              Table View
+            </TabsTrigger>
+            <TabsTrigger value="3d">
+              <Box className="mr-2 h-4 w-4" />
+              3D View
+            </TabsTrigger>
+          </TabsList>
 
-              <div className="rounded border border-border bg-surface-raised">
-                <Table>
-                  <caption className="sr-only">
-                    The relationships of the graph, with the method that matched
-                    them.
-                  </caption>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Relationship</TableHead>
-                      <TableHead>Class</TableHead>
-                      <TableHead>Method</TableHead>
-                      <TableHead className="text-right">Findings</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {edges.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={4}
-                          className="px-3 py-6 text-center text-xs text-muted-foreground"
-                        >
-                          No relationship of that type is in this page.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      edges.map((edge) => (
-                        <TableRow
-                          key={edge.id}
-                          data-selected={edge.id === selectedEdgeId}
-                        >
-                          <TableCell>
-                            <button
-                              type="button"
-                              className="text-left dt-focus-ring rounded"
-                              aria-pressed={edge.id === selectedEdgeId}
-                              onClick={() => selectEdge(edge.id)}
-                            >
-                              <span className="block text-sm font-medium text-foreground">
-                                {edge.edge_type}
-                              </span>
-                              <span className="dt-mono block text-2xs text-muted-foreground">
-                                {edge.source_node_key} → {edge.target_node_key}
-                              </span>
-                            </button>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="neutral">
-                              {edge.relationship_class}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <span className="dt-mono text-2xs">
-                              {edge.match_method}
-                            </span>
-                          </TableCell>
-                          <TableCell className="text-right text-xs tabular-nums">
-                            {edge.supporting_finding_ids.length}
-                          </TableCell>
+          <TabsContent value="table">
+            {graph.data.edges.total > 0 ? (
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+                <section aria-labelledby="graph-edges" className="space-y-2">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <SectionHeading id="graph-edges">
+                      Relationships ({graph.data.edges.total})
+                    </SectionHeading>
+                    <div className="min-w-[200px] space-y-1">
+                      <label
+                        htmlFor="graph-edge-type"
+                        className="text-xs font-medium"
+                      >
+                        Relationship type
+                      </label>
+                      <Select value={edgeType} onValueChange={setEdgeType}>
+                        <SelectTrigger id="graph-edge-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Every relationship</SelectItem>
+                          {edgeTypes.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {type}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="rounded border border-border bg-surface-raised">
+                    <TableComponent>
+                      <caption className="sr-only">
+                        The relationships of the graph, with the method that matched
+                        them.
+                      </caption>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Relationship</TableHead>
+                          <TableHead>Class</TableHead>
+                          <TableHead>Method</TableHead>
+                          <TableHead className="text-right">Findings</TableHead>
                         </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {edges.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={4}
+                              className="px-3 py-6 text-center text-xs text-muted-foreground"
+                            >
+                              No relationship of that type is in this page.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          edges.map((edge) => (
+                            <TableRow
+                              key={edge.id}
+                              data-selected={edge.id === selectedEdgeId}
+                            >
+                              <TableCell>
+                                <button
+                                  type="button"
+                                  className="text-left dt-focus-ring rounded"
+                                  aria-pressed={edge.id === selectedEdgeId}
+                                  onClick={() => selectEdge(edge.id)}
+                                >
+                                  <span className="block text-sm font-medium text-foreground">
+                                    {edge.edge_type}
+                                  </span>
+                                  <span className="dt-mono block text-2xs text-muted-foreground">
+                                    {edge.source_node_key} → {edge.target_node_key}
+                                  </span>
+                                </button>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="neutral">
+                                  {edge.relationship_class}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <span className="dt-mono text-2xs">
+                                  {edge.match_method}
+                                </span>
+                              </TableCell>
+                              <TableCell className="text-right text-xs tabular-nums">
+                                {edge.supporting_finding_ids.length}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </TableComponent>
+                  </div>
+
+                  <Pagination
+                    total={graph.data.edges.total}
+                    offset={offset}
+                    limit={limit}
+                    onOffsetChange={setOffset}
+                    itemLabel="relationships"
+                  />
+                </section>
+
+                <aside aria-label="Relationship detail" className="min-w-0">
+                  {selectedEdgeId ? (
+                    <EdgePanel
+                      caseId={caseId}
+                      edgeId={selectedEdgeId}
+                      onClose={() => selectEdge(null)}
+                    />
+                  ) : (
+                    <StatePanel
+                      kind="empty"
+                      title="No relationship is selected."
+                      description="Choose a relationship to see what it connects, how it was matched, and what it does not establish."
+                    />
+                  )}
+                </aside>
               </div>
+            ) : null}
+          </TabsContent>
 
-              <Pagination
-                total={graph.data.edges.total}
-                offset={offset}
-                limit={limit}
-                onOffsetChange={setOffset}
-                itemLabel="relationships"
-              />
-            </section>
-
-            <aside aria-label="Relationship detail" className="min-w-0">
-              {selectedEdgeId ? (
-                <EdgePanel
-                  caseId={caseId}
-                  edgeId={selectedEdgeId}
-                  onClose={() => selectEdge(null)}
-                />
-              ) : (
-                <StatePanel
-                  kind="empty"
-                  title="No relationship is selected."
-                  description="Choose a relationship to see what it connects, how it was matched, and what it does not establish."
-                />
-              )}
-            </aside>
-          </div>
-        ) : null}
+          <TabsContent value="3d">
+            <Graph3D caseId={caseId} className="h-[650px] w-full" />
+          </TabsContent>
+        </Tabs>
       </section>
 
       <p className="text-xs text-muted-foreground">
