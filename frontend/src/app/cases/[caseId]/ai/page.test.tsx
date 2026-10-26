@@ -159,6 +159,27 @@ function mockRoutes({
   return mockFetch({
     "/api/v1/ai/status": status,
     "/api/v1/ai/health": health,
+    [`/api/v1/reports/cases/${CASE_ID}`]: {
+      total: 1,
+      limit: 50,
+      offset: 0,
+      items: [
+        {
+          report_id: "report-1",
+          digest: "c".repeat(64),
+          schema_version: "1.0",
+          analysis_run_id: RUN_ID,
+          created_at: "2026-10-22T00:05:00Z",
+          created_by: "local-user",
+          export_id: null,
+          export_at: null,
+          has_pdf: false,
+          has_package: false,
+          pdf_digest: null,
+          package_digest: null,
+        },
+      ],
+    },
     [`/api/v1/cases/${CASE_ID}/ai/assessments`]: (
       url: string,
       init?: RequestInit,

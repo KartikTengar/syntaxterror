@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import { Activity, Sparkles } from "lucide-react";
 
@@ -17,6 +18,7 @@ import {
   useAssessment,
   useAssessments,
   useInvalidate,
+  useReports,
 } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
@@ -498,6 +500,7 @@ function ProbeResult({ result }: { result: AIHealth }) {
 function AssessmentPanel({ caseId }: { caseId: string }) {
   const status = useAIAnalystStatus();
   const assessments = useAssessments(caseId, { limit: 20 });
+  const reports = useReports(caseId);
   const invalidate = useInvalidate();
   const [consent, setConsent] = React.useState(NO_CONSENT);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
@@ -553,6 +556,47 @@ function AssessmentPanel({ caseId }: { caseId: string }) {
           }
           description="No assessment can be generated here, and no model sees this case's evidence."
         />
+      ) : reports.isPending ? (
+        <StatePanel kind="loading" title="Checking for a saved report…" />
+      ) : reports.error ? (
+        <StatePanel
+          kind={
+            reports.error instanceof ApiError &&
+            reports.error.isUnauthenticated
+              ? "unauthorized"
+              : "error"
+          }
+          title={errorMessage(
+            reports.error,
+            "The saved reports could not be loaded.",
+          )}
+          action={
+            reports.error instanceof ApiError &&
+            reports.error.isWorthRetrying
+              ? { label: "Try again", onClick: () => void reports.refetch() }
+              : undefined
+          }
+        />
+      ) : reports.data.items.length === 0 ? (
+        <StatePanel
+          kind="empty"
+          title="No report has been saved for this case."
+          description={
+            "Generate a report from a completed analysis run, then return "
+            + "here to run AI analysis. A report is a saved snapshot of the "
+            + "evidence the model reads."
+          }
+          action={{
+            label: "Go to reports",
+            onClick: () => undefined,
+          }}
+        >
+          <Button asChild size="sm" variant="secondary">
+            <Link href={`/cases/${encodeURIComponent(caseId)}/reports`}>
+              Open reports
+            </Link>
+          </Button>
+        </StatePanel>
       ) : (
         <section
           aria-labelledby="ai-generate"
