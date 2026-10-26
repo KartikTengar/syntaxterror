@@ -40,23 +40,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from droidtrace.core.config import get_settings
 from droidtrace.core.logging import get_logger
 from droidtrace.db.models import AIAssessment, AuditAction, AuditEvent, ReportRecord
-from droidtrace.services.ai.provider import AIErrorCode, AIProviderError
 from droidtrace.services.ai.generation import (
     AIResponseRejectedError,
-    generate_validated,
-)
-from droidtrace.services.ai.generation import (
     clean_text as _clean,
-)
-from droidtrace.services.ai.generation import (
     close_provider as _close_provider,
-)
-from droidtrace.services.ai.generation import (
+    generate_validated,
     normalise_ref as _normalise_ref,
-)
-from droidtrace.services.ai.generation import (
     sha256_text as _sha256,
 )
+from droidtrace.services.ai.provider import AIErrorCode, AIProviderError
 from droidtrace.services.ai_assessment_schema import (
     ASSESSMENT_PROMPT_TEMPLATE_VERSION,
     GROUNDED_PROVENANCE,
