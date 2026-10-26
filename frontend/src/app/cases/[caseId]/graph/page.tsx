@@ -31,7 +31,19 @@ import { EvidenceDigest } from "@/components/forensic/score-contributions";
 import { useEdgeEvidence, useGraph, useBuildGraph } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/errors";
 import { useCaseId } from "@/lib/use-case-id";
-import { Graph3D } from "@/components/forensic/Graph3D";
+import dynamic from "next/dynamic";
+
+// Keep the WebGL renderer out of the initial graph route bundle. The table is
+// the primary interface; a renderer failure must not blank the whole page.
+const Graph3D = dynamic(
+  () => import("@/components/forensic/Graph3D").then((module) => module.Graph3D),
+  {
+    ssr: false,
+    loading: () => (
+      <StatePanel kind="loading" title="Loading the 3D evidence graph…" />
+    ),
+  },
+);
 
 /**
  * The evidence graph.
@@ -59,6 +71,36 @@ export default function GraphPage({ params }: { params: { caseId: string } }) {
       <GraphView caseId={caseId} />
     </React.Suspense>
   );
+}
+
+class Graph3DErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    // Keep renderer errors local to this optional view; the text graph remains
+    // usable and no case evidence is added to the diagnostic message.
+    console.error("3D evidence graph renderer failed to initialize", error.name);
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <StatePanel
+          kind="unavailable"
+          title="The 3D graph could not start."
+          description="The evidence graph data is still available in the Table view. This renderer error did not change or remove any case evidence."
+        />
+      );
+    }
+    return this.props.children;
+  }
 }
 
 function GraphView({ caseId }: { caseId: string }) {
@@ -352,7 +394,9 @@ function GraphView({ caseId }: { caseId: string }) {
           </TabsContent>
 
           <TabsContent value="3d">
-            <Graph3D caseId={caseId} className="h-[650px] w-full" />
+            <Graph3DErrorBoundary>
+              <Graph3D caseId={caseId} className="h-[650px] w-full" />
+            </Graph3DErrorBoundary>
           </TabsContent>
         </Tabs>
       </section>
