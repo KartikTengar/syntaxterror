@@ -219,11 +219,25 @@ class GenericOpenAICompatibleProvider:
         correction cannot turn into another long reasoning run.
         """
         extra: dict[str, Any] = {}
-        is_nvidia = self.config.provider == "nvidia"
+        # SecureMailScope permits NVIDIA presets to be saved as a generic
+        # OpenAI-compatible endpoint. Detect the official NIM host as well as
+        # the legacy provider label, otherwise those presets miss the model-
+        # specific fields and Nemotron can spend the whole answer on reasoning.
+        is_nvidia = (
+            self.config.provider == "nvidia"
+            or self.config.host.lower() == "integrate.api.nvidia.com"
+        )
         model = self.config.model.lower()
         is_minimax = is_nvidia and "minimax" in model
         is_nemotron = is_nvidia and "nemotron" in model
+        is_muse_glimmer = is_nvidia and "muse-glimmer" in model
 
+        if is_muse_glimmer:
+            # SecureMailScope found this model can exhaust max_tokens in its
+            # reasoning trace; keep JSON synthesis on the low reasoning path.
+            if allow_extensions:
+                extra["reasoning_effort"] = "low"
+            return extra or None
         if is_minimax:
             configured_mode = (self.config.thinking_mode or "disabled").strip().lower()
             extra["chat_template_kwargs"] = {
@@ -354,7 +368,10 @@ class GenericOpenAICompatibleProvider:
             user_prompt,
             float(timeout),
             response_format=True,
-            max_tokens=1024 if self.config.provider == "nvidia" else None,
+            max_tokens=1024
+            if self.config.provider == "nvidia"
+            or self.config.host.lower() == "integrate.api.nvidia.com"
+            else None,
         )
 
     async def generate_repair(self, system_prompt: str, user_prompt: str, timeout: float) -> str:
