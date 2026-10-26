@@ -26,8 +26,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --prefix frontend
       - name: Format only the files reported by CI
+        working-directory: frontend
         run: >-
-          npm --prefix frontend exec -- prettier --write
+          npx prettier --write
           "src/app/cases/[caseId]/ai/page.tsx"
           "src/app/cases/[caseId]/graph/page.tsx"
           "src/components/forensic/Graph3D.tsx"
