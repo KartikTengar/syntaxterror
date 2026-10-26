@@ -77,19 +77,19 @@ class Graph3DErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { failed: boolean }
 > {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     // Keep renderer errors local to this optional view; the text graph remains
     // usable and no case evidence is added to the diagnostic message.
     console.error("3D evidence graph renderer failed to initialize", error.name);
   }
 
-  render() {
+  override render() {
     if (this.state.failed) {
       return (
         <StatePanel
