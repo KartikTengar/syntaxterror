@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
+from typing import Any
 
 import httpx
 import openai
@@ -77,6 +78,115 @@ def _stub_client(
 def _probe(client) -> dict:
     provider = GenericOpenAICompatibleProvider(CONFIG, client=client)
     return asyncio.run(provider.probe_health(timeout=5.0))
+
+
+# ── NVIDIA model-specific request settings ──────────────────────────
+
+
+def _nvidia_config(
+    model: str,
+    *,
+    thinking_mode: str = "disabled",
+    provider: str = "nvidia",
+) -> AIProviderConfig:
+    return AIProviderConfig(
+        provider=provider,
+        model=model,
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key="test-nvidia-key",
+        timeout=30.0,
+        thinking_mode=thinking_mode,
+        reasoning_effort="medium",
+        external=True,
+    )
+
+
+def test_nemotron_disables_thinking_even_when_the_repair_call_omits_extensions():
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config("nvidia/nemotron-3.5-super-30b-a3b"),
+        client=_stub_client(),
+    )
+
+    expected = {
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    assert provider._extra_body() == expected
+    # Nemotron does not receive reasoning_effort. Repair still carries the
+    # explicit disable-thinking setting, preventing another long reasoning run.
+    assert provider._extra_body(allow_extensions=False) == expected
+    request = provider._request_kwargs(
+        "system",
+        "user",
+        response_format=True,
+        max_tokens=4096,
+        allow_extensions=False,
+    )
+    assert request["extra_body"] == expected
+    assert request["max_tokens"] == 4096
+
+
+def test_generic_openai_compatible_nvidia_endpoint_gets_nemotron_settings():
+    # Settings-style presets in SecureMailScope use the generic provider label
+    # while still targeting NVIDIA NIM.
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config(
+            "nvidia/nemotron-3.5-super-30b-a3b",
+            provider="openai_compatible",
+        ),
+        client=_stub_client(),
+    )
+
+    assert provider._extra_body() == {
+        "chat_template_kwargs": {"enable_thinking": False}
+    }
+
+
+def test_generic_nvidia_muse_glimmer_uses_low_reasoning_effort():
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config("nvidia/muse-glimmer-30b-a3b", provider="openai_compatible"),
+        client=_stub_client(),
+    )
+
+    assert provider._extra_body() == {"reasoning_effort": "low"}
+
+
+def test_minimax_uses_thinking_mode_not_nemotron_enable_thinking():
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config("minimaxai/minimax-m3", thinking_mode="enabled"),
+        client=_stub_client(),
+    )
+
+    assert provider._extra_body() == {
+        "chat_template_kwargs": {"thinking_mode": "enabled"}
+    }
+    assert provider._extra_body(allow_extensions=False) == {
+        "chat_template_kwargs": {"thinking_mode": "disabled"}
+    }
+
+
+def test_nvidia_generation_caps_json_output_and_disables_nemotron_thinking():
+    captured: list[dict[str, Any]] = []
+
+    async def create(**kwargs):
+        captured.append(kwargs)
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content='{"statements":[]}'))]
+        )
+
+    client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=create))
+    )
+    provider = GenericOpenAICompatibleProvider(
+        _nvidia_config("nvidia/nemotron-3.5-super-30b-a3b"),
+        client=client,
+    )
+
+    result = asyncio.run(provider.generate("system", "user", timeout=5.0))
+    assert result == '{"statements":[]}'
+    assert captured[0]["max_tokens"] == 1024
+    assert captured[0]["extra_body"] == {
+        "chat_template_kwargs": {"enable_thinking": False}
+    }
 
 
 # ── Connectivity is about answers, not success ───────────────────────

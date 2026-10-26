@@ -12,6 +12,7 @@ provider, a key or a network.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import uuid
@@ -619,6 +620,37 @@ async def test_a_malformed_response_is_repaired_once_then_reported(client, db, c
     assert calls == ["generate", "repair"]
     assert body["status"] == "generated"
     assert body["statements"][0]["provenance"] == "observed"
+
+
+async def test_assessment_has_one_total_deadline_including_provider_calls(
+    client, db, case, monkeypatch
+):
+    async def too_slow(self, system_prompt, user_prompt, timeout):
+        await asyncio.sleep(2)
+        return _response([_observed()])
+
+    _enable_local_ai(monkeypatch)
+    monkeypatch.setattr(OllamaBriefProvider, "generate", too_slow)
+
+    run_id = await _seed(db, case_id=case.id)
+    await _generate_report(client, case.id, run_id)
+
+    # Test the wall-clock guard quickly; the deployed default remains 120s.
+    from droidtrace.core.config import get_settings
+
+    settings = get_settings()
+    short_deadline = settings.model_copy(update={"AI_ASSESSMENT_TIMEOUT_SECONDS": 1})
+    monkeypatch.setattr(
+        "droidtrace.services.ai_assessment_service.get_settings",
+        lambda: short_deadline,
+    )
+
+    response = await client.post(f"/api/v1/cases/{case.id}/ai/assessments", json={})
+
+    assert response.status_code == 502, response.text
+    assert response.json()["provider_code"] == "AI_TIMEOUT"
+    stored = (await db.execute(select(func.count()).select_from(AIAssessment))).scalar()
+    assert stored == 0
 
 
 # ── Refusals at the edge ──────────────────────────────────────────────

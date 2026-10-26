@@ -28,6 +28,7 @@ There is no code path here that updates ``findings``, ``scores``, ``graph``,
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from typing import Any
@@ -55,6 +56,7 @@ from droidtrace.services.ai.generation import (
 from droidtrace.services.ai.generation import (
     sha256_text as _sha256,
 )
+from droidtrace.services.ai.provider import AIErrorCode, AIProviderError
 from droidtrace.services.ai_assessment_schema import (
     ASSESSMENT_PROMPT_TEMPLATE_VERSION,
     GROUNDED_PROVENANCE,
@@ -474,17 +476,41 @@ async def generate_assessment(
     input_digest = _sha256(json.dumps(context, sort_keys=True, ensure_ascii=True))
     max_statements = max(1, settings.AI_ASSESSMENT_MAX_STATEMENTS)
 
+    timeout_seconds = max(1.0, float(settings.AI_ASSESSMENT_TIMEOUT_SECONDS))
     try:
-        raw_response, validated = await generate_validated(
-            provider,
-            system_prompt=ASSESSMENT_SYSTEM_PROMPT,
-            user_prompt=prompt,
-            timeout=float(settings.AI_ASSESSMENT_TIMEOUT_SECONDS),
-            validator=lambda raw: _validate_response(raw, allowed, max_statements=max_statements),
-            repair_system_prompt=REPAIR_SYSTEM_PROMPT,
-            build_repair_user_prompt=lambda raw: _repair_user_prompt(raw, allowed),
-            context={"provider": info.name, "model": info.model},
+        # This is a hard wall-clock budget for the entire operation, not just
+        # one provider HTTP call. It also covers an empty-response retry and
+        # the single schema-repair call, preventing the UI from spinning for
+        # several full provider timeouts.
+        async with asyncio.timeout(timeout_seconds):
+            raw_response, validated = await generate_validated(
+                provider,
+                system_prompt=ASSESSMENT_SYSTEM_PROMPT,
+                user_prompt=prompt,
+                timeout=timeout_seconds,
+                validator=lambda raw: _validate_response(
+                    raw, allowed, max_statements=max_statements
+                ),
+                repair_system_prompt=REPAIR_SYSTEM_PROMPT,
+                build_repair_user_prompt=lambda raw: _repair_user_prompt(raw, allowed),
+                context={"provider": info.name, "model": info.model},
+            )
+    except TimeoutError:
+        exc = AIProviderError.from_code(
+            AIErrorCode.AI_TIMEOUT,
+            f"AI assessment exceeded its {int(timeout_seconds)} second total deadline. No result was stored.",
         )
+        await _close_provider(provider if provider_override is None else None)
+        await _audit_rejection(
+            db,
+            case_id=row.case_id,
+            actor=actor,
+            report_id=row.report_id,
+            provider=info.name,
+            model=info.model,
+            reason=exc.detail,
+        )
+        raise exc from None
     except AIResponseRejectedError as exc:
         await _close_provider(provider if provider_override is None else None)
         await _audit_rejection(

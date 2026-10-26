@@ -211,17 +211,53 @@ class GenericOpenAICompatibleProvider:
     # ── request construction ─────────────────────────────────────────
 
     def _extra_body(self, *, allow_extensions: bool = True) -> dict[str, Any] | None:
-        if not allow_extensions:
-            return None
+        """Build model-aware NVIDIA NIM fields.
+
+        SecureMailScope's working NVIDIA adapter uses a different thinking
+        field for MiniMax and Nemotron. Keep those protocol fields even for a
+        repair call, but always disable thinking during repair so a short JSON
+        correction cannot turn into another long reasoning run.
+        """
         extra: dict[str, Any] = {}
-        # NVIDIA/Nemotron only. Sending these fields to an unrelated endpoint
-        # is a request the provider may reject or silently reinterpret.
-        if self.config.provider == "nvidia" and self.config.thinking_mode:
+        # SecureMailScope permits NVIDIA presets to be saved as a generic
+        # OpenAI-compatible endpoint. Detect the official NIM host as well as
+        # the legacy provider label, otherwise those presets miss the model-
+        # specific fields and Nemotron can spend the whole answer on reasoning.
+        is_nvidia = (
+            self.config.provider == "nvidia"
+            or self.config.host.lower() == "integrate.api.nvidia.com"
+        )
+        model = self.config.model.lower()
+        is_minimax = is_nvidia and "minimax" in model
+        is_nemotron = is_nvidia and "nemotron" in model
+        is_muse_glimmer = is_nvidia and "muse-glimmer" in model
+
+        if is_muse_glimmer:
+            # SecureMailScope found this model can exhaust max_tokens in its
+            # reasoning trace; keep JSON synthesis on the low reasoning path.
+            if allow_extensions:
+                extra["reasoning_effort"] = "low"
+            return extra or None
+        if is_minimax:
+            configured_mode = (self.config.thinking_mode or "disabled").strip().lower()
             extra["chat_template_kwargs"] = {
-                "enable_thinking": self.config.thinking_mode == "enabled"
+                "thinking_mode": configured_mode if allow_extensions else "disabled"
             }
-        if self.config.reasoning_effort:
+        elif is_nemotron:
+            thinking_enabled = (
+                allow_extensions
+                and (self.config.thinking_mode or "disabled").strip().lower() == "enabled"
+            )
+            extra["chat_template_kwargs"] = {"enable_thinking": thinking_enabled}
+            if thinking_enabled:
+                extra["reasoning_budget"] = 4096
+        elif allow_extensions and is_nvidia:
+            # Match SecureMailScope's conservative default for ordinary NIM
+            # models, without sending reasoning_effort to Nemotron or MiniMax.
+            extra["reasoning_effort"] = self.config.reasoning_effort or "medium"
+        elif allow_extensions and self.config.reasoning_effort:
             extra["reasoning_effort"] = self.config.reasoning_effort
+
         return extra or None
 
     def _check_prompt(self, system_prompt: str, user_prompt: str) -> None:
@@ -322,12 +358,21 @@ class GenericOpenAICompatibleProvider:
         )
 
     async def generate(self, system_prompt: str, user_prompt: str, timeout: float) -> str:
-        """Generate structured text. The caller validates the schema."""
+        """Generate structured text. The caller validates the schema.
+
+        NVIDIA assessments use a compact output budget like SecureMailScope's
+        working NIM provider. This prevents an assessment request from
+        generating an unbounded amount of prose before JSON validation.
+        """
         return await self._complete(
             system_prompt,
             user_prompt,
             float(timeout),
             response_format=True,
+            max_tokens=1024
+            if self.config.provider == "nvidia"
+            or self.config.host.lower() == "integrate.api.nvidia.com"
+            else None,
         )
 
     async def generate_repair(self, system_prompt: str, user_prompt: str, timeout: float) -> str:
