@@ -488,7 +488,9 @@ async def generate_assessment(
                 system_prompt=ASSESSMENT_SYSTEM_PROMPT,
                 user_prompt=prompt,
                 timeout=timeout_seconds,
-                validator=lambda raw: _validate_response(raw, allowed, max_statements=max_statements),
+                validator=lambda raw: _validate_response(
+                    raw, allowed, max_statements=max_statements
+                ),
                 repair_system_prompt=REPAIR_SYSTEM_PROMPT,
                 build_repair_user_prompt=lambda raw: _repair_user_prompt(raw, allowed),
                 context={"provider": info.name, "model": info.model},
