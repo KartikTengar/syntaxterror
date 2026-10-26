@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { unstable_batchedUpdates } from "react-dom";
 import { Canvas, useFrame, extend } from "@react-three/fiber";
 import { OrbitControls, Html, Line } from "@react-three/drei";
 import * as THREE from "three";
@@ -325,6 +326,14 @@ function ForceGraphLayout({
     new Map(),
   );
   const [initialized, setInitialized] = React.useState(false);
+  const mountedRef = React.useRef(true);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     if (nodes.length === 0) return;
@@ -374,6 +383,7 @@ function ForceGraphLayout({
       .alphaDecay(0.02)
       .velocityDecay(0.4)
       .on("tick", () => {
+        if (!mountedRef.current) return;
         const newPositions = new Map<string, NodePosition>();
         simulation.nodes().forEach((d) => {
           newPositions.set(d.id, {
@@ -396,16 +406,18 @@ function ForceGraphLayout({
             evidence: d.evidence,
           });
         });
-        setPositions(newPositions);
-        if (!initialized) {
-          setInitialized(true);
-        }
+        unstable_batchedUpdates(() => {
+          setPositions(newPositions);
+          if (!initialized) {
+            setInitialized(true);
+          }
+        });
       });
 
     return () => {
       simulation.stop();
     };
-  }, [nodes, edges, width, height, depth]);
+  }, [nodes, edges, width, height, depth, initialized]);
 
   return { positions, initialized };
 }
@@ -656,6 +668,14 @@ function ForceGraph2D({
     Map<string, { x: number; y: number }>
   >(new Map());
   const [initialized, setInitialized] = React.useState(false);
+  const mountedRef = React.useRef(true);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     if (nodes.length === 0) return;
@@ -685,20 +705,23 @@ function ForceGraph2D({
       .alphaDecay(0.02)
       .velocityDecay(0.4)
       .on("tick", () => {
+        if (!mountedRef.current) return;
         const newPositions = new Map();
         simulation.nodes().forEach((d: any) => {
           newPositions.set(d.id, { x: d.x, y: d.y });
         });
-        setPositions(new Map(newPositions));
-        if (!initialized) {
-          setInitialized(true);
-        }
+        unstable_batchedUpdates(() => {
+          setPositions(new Map(newPositions));
+          if (!initialized) {
+            setInitialized(true);
+          }
+        });
       });
 
     return () => {
       simulation.stop();
     };
-  }, [nodes, edges, width, height]);
+  }, [nodes, edges, width, height, initialized]);
 
   if (!initialized) return <div className="h-full" style={{ width, height }} />;
 
