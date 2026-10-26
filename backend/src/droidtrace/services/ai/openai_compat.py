@@ -244,9 +244,10 @@ class GenericOpenAICompatibleProvider:
                 "thinking_mode": configured_mode if allow_extensions else "disabled"
             }
         elif is_nemotron:
-            thinking_enabled = allow_extensions and (
-                self.config.thinking_mode or "disabled"
-            ).strip().lower() == "enabled"
+            thinking_enabled = (
+                allow_extensions
+                and (self.config.thinking_mode or "disabled").strip().lower() == "enabled"
+            )
             extra["chat_template_kwargs"] = {"enable_thinking": thinking_enabled}
             if thinking_enabled:
                 extra["reasoning_budget"] = 4096
