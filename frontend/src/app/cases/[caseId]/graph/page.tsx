@@ -36,7 +36,8 @@ import dynamic from "next/dynamic";
 // Keep the WebGL renderer out of the initial graph route bundle. The table is
 // the primary interface; a renderer failure must not blank the whole page.
 const Graph3D = dynamic(
-  () => import("@/components/forensic/Graph3D").then((module) => module.Graph3D),
+  () =>
+    import("@/components/forensic/Graph3D").then((module) => module.Graph3D),
   {
     ssr: false,
     loading: () => (
@@ -86,7 +87,10 @@ class Graph3DErrorBoundary extends React.Component<
   override componentDidCatch(error: Error) {
     // Keep renderer errors local to this optional view; the text graph remains
     // usable and no case evidence is added to the diagnostic message.
-    console.error("3D evidence graph renderer failed to initialize", error.name);
+    console.error(
+      "3D evidence graph renderer failed to initialize",
+      error.name,
+    );
   }
 
   override render() {
